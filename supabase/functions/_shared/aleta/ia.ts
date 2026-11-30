@@ -18,11 +18,14 @@
 
 import {
   aplicarOrden, detectar, esperaPara, HILO_SIGUE, hiloNuevo, hiloSigue, hiloVivo, leerOrden, limpiarEntrada, limpiarSalida,
-  perfilTexto, rolDe, TEMAS_FICHA, trozosSecretos, vaParaOtro, yaDicho, type Disparo, type Hilo, type Perfil,
+  leerPerdon, perdonar, perfilTexto, rolDe, silenciado, sumarMolestia, TEMAS_FICHA, trozosSecretos, TXT_LIMITE, vaParaOtro, yaDicho,
+  type Disparo, type Hilo, type Perfil,
 } from "./texto.ts";
 import { instrucciones, mensajeFiltro, mensajesChat, type Linea, type Quien, type Veredicto } from "./prompt.ts";
 import { conversar, filtrar, hayClave } from "./claude.ts";
-import { apuntar, directoActual, eventoDirecto as avisoDirecto, gastoMes, guardarAjustes, leerEstado, marcarHilo, type Contexto } from "./estado.ts";
+import {
+  apuntar, directoActual, eventoDirecto as avisoDirecto, gastoMes, guardarAjustes, guardarMolestos, leerEstado, leerMolestos, marcarHilo, type Contexto,
+} from "./estado.ts";
 import { apuntarAvisoForma, contextoVivo, escribirDiarioDe, quizaIniciativa, recordarDeSi } from "./vida.ts";
 import { bloqueDirecto, memoriaPropia } from "./vida-texto.ts";
 import { guardarRecuerdo, leerPerfil, type Presencia } from "./memoria.ts";
@@ -51,24 +54,29 @@ async function leerHilo(db: any, userId: string): Promise<Hilo> {
 }
 
 // ---------- Filtro + respuesta ----------
-type Pensado = { veredicto: Veredicto | null; respuesta: string; sobreMi: string; coste: number; error?: string };
+type Paso = "nada" | "ultimatum" | "corte";
+type Pensado = { veredicto: Veredicto | null; respuesta: string; sobreMi: string; coste: number; error?: string; paso?: Paso };
 async function pensar(db: any, o: {
   directo: string; chat: Linea[]; hilo: Hilo; q: Quien; texto: string; disparo: Disparo; personalidad: string;
   perfil?: string; memoria?: string; directoTxt?: string; tarea?: string; repetido?: string[];
+  alFastidiar?: () => Promise<Paso>; // el filtro vio un mensaje hostil: ¿toca ultimátum o dejar de contestarle?
 }): Promise<Pensado> {
   const turnos = hiloVivo(o.hilo) ? o.hilo!.turnos : [];
   const f = await filtrar(mensajeFiltro(o.chat, o.q, o.texto, o.disparo, o.perfil, turnos.findLast((t) => t.r === "a")?.t || ""));
   await apuntar(db, o.directo, "filtro", f);
   if (!f.ok) return { veredicto: null, respuesta: "", sobreMi: "", coste: 0, error: f.error };
-  if (!f.valor?.responder) return { veredicto: f.valor, respuesta: "", sobreMi: "", coste: f.coste };
+  const paso: Paso = f.valor?.hostil && o.alFastidiar ? await o.alFastidiar() : "nada";
+  if (paso === "corte") return { veredicto: f.valor, respuesta: TXT_LIMITE.corte(), sobreMi: "", coste: f.coste, paso };
+  // un mensaje tóxico no se le enseña al modelo: si tocaba ultimátum, sale con una frase fija
+  if (!f.valor?.responder) return { veredicto: f.valor, respuesta: paso === "ultimatum" ? TXT_LIMITE.ultimatum() : "", sobreMi: "", coste: f.coste, paso };
 
   const sistema = instrucciones(o.personalidad);
-  const r = await conversar(sistema, o.memoria || "", mensajesChat(o.chat, turnos, o.q, o.texto, o.perfil, o.directoTxt, o.repetido));
+  const r = await conversar(sistema, o.memoria || "", mensajesChat(o.chat, turnos, o.q, o.texto, o.perfil, o.directoTxt, o.repetido, paso === "ultimatum"));
   await apuntar(db, o.directo, o.tarea || "chat", r);
   await apuntarAvisoForma(db);
-  if (!r.ok) return { veredicto: f.valor, respuesta: "", sobreMi: "", coste: f.coste, error: r.error };
+  if (!r.ok) return { veredicto: f.valor, respuesta: "", sobreMi: "", coste: f.coste, error: r.error, paso };
   const respuesta = limpiarSalida(r.valor.mensaje, trozosSecretos(sistema), 380);
-  return { veredicto: f.valor, respuesta, sobreMi: respuesta ? r.valor.sobreMi : "", coste: f.coste + r.coste };
+  return { veredicto: f.valor, respuesta, sobreMi: respuesta ? r.valor.sobreMi : "", coste: f.coste + r.coste, paso };
 }
 
 // ---------- Mensajes del chat ----------
@@ -106,7 +114,10 @@ export async function atenderIA(db: any, ev: any, ctx: Contexto, presencia?: Pro
   const badges: string[] = (ev.badges || []).map((b: any) => b.set_id);
   const rol = rolDe(badges);
   const directo = await directoActual(db, est.directo, ctx);
-  if (aj.soloEnDirecto && !directo.enVivo && rol !== "streamer" && rol !== "mod") return;
+  const protegido = rol === "streamer" || rol === "mod";
+  if (aj.soloEnDirecto && !directo.enVivo && !protegido) return;
+  // a quien ya le dio el ultimátum y siguió fastidiando no le contesta más en este directo
+  if (!protegido && silenciado(est.molestos, directo.id, userId)) return;
   if (await gastoMes(db) >= aj.topeMes) return;
 
   const { data: permiso, error } = await db.rpc("kyo_ia_permiso", {
@@ -138,10 +149,17 @@ export async function atenderIA(db: any, ev: any, ctx: Contexto, presencia?: Pro
   const p = await pensar(db, {
     directo: directo.id, chat, hilo, q, texto, disparo, repetido,
     personalidad: est.personalidad, perfil: perfilTexto(perfil, nuevo), memoria: vivo.memoria, directoTxt: vivo.directo,
+    alFastidiar: protegido ? undefined : async () => {
+      const r = sumarMolestia(await leerMolestos(db), directo.id, userId, login);
+      await guardarMolestos(db, r.m);
+      // queda a la vista de Kyo en el Estudio
+      if (r.paso !== "nada") await db.from("kyo_ia_aviso").insert({ usuario: login, texto: bruto.slice(0, 500), motivo: r.paso === "corte" ? "silenciado" : "ultimatum", grave: false });
+      return r.paso;
+    },
   });
   if (aj.memoria && p.veredicto?.responder) await guardarRecuerdo(db, ev, p.veredicto).catch(() => {});
 
-  if (p.veredicto && (p.veredicto.motivo === "toxico" || p.veredicto.avisar_mods)) {
+  if (p.veredicto && (p.veredicto.motivo === "toxico" || p.veredicto.avisar_mods) && (p.paso || "nada") === "nada") {
     await db.from("kyo_ia_aviso").insert({ usuario: login, texto: bruto.slice(0, 500), motivo: p.veredicto.motivo, grave: p.veredicto.avisar_mods });
   }
   if (!p.respuesta) return;
@@ -177,6 +195,16 @@ export async function comandoIA(db: any, texto: string, badges: string[], ctx: C
   const orden = leerOrden(texto);
   const rol = rolDe(badges);
   if (!orden || (rol !== "streamer" && rol !== "mod")) return false;
+
+  // !ia perdonar nombre: AletaBot vuelve a contestarle a quien había dejado en silencio
+  const perdon = leerPerdon(texto);
+  if (perdon !== null) {
+    if (!perdon) { await ctx.decir(TXT_LIMITE.perdonAyuda()); return true; }
+    const r = perdonar(await leerMolestos(db), perdon);
+    if (r.habia) await guardarMolestos(db, r.m);
+    await ctx.decir(r.habia ? TXT_LIMITE.perdonado(perdon) : TXT_LIMITE.perdonNadie(perdon));
+    return true;
+  }
 
   const est = await leerEstado(db, true);
   if (orden === "estado") {

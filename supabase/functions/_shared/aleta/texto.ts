@@ -214,6 +214,54 @@ export function limpiarSalida(bruto: string, secretos: string[] = [], max = 320)
   return t;
 }
 
+// ---------- Dignidad: quien la fastidia de mala manera ----------
+// AletaBot aguanta bromas y piques, pero no a quien insiste en humillarla. El filtro marca cada mensaje
+// "hostil"; a la tercera en un directo da un ultimátum y, si esa persona sigue, deja de contestarle
+// hasta que acabe el directo. Kyo y sus mods nunca quedan en silencio, y pueden perdonar a quien sea.
+export type Molesto = { n: number; aviso: boolean; fuera: boolean; login: string };
+export type Molestos = { directo: string; gente: Record<string, Molesto> };
+export const MOLESTIAS_AVISO = 3;
+export function aMolestos(d: any): Molestos {
+  const gente: Record<string, Molesto> = {};
+  for (const [k, v] of Object.entries((d?.gente && typeof d.gente === "object" ? d.gente : {}) as Record<string, any>)) {
+    gente[k] = { n: Number(v?.n) || 0, aviso: v?.aviso === true, fuera: v?.fuera === true, login: String(v?.login || "") };
+  }
+  return { directo: String(d?.directo || ""), gente };
+}
+export const silenciado = (m: Molestos, directo: string, userId: string) => m.directo === directo && m.gente[userId]?.fuera === true;
+// Apunta un mensaje hostil y dice qué toca: nada todavía, el ultimátum o dejar de contestarle
+export function sumarMolestia(m: Molestos, directo: string, userId: string, login: string): { m: Molestos; paso: "nada" | "ultimatum" | "corte" } {
+  const gente = m.directo === directo ? { ...m.gente } : {}; // directo nuevo, cuenta nueva
+  const p: Molesto = { ...(gente[userId] || { n: 0, aviso: false, fuera: false, login }), login };
+  p.n++;
+  let paso: "nada" | "ultimatum" | "corte" = "nada";
+  if (p.aviso) { p.fuera = true; paso = "corte"; }
+  else if (p.n >= MOLESTIAS_AVISO) { p.aviso = true; paso = "ultimatum"; }
+  gente[userId] = p;
+  return { m: { directo, gente }, paso };
+}
+// !ia perdonar nombre: esa persona empieza de cero
+export function perdonar(m: Molestos, login: string): { m: Molestos; habia: boolean } {
+  const l = normalizar(login).replace(/^@+/, "").trim();
+  const quedan = Object.entries(m.gente).filter(([, v]) => normalizar(v.login) !== l);
+  return { m: { directo: m.directo, gente: Object.fromEntries(quedan) }, habia: !!l && quedan.length !== Object.keys(m.gente).length };
+}
+export const TXT_LIMITE = {
+  // solo se usan cuando no se le puede pedir la frase al modelo (el mensaje era tóxico y no se le enseña)
+  ultimatum: () => "💢 Hasta aquí. Una más así y no te contesto en lo que queda del stream.",
+  corte: (azar = Math.random()) => ["Te lo avisé. Por hoy no te contesto más 🌊", "Listo, hasta aquí llegué contigo por hoy. Que estés bien.", "Ya te había avisado. Por hoy no hay más respuestas para ti 🫧"][Math.floor(azar * 3) % 3],
+  perdonado: (n: string) => "🕊️ Listo: vuelvo a contestarle a " + n + ".",
+  perdonNadie: (n: string) => "🫧 No tengo a " + n + " en silencio.",
+  perdonAyuda: () => "🫧 Dime a quién: !ia perdonar nombre",
+};
+// "!ia perdonar @vane" → "vane" ("" si falta el nombre; null si no es esa orden)
+export function leerPerdon(texto: string): string | null {
+  const p = String(texto || "").trim().split(/\s+/);
+  if (normalizar(p[0] || "") !== "!ia" || !["perdonar", "perdona", "perdon", "desbloquear", "desbloquea"].includes(normalizar(p[1] || ""))) return null;
+  const quien = String(p[2] || "").replace(/^@+/, "");
+  return quien ? limpiarNombre(quien).toLowerCase() : "";
+}
+
 // ---------- Comandos !ia (Kyo y sus mods) ----------
 export type OrdenIA = "estado" | "pausar" | "seguir" | "apagar" | "encender";
 export function leerOrden(texto: string): OrdenIA | null {
