@@ -108,6 +108,12 @@ En el chat (tú y tus mods)
   !ia pausa      deja de contestar
   !ia sigue      vuelve a contestar después de una pausa
   !ia apagar     la apaga del todo
+  !ia perdonar nombre   vuelve a contestarle a alguien a quien dejó de contestar
+
+Dignidad: AletaBot aguanta bromas y piques, pero si alguien la fastidia de mala manera (insultos o
+desprecio en serio, cosas sexuales o humillantes, llamarla una y otra vez sin decirle nada), a la tercera
+vez en un directo le da un ultimátum y, si esa persona sigue, deja de contestarle hasta que acabe el
+directo. Las dos cosas quedan apuntadas en "Mensajes marcados". A ti y a tus mods nunca les deja de contestar.
   !ia encender   la enciende después de apagarla (solo tú)
 
 Juegos (tú y tus mods)

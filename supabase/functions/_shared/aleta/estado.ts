@@ -6,7 +6,7 @@
 // un mensaje normal del chat no debe costar ninguna: todo lo que hace falta para decidir si un mensaje
 // va para AletaBot se lee junto, en una sola consulta, y se recuerda unos segundos.
 
-import { AJUSTES_IA, HILO_SIGUE, limpiarAjustes, type AjustesIA, type Uso } from "./texto.ts";
+import { AJUSTES_IA, aMolestos, HILO_SIGUE, limpiarAjustes, type AjustesIA, type Molestos, type Uso } from "./texto.ts";
 import { aJuego, juegoActivo, type Juego } from "./juegos-texto.ts";
 import { aVida, type Vida } from "./vida-texto.ts";
 import type { Llamada } from "./claude.ts";
@@ -48,7 +48,8 @@ const filaOffline = (fila: Directo | null, fuente: "eventsub" | "helix"): Direct
 // hilos: con quién acaba de hablar AletaBot (id de Twitch → cuándo le contestó, en milisegundos)
 // juego: el juego en marcha (trivia, adivinanzas o historia), si lo hay
 // vida: lo que AletaBot recuerda de sí misma, su ánimo de hoy y lo que sabe del canal
-export type Estado = { ajustes: AjustesIA; personalidad: string; directo: Directo | null; hilos: Record<string, number>; juego: Juego; vida: Vida };
+// molestos: quién la ha fastidiado de mala manera en este directo y a quién ha dejado de contestar
+export type Estado = { ajustes: AjustesIA; personalidad: string; directo: Directo | null; hilos: Record<string, number>; juego: Juego; vida: Vida; molestos: Molestos };
 
 export const ahoraISO = () => new Date(Date.now()).toISOString();
 const hace = (iso: string | undefined) => (iso ? Date.now() - Date.parse(iso) : Infinity);
@@ -59,7 +60,7 @@ let _estado: { ts: number; e: Estado } | null = null;
 export async function leerEstado(db: any, fresco = false): Promise<Estado> {
   if (!fresco && _estado && Date.now() - _estado.ts < (juegoActivo(_estado.e.juego) ? 2000 : 15_000)) return _estado.e;
   const { data } = await db.from("kyo_ajustes").select("id, datos")
-    .in("id", ["ia", "ia_personalidad", "directo", "ia_hilos", "juego", "aleta_canon", "aleta_diario", "aleta_animo", "canal"]);
+    .in("id", ["ia", "ia_personalidad", "directo", "ia_hilos", "juego", "aleta_canon", "aleta_diario", "aleta_animo", "canal", "ia_molestos"]);
   const fila = (id: string) => (data || []).find((r: any) => r.id === id)?.datos;
   const d = fila("directo");
   const e: Estado = {
@@ -69,6 +70,7 @@ export async function leerEstado(db: any, fresco = false): Promise<Estado> {
     hilos: fila("ia_hilos") || {},
     juego: aJuego(fila("juego")),
     vida: aVida(fila("aleta_canon"), fila("aleta_diario"), fila("aleta_animo"), fila("canal")),
+    molestos: aMolestos(fila("ia_molestos")),
   };
   _estado = { ts: Date.now(), e };
   return e;
@@ -126,6 +128,16 @@ export async function marcarHilo(db: any, userId: string) {
   vivos[userId] = ahora;
   await db.from("kyo_ajustes").upsert({ id: "ia_hilos", datos: vivos, updated_at: ahoraISO() });
   if (_estado) _estado.e.hilos = vivos;
+}
+
+// Quién la está fastidiando: se lee del momento (pasa pocas veces) y al guardar se actualiza lo recordado
+export async function leerMolestos(db: any): Promise<Molestos> {
+  const { data } = await db.from("kyo_ajustes").select("datos").eq("id", "ia_molestos").maybeSingle();
+  return aMolestos(data?.datos);
+}
+export async function guardarMolestos(db: any, m: Molestos) {
+  await db.from("kyo_ajustes").upsert({ id: "ia_molestos", datos: m, updated_at: ahoraISO() });
+  if (_estado) _estado.e.molestos = m;
 }
 
 // ---------- ¿Hay directo ahora? ----------

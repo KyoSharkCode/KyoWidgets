@@ -1003,5 +1003,78 @@ const E = await import(base + "estado.ts");
   guion.diario = () => "Hoy el chat estuvo imparable y Kyo se estrelló dos veces. Me lo pasé bien, aunque no pienso decírselo.";
 }
 
+console.log("13) Dignidad: ultimátum y silencio por el resto del directo");
+{
+  let m = T.aMolestos(null), r;
+  const pasos = [];
+  for (let i = 0; i < 4; i++) { r = T.sumarMolestia(m, "d1", "800", "vane"); m = r.m; pasos.push(r.paso); }
+  igual("a la tercera, ultimátum; a la siguiente, deja de contestarle", pasos, ["nada", "nada", "ultimatum", "corte"]);
+  igual("queda en silencio en ese directo, no en el siguiente", [T.silenciado(m, "d1", "800"), T.silenciado(m, "d2", "800"), T.silenciado(m, "d1", "801")], [true, false, false]);
+  igual("en otro directo la cuenta empieza de cero", T.sumarMolestia(m, "d2", "800", "vane").m.gente["800"].n, 1);
+  igual("perdonar por nombre", [T.perdonar(m, "@Vane").habia, T.silenciado(T.perdonar(m, "@Vane").m, "d1", "800"), T.perdonar(m, "otra").habia], [true, false, false]);
+  igual("!ia perdonar", [T.leerPerdon("!ia perdonar @Vane_KysseMoon"), T.leerPerdon("!ia perdona"), T.leerPerdon("!ia pausa")], ["vane_kyssemoon", "", null]);
+  igual("el filtro dice si el mensaje es hostil", [P.leerVeredicto('{"responder":true,"motivo":"ok","hostil":true,"avisar_mods":false,"dato":"","apodo":""}').hostil, P.leerVeredicto('{"responder":true,"motivo":"ok","avisar_mods":false,"dato":"","apodo":""}').hostil], [true, false]);
+  prueba("la ficha habla de dignidad y las reglas del ultimátum", P.PERSONALIDAD_BASE.includes("Tienes dignidad") && P.instrucciones("").includes("<limite>") && P.FILTRO_SISTEMA.includes("hostil"));
+
+  const db = baseFalsa({ memoria: false, iniciativa: false }), ctx = contexto();
+  enDirecto(db, 60);
+  const vane = (t) => mensaje(t, { id: "800", login: "vane", nombre: "Vane" });
+  const hostil = { responder: true, motivo: "ok", hostil: true, avisar_mods: false, dato: "", apodo: "" };
+  const normal = { ...hostil, hostil: false };
+  const paso = async (ev) => { db.avanzar(40); await turno(db, ctx, ev); };
+  guion.filtro = () => hostil;
+  await paso(vane("@AletaBot eres una inútil"));
+  await paso(vane("@AletaBot ser inferior"));
+  igual("las dos primeras las contesta como siempre", [ctx.dicho.length, guion.llamadas.at(-1).contenido.at(-1).content.includes("<limite>")], [2, false]);
+  await paso(vane("@AletaBot insecto"));
+  prueba("a la tercera se le pide el ultimátum al modelo", ctx.dicho.length === 3 && guion.llamadas.at(-1).tarea === "chat" && guion.llamadas.at(-1).contenido.at(-1).content.includes("<limite>"));
+  igual("y queda apuntado para Kyo", db.t.kyo_ia_aviso.map((x) => x.motivo), ["ultimatum"]);
+  guion.filtro = () => normal;
+  await paso(vane("@AletaBot bueno, perdón"));
+  igual("si se porta bien, le sigue contestando", ctx.dicho.length, 4);
+  guion.filtro = () => hostil;
+  const chats = guion.llamadas.filter((l) => l.tarea === "chat").length;
+  await paso(vane("@AletaBot era broma, tonta"));
+  prueba("si vuelve a fastidiar, se despide con una frase fija (sin gastar en la respuesta)", ctx.dicho.length === 5 && /Por hoy|por hoy/.test(ctx.dicho.at(-1).m) && guion.llamadas.filter((l) => l.tarea === "chat").length === chats, ctx.dicho.at(-1).m);
+  igual("también queda apuntado", db.t.kyo_ia_aviso.map((x) => x.motivo), ["ultimatum", "silenciado"]);
+  const llamadas = guion.llamadas.length;
+  guion.filtro = () => normal;
+  await paso(vane("@AletaBot hola??"));
+  await paso(vane("@AletaBot contesta"));
+  igual("y ya no le contesta más en este directo (ni gasta el filtro)", [ctx.dicho.length, guion.llamadas.length - llamadas], [5, 0]);
+  await paso(mensaje("@AletaBot hola", { id: "201", login: "luis", nombre: "Luis" }));
+  igual("a los demás sí", ctx.dicho.length, 6);
+
+  conReloj(db);
+  await IA.comandoIA(db, "!ia perdonar @Vane", ["moderator"], ctx);
+  Date.now = real;
+  prueba("un mod puede perdonarla", ctx.dicho.at(-1).m.includes("vuelvo a contestarle"), ctx.dicho.at(-1).m);
+  await paso(vane("@AletaBot gracias"));
+  igual("y vuelve a contestarle", ctx.dicho.length, 8);
+
+  // a Kyo y a los mods no los deja nunca en silencio
+  guion.filtro = () => hostil;
+  for (let i = 0; i < 5; i++) await paso(mensaje("@AletaBot tontita " + i, { id: "100", login: "kyosumivt", nombre: "KyoSumiVT", badges: ["broadcaster"] }));
+  igual("a Kyo le contesta siempre", [ctx.dicho.length, db.t.kyo_ajustes.find((f) => f.id === "ia_molestos").datos.gente["100"]], [13, undefined]);
+
+  // un mensaje tóxico no se le enseña al modelo: el ultimátum sale con frase fija
+  guion.filtro = () => ({ ...hostil, responder: false, motivo: "toxico" });
+  const pepe = (t) => mensaje(t, { id: "810", login: "pepe", nombre: "Pepe" });
+  await paso(pepe("@AletaBot grosería 1")); await paso(pepe("@AletaBot grosería 2"));
+  igual("lo tóxico no se contesta", ctx.dicho.length, 13);
+  await paso(pepe("@AletaBot grosería 3"));
+  prueba("pero a la tercera sí le pone el límite", ctx.dicho.length === 14 && ctx.dicho.at(-1).m.includes("Una más así"), ctx.dicho.at(-1).m);
+
+  // directo nuevo: borrón y cuenta nueva
+  await paso(pepe("@AletaBot grosería 4"));
+  guion.filtro = () => normal;
+  await paso(pepe("@AletaBot hola"));
+  const antes = ctx.dicho.length;
+  fila(db, "directo").id = "dir-nuevo";
+  await paso(pepe("@AletaBot hola de nuevo"));
+  igual("en el directo siguiente vuelve a contestarle", ctx.dicho.length - antes, 1);
+  guion.filtro = () => ({ responder: true, motivo: "ok", avisar_mods: false, dato: "", apodo: "" });
+}
+
 console.log(mal ? `\n❌ ${mal} pruebas fallaron (${ok} bien)` : `\n✅ Las ${ok} pruebas pasan`);
 process.exit(mal ? 1 : 0);
