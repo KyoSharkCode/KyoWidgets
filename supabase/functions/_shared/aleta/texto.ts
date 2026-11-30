@@ -376,8 +376,16 @@ export function limpiarApodo(s: unknown): string {
 export const apodoLargo = (s: unknown) => Array.from(apodoEntero(s)).length > APODO_MAX;
 
 // Un dato recordado: una frase corta, en una línea. "" si no vale.
+// Si es demasiado larga se corta entre palabras, nunca a media palabra.
+export const DATO_MAX = 120;
 export function limpiarDato(s: unknown): string {
-  const t = limpiarEntrada(s, 90).replace(/[.。]+$/, "").trim();
+  let t = limpiarEntrada(s, 1000);
+  if (Array.from(t).length > DATO_MAX) {
+    const corto = cortar(t, DATO_MAX + 1);
+    const hueco = corto.lastIndexOf(" ");
+    t = (hueco > 0 ? corto.slice(0, hueco) : cortar(t, DATO_MAX)).replace(/[\s,;:(—-]+$/, "");
+  }
+  t = t.replace(/[.。]+$/, "").trim();
   return Array.from(t).length >= 4 ? t : "";
 }
 

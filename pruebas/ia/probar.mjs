@@ -1076,5 +1076,15 @@ console.log("13) Dignidad: ultimátum y silencio por el resto del directo");
   guion.filtro = () => ({ responder: true, motivo: "ok", avisar_mods: false, dato: "", apodo: "" });
 }
 
+console.log("14) Notas que no se cortan a media palabra y datos de juegos");
+{
+  const largo = "Cerca del arrecife hay criaturas con demasiados ojos en la zona profunda que le dan escalofríos cada vez que baja a mirar";
+  const d = T.limpiarDato(largo);
+  prueba("una nota larga se corta entre palabras", Array.from(d).length <= T.DATO_MAX && largo.startsWith(d) && largo[d.length] === " ", d);
+  igual("una normal queda igual", T.limpiarDato("Si pudiera jugar un jefe de Bloodborne o Elden Ring, elegiría uno con mucho espacio para correr."), "Si pudiera jugar un jefe de Bloodborne o Elden Ring, elegiría uno con mucho espacio para correr");
+  igual("y sin coma colgando", T.limpiarDato("a".repeat(60) + ", " + "b".repeat(70)), "a".repeat(60));
+  prueba("no corrige nombres de juegos que no conoce seguro", P.instrucciones("").includes("nunca lo \"corrijas\" con otro nombre"));
+}
+
 console.log(mal ? `\n❌ ${mal} pruebas fallaron (${ok} bien)` : `\n✅ Las ${ok} pruebas pasan`);
 process.exit(mal ? 1 : 0);
