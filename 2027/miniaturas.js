@@ -1,6 +1,6 @@
 // Temporada 2027 · Miniaturas (sección Videos del panel 2027)
 // Compone miniaturas de YouTube (1920×1080) y portadas verticales de Shorts/TikTok (1080×1920):
-// arte del juego de fondo, personaje, título en nube pegatina, etiqueta de episodio y marco del color
+// arte del juego de fondo, personaje, título en pegatina (contorno de las letras o nube), etiqueta de episodio y marco del color
 // de la categoría (Historia coral, Gacha oro, LoL aleta, Multijugador bioluz, Varios perla).
 // Descarga en PNG o en JPG de menos de 2 MB (el límite de YouTube para miniaturas).
 // Los ajustes se guardan en este navegador; el arte y el personaje subidos, en IndexedDB.
@@ -31,8 +31,8 @@
   // ---------- ajustes ----------
   const CLAVE = 'kyo2027_miniaturas';
   // cada versión (horizontal y vertical) tiene todo por separado: textos, categoría, episodio, arte y personaje
-  const TEXTOS = ['cat', 'l1', 'l2', 'ep'];
-  const textos = () => ({ cat: 'historia', l1: 'Nuevo vídeo', l2: '¡Ya está aquí!', ep: '', tam: 1 });
+  const TEXTOS = ['cat', 'l1', 'l2', 'ep', 'fondoTit'];
+  const textos = () => ({ cat: 'historia', l1: 'Nuevo vídeo', l2: '¡Ya está aquí!', ep: '', tam: 1, fondoTit: 'contorno' });
   const inicial = () => ({
     fmt: 'h',
     h: Object.assign(textos(), { pos: 'izq', fondo: { zoom: 1, dx: 0, dy: 0 }, pers: { img: 'banner', lado: 'izq', zoom: 1, dx: 0, dy: 0 } }),
@@ -85,7 +85,7 @@
   function titulo(ctx, W, H, f) {
     const A = S[S.fmt], cat = CATS[A.cat], lineas = [[A.l1, cat.l1], [A.l2, cat.l2]].filter(([t]) => t && t.trim()).map(([t, c]) => [t.trim().toUpperCase(), c]);
     if (!lineas.length) return;
-    const v = S.fmt === 'v', pos = A.pos;
+    const v = S.fmt === 'v', pos = A.pos, contorno = A.fondoTit !== 'nube';
     let tam = (v ? 200 : 170) * A.tam;
     const maxW = v ? W - 150 : (pos === 'centro' ? W - 260 : W * .7);
     ctx.font = '400 ' + tam + 'px "Cherry Bomb One", sans-serif'; ctx.letterSpacing = '0px';
@@ -94,20 +94,39 @@
     const pad = tam * .36, alto = tam * 1.22, paso = tam * 1.02, bloque = alto + paso * (lineas.length - 1);
     const margen = f + 44;
     let y0 = v ? (pos === 'arriba' ? margen + 150 : pos === 'abajo' ? H - 470 - bloque : (H - bloque) / 2) : H - margen - 26 - bloque;
-    const ax = v || pos === 'centro' ? W / 2 : pos === 'izq' ? margen + 20 : W - margen - 20;
-    const pills = lineas.map(([t, col], i) => {
-      const w = ctx.measureText(t).width + pad * 2, x = (v || pos === 'centro') ? ax - w / 2 : pos === 'izq' ? ax : ax - w;
-      return { t, col, x, y: y0 + i * paso, w };
-    });
-    const camino = (dy) => { const p = new Path2D(); pills.forEach((q) => p.roundRect(q.x, q.y + dy, q.w, alto, alto / 2)); return p; };
-    // nube pegatina: sombra sólida, contorno Abisal y relleno blanco (las píldoras se funden en una)
-    ctx.save(); ctx.lineJoin = 'round';
-    ctx.fillStyle = C.abisal; ctx.strokeStyle = C.abisal; ctx.lineWidth = tam * .2;
-    const sombra = camino(tam * .1); ctx.stroke(sombra); ctx.fill(sombra);
-    const nube = camino(0); ctx.stroke(nube); ctx.fillStyle = '#fff'; ctx.fill(nube);
+    // el bloque se pega al lado elegido, pero las líneas van siempre centradas entre sí
+    const anchos = lineas.map(([t]) => ctx.measureText(t).width + pad * 2), anchoBloque = Math.max(...anchos);
+    const centro = v || pos === 'centro' ? W / 2 : pos === 'izq' ? margen + 20 + anchoBloque / 2 : W - margen - 20 - anchoBloque / 2;
+    const pills = lineas.map(([t, col], i) => ({ t, col, x: centro - anchos[i] / 2, y: y0 + i * paso, w: anchos[i] }));
+    ctx.save(); ctx.lineJoin = 'round'; ctx.lineCap = 'round';
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    const centroTexto = (q) => [q.x + q.w / 2, q.y + alto / 2 + tam * .04];
+    if (contorno) {
+      // pegatina recortada: el blanco sigue la forma de las letras (y las une), con contorno Abisal y sombra sólida
+      const blanco = tam * .5, borde = tam * .16;
+      const capa = (ancho, color, dy, relleno) => pills.forEach((q) => {
+        const [tx, ty] = centroTexto(q); ctx.lineWidth = ancho; ctx.strokeStyle = color; ctx.strokeText(q.t, tx, ty + dy);
+        if (relleno) { ctx.fillStyle = color; ctx.fillText(q.t, tx, ty + dy); }
+      });
+      capa(blanco + borde * 2, C.abisal, tam * .1, true);
+      capa(blanco + borde * 2, C.abisal, 0, true);
+      capa(blanco, '#fff', 0, true);
+      // puente blanco entre líneas: tapa los huecos donde las letras de una y otra no llegan a tocarse
+      ctx.fillStyle = '#fff';
+      for (let i = 1; i < pills.length; i++) {
+        const a = pills[i - 1], b = pills[i], m = pad + tam * .2;
+        const x1 = Math.max(a.x, b.x) + m, x2 = Math.min(a.x + a.w, b.x + b.w) - m;
+        if (x2 > x1) ctx.fillRect(x1, centroTexto(a)[1], x2 - x1, centroTexto(b)[1] - centroTexto(a)[1]);
+      }
+    } else {
+      // nube pegatina: sombra sólida, contorno Abisal y relleno blanco (las píldoras se funden en una)
+      const camino = (dy) => { const p = new Path2D(); pills.forEach((q) => p.roundRect(q.x, q.y + dy, q.w, alto, alto / 2)); return p; };
+      ctx.fillStyle = C.abisal; ctx.strokeStyle = C.abisal; ctx.lineWidth = tam * .2;
+      const sombra = camino(tam * .1); ctx.stroke(sombra); ctx.fill(sombra);
+      const nube = camino(0); ctx.stroke(nube); ctx.fillStyle = '#fff'; ctx.fill(nube);
+    }
     pills.forEach((q) => {
-      const tx = q.x + q.w / 2, ty = q.y + alto / 2 + tam * .04;
+      const [tx, ty] = centroTexto(q);
       ctx.lineWidth = tam * .13; ctx.strokeStyle = C.abisal; ctx.strokeText(q.t, tx, ty);
       ctx.fillStyle = q.col; ctx.fillText(q.t, tx, ty);
     });
@@ -163,6 +182,7 @@
       '<label class="ancho">Título · línea 2 (vacía para quitarla)<input type="text" data-k="l2" maxlength="28" value="' + esc(A.l2) + '"></label>' +
       '<label>Episodio (vacío para quitarlo)<input type="text" data-k="ep" maxlength="8" placeholder="EP 13" value="' + esc(A.ep) + '"></label>' +
       '<label>Tamaño del título<input type="range" data-k="tam" min="0.6" max="1.4" step="0.01" value="' + A.tam + '"></label>' +
+      '<div class="ancho"><span class="mlbl">Fondo del título</span>' + chipsHtml('m-fondotit', [['contorno', 'Contorno de las letras'], ['nube', 'Nube']], A.fondoTit === 'nube' ? 'nube' : 'contorno') + '</div>' +
       '<div class="ancho"><span class="mlbl">Posición del título</span>' + chipsHtml('m-pos', POS[S.fmt], A.pos) + '</div>' +
       '<div class="ancho msep"><span class="mlbl">Arte del juego (fondo)</span><label class="boton">Subir imagen<input type="file" accept="image/*" data-subir="fondo-' + S.fmt + '" hidden></label>' + (img['fondo-' + S.fmt] ? '' : ' <span class="nota">Sin imagen: se ve el fondo de mar.</span>') + '</div>' +
       '<label>Zoom<input type="range" data-a="fondo.zoom" min="1" max="2.5" step="0.01" value="' + A.fondo.zoom + '"></label>' +
@@ -197,6 +217,7 @@
       if (el.name === 'm-fmt') { S.fmt = el.value; guardar(); pintarUI(); return; }
       if (el.name === 'm-cat') S[S.fmt].cat = el.value;
       else if (el.name === 'm-pos') S[S.fmt].pos = el.value;
+      else if (el.name === 'm-fondotit') S[S.fmt].fondoTit = el.value;
       else if (el.name === 'm-lado') S[S.fmt].pers.lado = el.value;
       else if (el.dataset.a === 'pers.img') fijar('pers.img', el.value);
       else if (el.dataset.subir) {
