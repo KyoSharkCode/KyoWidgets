@@ -6,10 +6,10 @@
 <title>Kyo Estudio 2027</title>
 <meta name="robots" content="noindex">
 <link rel="icon" type="image/svg+xml" href="marca/logo/kyosumi-isotipo-color.svg">
-<link rel="stylesheet" href="marca/coral-stream.css?v=2027.12">
-<script src="../config.js?v=2027.12"></script>
-<script src="../acceso.js?v=2027.12"></script>
-<script src="puerta.js?v=2027.12"></script>
+<link rel="stylesheet" href="marca/coral-stream.css?v=2027.14">
+<script src="../config.js?v=2027.14"></script>
+<script src="../acceso.js?v=2027.14"></script>
+<script src="puerta.js?v=2027.14"></script>
 <style>
 /* Panel de la temporada 2027: menú lateral con las secciones y, a la derecha, la sección abierta.
    Lo nuevo se construye aquí y el 11 de enero pasa a ser el Estudio principal. */
@@ -238,7 +238,7 @@ p{margin:0}
 .herr .progreso i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--acc2),var(--cs-menta));transition:width .2s linear}
 
 /* Miniaturas (miniaturas.js) */
-.mini{display:grid;grid-template-columns:minmax(0,400px) minmax(0,1fr);gap:20px;align-items:start}
+.mini{display:grid;grid-template-columns:minmax(0,420px) minmax(0,1fr);gap:20px;align-items:start}
 .mini-ctrl{align-content:start}
 .mini-ctrl .mlbl{display:block;margin-bottom:6px;font-family:var(--cs-f-hud);font-weight:600;font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:#9aa6d6}
 .mini-ctrl .msep{padding-top:12px;border-top:1px solid rgba(111,227,240,.14);display:flex;align-items:center;gap:10px;flex-wrap:wrap}
@@ -251,15 +251,72 @@ p{margin:0}
 .mchips label:focus-within{outline:2px solid var(--cs-bioluz);outline-offset:2px}
 .mchips input{position:absolute;opacity:0;width:0;height:0}
 .mpunto{width:12px;height:12px;border-radius:50%;box-shadow:0 0 0 2px var(--cs-abisal),0 0 0 3px rgba(255,255,255,.35)}
-.mini-prev{position:sticky;top:14px;display:grid;gap:12px;justify-items:stretch}
-.mlienzo{border-radius:12px;overflow:hidden;background:#060b24;border:1px solid rgba(111,227,240,.16)}
-.mlienzo.vert{width:min(100%,380px);justify-self:center}
-.mlienzo canvas{display:block;width:100%;height:auto}
+.mini-prev{position:sticky;top:14px;display:grid;gap:12px;justify-items:stretch;min-width:0}
 .mini-prev .acciones{display:flex;flex-wrap:wrap;gap:8px}
 .mini-prev .acciones button{font:700 14px var(--cs-f-nombre);border-radius:999px;padding:9px 16px;cursor:pointer;border:1px solid rgba(111,227,240,.3);background:transparent;color:var(--cs-espuma)}
 .mini-prev .acciones .bajar{background:var(--cs-coral);border-color:var(--cs-coral);color:var(--cs-abisal)}
 .mini-prev .acciones button:disabled{opacity:.6;cursor:progress}
+.mini-prev .mlbl{font-family:var(--cs-f-hud);font-weight:600;font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:#9aa6d6}
+/* barra de arriba de la vista previa: plantilla, deshacer/rehacer y tamaño de la vista */
+.mbarra{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.mbarra .mhueco{flex:1}
+.mvista{display:inline-flex;align-items:center;gap:6px;font:600 11.5px var(--cs-f-hud);letter-spacing:.1em;text-transform:uppercase;color:#9aa6d6}
+.mvista select{font:600 13px var(--cs-f-nombre);color:var(--cs-perla);background:var(--cs-abisal);border:1px solid rgba(111,227,240,.25);border-radius:10px;padding:5px 8px}
+.micono{display:inline-grid;place-items:center;width:32px;height:32px;flex:none;border-radius:9px;border:1px solid rgba(111,227,240,.22);background:transparent;color:#c9cfee;cursor:pointer;padding:0}
+.micono svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.micono:disabled{opacity:.35;cursor:default}
+.micono[aria-pressed=true]{color:var(--cs-bioluz);border-color:rgba(111,227,240,.5)}
+@media (hover:hover) and (pointer:fine){.micono:not(:disabled):hover{border-color:var(--cs-bioluz);color:#fff}}
+.micono:focus-visible{outline:2px solid var(--cs-bioluz);outline-offset:2px}
+/* mesa de trabajo: el lienzo con margen alrededor, para ver los agarres y lo que asoma fuera */
+.mescena{position:relative;width:100%;border-radius:12px;overflow:hidden;background:repeating-conic-gradient(#0b1236 0 25%,#080e2c 0 50%) 0 0/22px 22px;border:1px solid rgba(111,227,240,.16);user-select:none;-webkit-user-select:none}
+.mescena.vert{width:min(100%,440px);justify-self:center}
+.mescena canvas{position:absolute;display:block;box-shadow:0 10px 30px rgba(0,0,0,.45)}
+.mguia{position:absolute;inset:0;width:100%;height:100%;touch-action:none;outline:none;overflow:hidden}
+.mguia:focus-visible{box-shadow:inset 0 0 0 2px var(--cs-bioluz)}
+.mguia .mborde{fill:none;stroke:rgba(201,230,242,.35);stroke-width:1;vector-effect:non-scaling-stroke}
+.mguia .mhover{fill:none;stroke:var(--cs-bioluz);stroke-width:1.5;stroke-dasharray:5 4;vector-effect:non-scaling-stroke;opacity:.85}
+.mguia .msel{fill:none;stroke:var(--cs-bioluz);stroke-width:2;vector-effect:non-scaling-stroke}
+.mguia .msel.tenue,.mguia .mhover.tenue{stroke-width:1.2;stroke-dasharray:3 4;opacity:.7}
+.mguia .msel.bloq{stroke:var(--cs-coral);stroke-dasharray:6 4}
+.mguia .masa{fill:#fff;stroke:var(--cs-abisal);stroke-width:1.5;vector-effect:non-scaling-stroke;filter:drop-shadow(0 1px 2px rgba(0,0,0,.5))}
+.mguia .masa.giro{fill:var(--cs-bioluz)}
+.mguia .mtallo{stroke:var(--cs-bioluz);stroke-width:1.5;vector-effect:non-scaling-stroke}
+.mguia .miman{stroke:var(--cs-coral);stroke-width:1.2;stroke-dasharray:6 4;vector-effect:non-scaling-stroke}
+.mguia .mvacio{fill:rgba(201,230,242,.75);font-family:var(--cs-f-nombre);font-weight:600;text-anchor:middle;dominant-baseline:middle;pointer-events:none}
+.mguia .metiq rect{fill:var(--cs-abisal);stroke:var(--cs-bioluz);stroke-width:1}
+.mguia .metiq text{fill:#fff;font:700 13px var(--cs-f-hud)}
+.mayuda kbd{font:600 11.5px var(--cs-f-hud);padding:1px 6px;border-radius:6px;border:1px solid rgba(111,227,240,.3);background:var(--cs-abisal);color:#dfe6ff}
+/* capas */
+.mcapas-cab .mnuevas{display:flex;flex-wrap:wrap;gap:6px;width:100%}
+.boton.chico{padding:5px 11px;font-size:13px}
+.boton[aria-pressed=true]{border-color:var(--cs-bioluz);background:rgba(111,227,240,.12);color:#fff}
+.mcapas{list-style:none;margin:0;padding:6px;display:grid;gap:4px;border:1px solid rgba(111,227,240,.14);border-radius:14px;background:rgba(6,11,36,.55)}
+.mcapa{display:flex;align-items:center;gap:3px;border-radius:10px;padding:3px;border:1px solid transparent}
+.mcapa.sel{background:rgba(111,227,240,.1);border-color:rgba(111,227,240,.45)}
+.mcapa.oculta .mcnom{opacity:.45}
+.mcapa .micono{width:28px;height:28px;border-color:transparent}
+.mcapa .micono svg{width:15px;height:15px}
+.mcnom{flex:1;min-width:0;display:flex;align-items:center;gap:9px;background:none;border:0;color:#e3e8ff;font:600 13.5px var(--cs-f-nombre);text-align:left;padding:4px 6px;border-radius:8px;cursor:pointer}
+.mcnom span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mcnom img,.mcnom svg{width:30px;height:30px;flex:none;border-radius:6px;object-fit:cover;background:#121a42}
+.mcnom svg{padding:6px;fill:none;stroke:#9aa6d6;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.mcnom:focus-visible{outline:2px solid var(--cs-bioluz)}
+/* ajustes de la capa seleccionada */
+.mprops{display:grid;gap:10px;padding:12px;border-radius:14px;border:1px dashed rgba(111,227,240,.25);background:rgba(111,227,240,.04)}
+.mprops .nota{margin:0}
+.mprops-cab{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.mprops-cab .mlbl{margin:0!important;color:#fff!important}
+.mgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.mgrid label{gap:4px}
+.mnum{display:flex;align-items:center;background:var(--cs-abisal);border:1px solid rgba(111,227,240,.25);border-radius:10px}
+.mnum:focus-within{border-color:var(--cs-bioluz)}
+.ctrl .mnum input[type=number]{border:0;background:none;width:100%;padding:6px 2px 6px 8px;outline:none}
+.mnum i{font:600 12px var(--cs-f-hud);font-style:normal;color:#9aa6d6;padding-right:8px;text-transform:none;letter-spacing:0}
+.mfila{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.mfila select{flex:1;min-width:160px}
 @media (max-width:1100px){.mini{grid-template-columns:minmax(0,1fr)}.mini-prev{position:static;order:-1}}
+@media (max-width:520px){.mgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
 /* Escenas (escenas.js) */
 .escenas{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,460px),1fr));gap:16px;align-items:start}
@@ -531,10 +588,10 @@ footer{font-family:var(--cs-f-hud);font-size:12px;letter-spacing:.06em;color:#7f
 </div>
 <div id="aviso" role="status" hidden></div>
 <!-- ?v=: súbelo al cambiar los scripts o estilos del panel, para que el navegador no use los de la caché -->
-<script src="perfiles.js?v=2027.12"></script>
-<script src="miniaturas.js?v=2027.12"></script>
-<script src="escenas.js?v=2027.12"></script>
-<script src="widgets.js?v=2027.12"></script>
-<script src="panel.js?v=2027.12"></script>
+<script src="perfiles.js?v=2027.14"></script>
+<script src="miniaturas.js?v=2027.14"></script>
+<script src="escenas.js?v=2027.14"></script>
+<script src="widgets.js?v=2027.14"></script>
+<script src="panel.js?v=2027.14"></script>
 </body>
 </html>
