@@ -1264,7 +1264,7 @@ console.log("16) !bola8 y !clip");
   igual("sin pregunta, explica cómo se usa", [await bola(db, ctx, "!bola8"), ctx.dicho.at(-1)?.m], [true, B.TXT_BOLA.ayuda()]);
   db.avanzar(40);
   await bola(db, ctx, "!bola8 ¿Kyo ganará hoy?", {}, [0.5, 0.1, 0]);
-  igual("contesta con la respuesta de la lista y el comentario, en hilo", [ctx.dicho.at(-1).m, !!ctx.dicho.at(-1).r], ["🎱 Sí. Y yo que tú no apostaría mis calamares en contra.", true]);
+  igual("contesta con la respuesta de la lista y el comentario, en hilo", [ctx.dicho.at(-1).m, !!ctx.dicho.at(-1).r], ["🎱 Sí. Y yo que tú no apostaría en contra.", true]);
   const ll = guion.llamadas.filter((x) => x.tarea === "bola8");
   prueba("Haiku recibe la pregunta y la respuesta ya elegida", ll.length === 1 && ll[0].contenido.includes("<respuesta>Sí</respuesta>"), ll);
   prueba("el gasto queda apuntado", db.t.kyo_ia_uso.some((u) => u.tarea === "bola8"));
@@ -1302,11 +1302,33 @@ console.log("16) !bola8 y !clip");
   // sin IA: contesta igual, sin comentario
   const db2 = baseFalsa({ estado: "apagada" }), ctx2 = contexto({ id: "dir-C", inicio: new Date().toISOString() });
   await bola(db2, ctx2, "!bola8 ¿funciona sin IA?", {}, [0.5, 0.1, 0]);
-  prueba("con la IA apagada contesta sin comentario y sin gastar", ctx2.dicho.at(-1)?.m.startsWith("🎱 ") && !ctx2.dicho.at(-1).m.includes("calamares") && !db2.t.kyo_ia_uso.length, ctx2.dicho);
+  prueba("con la IA apagada contesta sin comentario y sin gastar", ctx2.dicho.at(-1)?.m.startsWith("🎱 ") && !ctx2.dicho.at(-1).m.includes("apostaría") && !db2.t.kyo_ia_uso.length, ctx2.dicho);
   // los bots ignorados no la usan
   await bola(db2, ctx2, "!bola8 ¿hola?", { id: "55", login: "nightbot", nombre: "Nightbot" });
   igual("ignora a los otros bots", ctx2.dicho.length, 1);
-  guion.bola = () => ({ tipo: "ok", comentario: "Y yo que tú no apostaría mis calamares en contra." });
+  guion.bola = () => ({ tipo: "ok", comentario: "Y yo que tú no apostaría en contra." });
+
+  // el comentario: una frase nueva y corta (lo que pasó en la primera prueba de verdad)
+  const turbia = "El agua está turbia, vuelve a preguntar";
+  igual("quita la frase que repite la respuesta y la de los calamares",
+    B.ajustarComentario("Mi bola dice que el agua está turbia, así que ni yo veo bien. Pero si hay pizza, no me la robes, que los calamares tampoco se comparten", turbia, "¿hoy comeré pizza?"), "");
+  igual("se queda con la primera frase nueva",
+    B.ajustarComentario("El agua sigue turbia hoy. Pide la pizza igual, por si acaso. Y otra frase más.", turbia, "¿hoy comeré pizza?"), "Pide la pizza igual, por si acaso.");
+  igual("con respuestas cortas no confunde", B.ajustarComentario("Ni lo dudes, campeona del arrecife.", "Sí", "¿gano?"), "Ni lo dudes, campeona del arrecife.");
+  igual("los calamares solo si la pregunta los trae", [B.ajustarComentario("Los calamares no se tocan.", "No", "¿me das calamares?"), B.ajustarComentario("Los calamares no se tocan.", "No", "¿me das pizza?")], ["Los calamares no se tocan.", ""]);
+  prueba("las reglas piden una frase y sin calamares", B.BOLA_SISTEMA_REGLAS.includes("UNA sola frase") && B.BOLA_SISTEMA_REGLAS.includes("Nada de calamares") && B.BOLA_SISTEMA_REGLAS.includes("no la repitas ni la digas con otras palabras"));
+  {
+    const db3 = baseFalsa(), ctx3 = contexto({ id: "dir-D", inicio: new Date().toISOString() });
+    db3.t.kyo_ajustes.push({ id: "bola8", datos: { respuestas: [{ t: turbia, tipo: "duda" }] } });
+    guion.bola = () => ({ tipo: "ok", comentario: "Mi bola dice que el agua está turbia, así que ni yo veo bien. Pero si hay pizza, no me la robes, que los calamares tampoco se comparten" });
+    await bola(db3, ctx3, "!bola8 ¿hoy comeré pizza?", {}, [0.5, 0, 0]);
+    igual("en el chat sale solo la respuesta de la bola", ctx3.dicho.at(-1)?.m, "🎱 " + turbia + ".");
+    guion.bola = () => ({ tipo: "ok", comentario: "Pide la pizza, que hoy el arrecife está generoso y nadie te va a juzgar por ello, ni siquiera yo, que soy muy exigente con todo." });
+    db3.avanzar(40);
+    await bola(db3, ctx3, "!bola8 ¿y mañana pizza?", {}, [0.5, 0, 0]);
+    prueba("y el comentario nunca pasa de " + B.BOLA_COMENTARIO + " letras", Array.from(ctx3.dicho.at(-1).m).length <= ("🎱 " + turbia + ". ").length + B.BOLA_COMENTARIO, ctx3.dicho.at(-1).m);
+    guion.bola = () => ({ tipo: "ok", comentario: "Y yo que tú no apostaría en contra." });
+  }
 }
 
 console.log(mal ? `\n❌ ${mal} pruebas fallaron (${ok} bien)` : `\n✅ Las ${ok} pruebas pasan`);
