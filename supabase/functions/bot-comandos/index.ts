@@ -6,6 +6,8 @@
 //   POST {clave, accion:"guardar", comandos:[…]}      → los guarda (se aplican en ~10 s)
 //   POST {clave, accion:"contador", nombre, valor}    → cambia un contador $(count)
 //   POST {clave, accion:"probar", texto, comandos?}   → {ok, comando, respuesta} sin escribir en el chat
+//   POST {clave, accion:"bola8"}                      → {ok, respuestas, inicial} las respuestas de !bola8
+//   POST {clave, accion:"bola8_guardar", respuestas}  → las guarda (si la lista queda vacía, vuelve la inicial)
 //
 // La lista es privada (solo con tu código): algún comando puede llevar enlaces personales.
 // "Verify JWT" puede quedarse ACTIVADO (el Estudio envía la anon key).
@@ -14,6 +16,7 @@
 
 import { createClient } from "jsr:@supabase/supabase-js@2";
 import { comprobarClave, estadoAcceso } from "../_shared/acceso.ts";
+import { BOLA_INICIAL, elegirBola, leerBola, leerClip, limpiarBola, TXT_BOLA, TXT_CLIP } from "../_shared/aleta/bola8-texto.ts";
 
 // ---------- Ayudantes de Twitch (iguales en las 4 funciones de AletaBot) ----------
 // El Client ID no es secreto. El Client Secret vive en Supabase Secrets (TWITCH_CLIENT_SECRET).
@@ -244,8 +247,28 @@ Deno.serve(async (req) => {
     return json({ ok: true, nombre, valor });
   }
 
+  if (body.accion === "bola8") {
+    const { data } = await db.from("kyo_ajustes").select("datos").eq("id", "bola8").maybeSingle();
+    return json({ ok: true, respuestas: limpiarBola(data?.datos?.respuestas), inicial: BOLA_INICIAL });
+  }
+
+  if (body.accion === "bola8_guardar") {
+    const respuestas = limpiarBola(body.respuestas);
+    const { error } = await db.from("kyo_ajustes").upsert({ id: "bola8", datos: { respuestas }, updated_at: new Date().toISOString() });
+    if (error) return json({ ok: false, error: "tabla" }, 500);
+    return json({ ok: true, respuestas });
+  }
+
   if (body.accion === "probar") {
     const txt = String(body.texto ?? "").slice(0, 300);
+    // los dos comandos fijos de AletaBot van antes que los de la lista
+    const bola = leerBola(txt);
+    if (bola !== null) {
+      const { data } = await db.from("kyo_ajustes").select("datos").eq("id", "bola8").maybeSingle();
+      const r = elegirBola(limpiarBola(data?.datos?.respuestas));
+      return json({ ok: true, comando: "!bola8", fijo: true, respuesta: bola ? TXT_BOLA.respuesta(r.t) + " (en el chat, AletaBot le añade su comentario)" : TXT_BOLA.ayuda() });
+    }
+    if (leerClip(txt)) return json({ ok: true, comando: "!clip", fijo: true, respuesta: TXT_CLIP.hecho("KyoSumiVT", "…") + " (en el chat, Twitch crea el clip de verdad)" });
     const lista = Array.isArray(body.comandos) ? limpiar(body.comandos) : await leerComandos(db, true);
     const cmd = buscarComando(lista, txt);
     if (!cmd) return json({ ok: true, comando: null });

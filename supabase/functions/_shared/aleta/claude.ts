@@ -11,6 +11,7 @@ import {
   APODO_ESQUEMA, APODO_SISTEMA, BANCO_ESQUEMA, DIARIO_SISTEMA, FILTRO_ESQUEMA, FILTRO_SISTEMA, HISTORIA_SISTEMA, instruccionesBanco,
   leerApodoVale, leerBanco, leerRespuesta, leerVeredicto, mensajeApodo, mensajeBanco, RESPUESTA_ESQUEMA, type Respuesta, type Veredicto,
 } from "./prompt.ts";
+import { BOLA_ESQUEMA, leerComentario, type Comentario } from "./bola8-texto.ts";
 
 export const hayClave = () => !!(Deno.env.get("ANTHROPIC_API_KEY") ?? "").trim();
 
@@ -81,6 +82,12 @@ export async function generarPreguntas(tipo: "trivia" | "adivinanza", tema: stri
 
 // Un trozo de la historia colectiva. valor = "" si no salió nada.
 export const escribirHistoria = (contenido: string): Promise<Llamada<string>> => haiku(HISTORIA_SISTEMA, contenido, 200);
+
+// !bola8: la bola ya eligió la respuesta; Haiku dice si la pregunta se puede contestar y le pone el comentario.
+export async function comentarBola(sistema: string, contenido: string): Promise<Llamada<Comentario>> {
+  const r = await haiku(sistema, contenido, 120, BOLA_ESQUEMA);
+  return r.ok ? { ...r, valor: leerComentario(r.valor) } : r;
+}
 
 // El diario del directo que acaba de terminar. valor = "" si no salió nada.
 export const escribirDiario = (contenido: string): Promise<Llamada<string>> => haiku(DIARIO_SISTEMA, contenido, 220, undefined, 45_000);

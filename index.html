@@ -288,6 +288,7 @@ input[type=datetime-local]{width:100%;font:500 14px "Fredoka",sans-serif;backgro
 .ovad.apagado{opacity:.55}
 .ovadcab{display:flex;align-items:center;gap:10px}
 .ovadcab select{flex:1}
+.b8fila{margin-bottom:8px}.b8fila select{flex:none;width:auto}.b8fila input[type=text]{flex:1;min-width:0}
 .ovmover{display:flex;gap:6px}.ovmover .btn{padding:6px 11px}
 .ovcampos{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
 .ovad select,.ovcol > .acciones select,.ovad input[type=date],.ovad input[type=time]{width:100%;font:500 14px "Fredoka",sans-serif;background:var(--panel2);color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:8px 10px;color-scheme:dark}
@@ -881,11 +882,11 @@ input[type=datetime-local]{width:100%;font:500 14px "Fredoka",sans-serif;backgro
       <p class="nota">Se conecta una sola vez, con la cuenta de AletaBot (no con la tuya). Necesita que AletaBot ya sea moderadora de tu canal: escribe <code>/mod AletaBot</code> en tu chat si aún no lo hiciste.</p>
     </div>
     <div class="card">
-      <h2>🔮 Tu canal (predicciones)</h2>
+      <h2>🔮 Tu canal (predicciones y clips)</h2>
       <div class="estado" id="eCanal"><i></i><span>Comprobando…</span></div>
       <p class="nota" id="nCanal"></p>
       <div class="acciones"><button class="btn pri" type="button" id="btnCanal">Conectar mi canal</button></div>
-      <p class="nota">Para abrir predicciones con tus puntos del canal desde el Estudio o con <code>!prediccion</code>. Esta vez entra en Twitch con <b>tu cuenta KyoSumiVT</b> (no con AletaBot). Solo pide permiso para ver y gestionar predicciones.</p>
+      <p class="nota">Para abrir predicciones con tus puntos del canal desde el Estudio o con <code>!prediccion</code>, y para que <code>!clip</code> cree los clips a tu nombre sin webs externas. Esta vez entra en Twitch con <b>tu cuenta KyoSumiVT</b> (no con AletaBot). Solo pide permiso para ver y gestionar predicciones y para crear clips. Si ya lo habías conectado antes, pulsa <b>Volver a conectar</b> una vez para añadir el permiso de clips.</p>
     </div>
     <div class="card" id="copia">
       <h2>💾 Copia de seguridad</h2>
@@ -1307,7 +1308,7 @@ input[type=datetime-local]{width:100%;font:500 14px "Fredoka",sans-serif;backgro
   // Vuelta de Twitch (tu canal, para predicciones): #canal=ok o #canal=error-...
   if (h.startsWith('#canal=')) {
     const v = h.slice(7);
-    const txt = { 'ok': '¡Tu canal está conectado! Ya puedes hacer predicciones 🔮', 'error-cuenta': 'Esa no es tu cuenta KyoSumiVT: cambia de cuenta en Twitch y vuelve a intentarlo.', 'error-cancelado': 'Cancelaste el permiso en Twitch.', 'error-twitch': 'Twitch no aceptó la conexión: revisa que la Redirect URL de tu app sea exacta.', 'error-usuario': 'Twitch no devolvió la cuenta. Inténtalo otra vez.', 'error-tabla': 'No se pudo guardar: ejecuta 01_setup.sql en Supabase.' }[v] || v;
+    const txt = { 'ok': '¡Tu canal está conectado! Ya puedes hacer predicciones y clips 🔮🎬', 'error-cuenta': 'Esa no es tu cuenta KyoSumiVT: cambia de cuenta en Twitch y vuelve a intentarlo.', 'error-cancelado': 'Cancelaste el permiso en Twitch.', 'error-twitch': 'Twitch no aceptó la conexión: revisa que la Redirect URL de tu app sea exacta.', 'error-usuario': 'Twitch no devolvió la cuenta. Inténtalo otra vez.', 'error-tabla': 'No se pudo guardar: ejecuta 01_setup.sql en Supabase.' }[v] || v;
     history.replaceState(null, '', location.pathname + location.search);
     setTimeout(() => { tab('conexiones'); toast(txt, 6000); }, 300);
   }
