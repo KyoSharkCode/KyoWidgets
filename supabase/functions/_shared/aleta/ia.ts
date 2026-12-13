@@ -17,9 +17,9 @@
 // Tablas y funciones SQL: sql/09_ia.sql y sql/10_viewers.sql. Lo compartido (ajustes, directo, gasto) está en estado.ts.
 
 import {
-  aplicarOrden, detectar, esperaPara, HILO_SIGUE, hiloNuevo, hiloSigue, hiloVivo, leerOrden, limpiarEntrada, limpiarSalida,
-  leerPerdon, perdonar, perfilTexto, rolDe, silenciado, sumarMolestia, TEMAS_FICHA, trozosSecretos, TXT_LIMITE, vaParaOtro, yaDicho,
-  type Disparo, type Hilo, type Perfil,
+  aplicarOrden, chistesQueDescansan, detectar, esperaPara, HILO_SIGUE, hiloNuevo, hiloSigue, hiloVivo, leerOrden, limpiarEntrada, limpiarSalida,
+  leerPerdon, perdonar, perfilTexto, rolDe, silenciado, sumarMolestia, TEMAS_FICHA, tocaPreguntarTrato, trozosSecretos, TXT_LIMITE, vaParaOtro, yaDicho,
+  type Disparo, type Hilo, type Marca, type Perfil,
 } from "./texto.ts";
 import { instrucciones, mensajeFiltro, mensajesChat, type Linea, type Quien, type Veredicto } from "./prompt.ts";
 import { conversar, filtrar, hayClave } from "./claude.ts";
@@ -47,6 +47,12 @@ async function chatReciente(db: any, login: string, texto: string, cuantos = 20)
   return l.slice(-cuantos).map((x) => ({ usuario: x.usuario, texto: limpiarEntrada(x.texto, 200) })).filter((x) => x.texto);
 }
 
+// Los últimos mensajes de la propia AletaBot (para no sacar sus chistes de siempre en cada respuesta)
+async function propiosRecientes(db: any, nombres: string[], cuantos = 10): Promise<string[]> {
+  const { data } = await db.from("kyo_chat").select("texto").in("usuario", nombres).order("id", { ascending: false }).limit(cuantos);
+  return (data || []).map((x: any) => String(x.texto || ""));
+}
+
 async function leerHilo(db: any, userId: string): Promise<Hilo> {
   const { data } = await db.from("kyo_ia_hilo").select("turnos, seguidos, actualizado").eq("user_id", userId).maybeSingle();
   if (!data) return null;
@@ -55,23 +61,27 @@ async function leerHilo(db: any, userId: string): Promise<Hilo> {
 
 // ---------- Filtro + respuesta ----------
 type Paso = "nada" | "ultimatum" | "corte";
+type Marcado = { paso: Paso; motivo: Marca };
 type Pensado = { veredicto: Veredicto | null; respuesta: string; sobreMi: string; coste: number; error?: string; paso?: Paso };
 async function pensar(db: any, o: {
   directo: string; chat: Linea[]; hilo: Hilo; q: Quien; texto: string; disparo: Disparo; personalidad: string;
   perfil?: string; memoria?: string; directoTxt?: string; tarea?: string; repetido?: string[];
-  alFastidiar?: () => Promise<Paso>; // el filtro vio un mensaje hostil: ¿toca ultimátum o dejar de contestarle?
+  // el filtro marcó el mensaje (hostil con ella o fuera de lugar): ¿toca avisar o dejar de contestarle?
+  alFastidiar?: (marca: Marca) => Promise<Marcado>;
 }): Promise<Pensado> {
   const turnos = hiloVivo(o.hilo) ? o.hilo!.turnos : [];
   const f = await filtrar(mensajeFiltro(o.chat, o.q, o.texto, o.disparo, o.perfil, turnos.findLast((t) => t.r === "a")?.t || ""));
   await apuntar(db, o.directo, "filtro", f);
   if (!f.ok) return { veredicto: null, respuesta: "", sobreMi: "", coste: 0, error: f.error };
-  const paso: Paso = f.valor?.hostil && o.alFastidiar ? await o.alFastidiar() : "nada";
+  const marca: Marca | null = f.valor?.motivo === "toxico" ? "fuera" : f.valor?.hostil ? "hostil" : null;
+  const { paso, motivo }: Marcado = marca && o.alFastidiar ? await o.alFastidiar(marca) : { paso: "nada", motivo: "hostil" };
   if (paso === "corte") return { veredicto: f.valor, respuesta: TXT_LIMITE.corte(), sobreMi: "", coste: f.coste, paso };
-  // un mensaje tóxico no se le enseña al modelo: si tocaba ultimátum, sale con una frase fija
-  if (!f.valor?.responder) return { veredicto: f.valor, respuesta: paso === "ultimatum" ? TXT_LIMITE.ultimatum() : "", sobreMi: "", coste: f.coste, paso };
+  // un mensaje tóxico no se le enseña al modelo: si tocaba avisar, sale con una frase fija
+  const fija = motivo === "fuera" ? TXT_LIMITE.avisoModera() : TXT_LIMITE.ultimatum();
+  if (!f.valor?.responder) return { veredicto: f.valor, respuesta: paso === "ultimatum" ? fija : "", sobreMi: "", coste: f.coste, paso };
 
   const sistema = instrucciones(o.personalidad);
-  const r = await conversar(sistema, o.memoria || "", mensajesChat(o.chat, turnos, o.q, o.texto, o.perfil, o.directoTxt, o.repetido, paso === "ultimatum"));
+  const r = await conversar(sistema, o.memoria || "", mensajesChat(o.chat, turnos, o.q, o.texto, o.perfil, o.directoTxt, o.repetido, paso === "ultimatum" ? motivo : ""));
   await apuntar(db, o.directo, o.tarea || "chat", r);
   await apuntarAvisoForma(db);
   if (!r.ok) return { veredicto: f.valor, respuesta: "", sobreMi: "", coste: f.coste, error: r.error, paso };
@@ -142,19 +152,23 @@ export async function atenderIA(db: any, ev: any, ctx: Contexto, presencia?: Pro
 
   const q: Quien = { nombre: ev.chatter_user_name || login, rol };
   const texto = limpiarEntrada(bruto);
-  const chat = await chatReciente(db, login, bruto);
+  const [chat, suyos] = await Promise.all([chatReciente(db, login, bruto), propiosRecientes(db, aj.nombres).catch(() => [] as string[])]);
   // ¿Se está repitiendo? Lo que recuerda (de esta persona y de sí misma) y ya nombró varias veces en sus últimos mensajes
-  const propios = [...chat.filter((l) => aj.nombres.includes(l.usuario.toLowerCase())).map((l) => l.texto), ...(hiloVivo(hilo) ? hilo!.turnos.filter((t) => t.r === "a").map((t) => t.t) : [])];
-  const repetido = yaDicho([...(perfil?.datos || []), ...est.vida.canon, TEMAS_FICHA], propios);
+  const esSuyo = (l: Linea) => aj.nombres.includes(l.usuario.toLowerCase());
+  const propios = [...chat.filter(esSuyo).map((l) => l.texto), ...(hiloVivo(hilo) ? hilo!.turnos.filter((t) => t.r === "a").map((t) => t.t) : [])];
+  // y sus chistes de siempre (los calamares): si ya salieron hace poco y nadie más los ha sacado, que descansen
+  const otros = [texto, ...chat.filter((l) => !esSuyo(l)).slice(-6).map((l) => l.texto)];
+  const repetido = [...new Set([...yaDicho([...(perfil?.datos || []), ...est.vida.canon, TEMAS_FICHA], propios), ...chistesQueDescansan([...suyos, ...propios], otros)])];
   const p = await pensar(db, {
     directo: directo.id, chat, hilo, q, texto, disparo, repetido,
     personalidad: est.personalidad, perfil: perfilTexto(perfil, nuevo), memoria: vivo.memoria, directoTxt: vivo.directo,
-    alFastidiar: protegido ? undefined : async () => {
-      const r = sumarMolestia(await leerMolestos(db), directo.id, userId, login);
+    alFastidiar: protegido ? undefined : async (marca) => {
+      const r = sumarMolestia(await leerMolestos(db), directo.id, userId, login, marca);
       await guardarMolestos(db, r.m);
       // queda a la vista de Kyo en el Estudio
-      if (r.paso !== "nada") await db.from("kyo_ia_aviso").insert({ usuario: login, texto: bruto.slice(0, 500), motivo: r.paso === "corte" ? "silenciado" : "ultimatum", grave: false });
-      return r.paso;
+      const motivo = r.paso === "corte" ? "silenciado" : r.motivo === "fuera" ? "aviso" : "ultimatum";
+      if (r.paso !== "nada") await db.from("kyo_ia_aviso").insert({ usuario: login, texto: bruto.slice(0, 500), motivo, grave: false });
+      return { paso: r.paso, motivo: r.motivo };
     },
   });
   if (aj.memoria && p.veredicto?.responder) await guardarRecuerdo(db, ev, p.veredicto).catch(() => {});
@@ -170,6 +184,8 @@ export async function atenderIA(db: any, ev: any, ctx: Contexto, presencia?: Pro
     db.from("kyo_ia_hilo").upsert({ user_id: userId, nombre: q.nombre.slice(0, 40), ...hiloNuevo(hilo, texto, p.respuesta) }),
     marcarHilo(db, userId),
     recordarDeSi(db, p.sobreMi), // si contó algo nuevo de sí misma, lo recordará en los próximos directos
+    // a la gente nueva se le pregunta una sola vez cómo prefiere que le hable ("" = ya se le preguntó)
+    aj.memoria && tocaPreguntarTrato(perfil) && !p.veredicto?.trato ? db.from("kyo_viewer").update({ trato: "" }).eq("user_id", userId).is("trato", null) : null,
   ]);
 }
 

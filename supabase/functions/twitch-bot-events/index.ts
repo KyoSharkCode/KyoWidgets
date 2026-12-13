@@ -8,7 +8,7 @@
 // y las PREDICCIONES de Twitch (puntos del canal) con !prediccion (tú y tus mods; necesita tu canal conectado).
 // Y la IA: cuando alguien nombra a AletaBot (o le responde), contesta con Claude. Todo eso vive en
 // ../_shared/aleta/ (aquí solo está el enganche); se controla con !ia (tú y tus mods) y en Kyo Estudio → 🧠 IA.
-// AletaBot también recuerda a los habituales y los saluda al llegar (!misdatos, !llamame, !olvidame: cualquiera).
+// AletaBot también recuerda a los habituales y los saluda al llegar (!misdatos, !llamame, !tratame, !olvidame: cualquiera).
 // Y juega con el chat: !trivia, !adivinanza, !historia y !juego parar (tú y tus mods); !puntos y !top (cualquiera).
 // Twitch también avisa aquí de cuándo empieza y termina el directo (stream.online / stream.offline).
 //
@@ -753,7 +753,7 @@ async function atender(db: any, ev: any, idBot: string, idMensaje: string, prese
   try { if (await comandoIA(db, txt, badges, contextoIA(db, ev, idBot))) return; }
   catch { /* y con los comandos !ia (p. ej. falta 09_ia.sql) */ }
   try { if (await comandoMemoria(db, ev, txt, contextoIA(db, ev, idBot))) return; }
-  catch { /* y con !misdatos, !llamame, !olvidame (p. ej. falta 10_viewers.sql) */ }
+  catch { /* y con !misdatos, !llamame, !tratame, !olvidame (p. ej. falta 10_viewers.sql) */ }
   try { if (await comandoJuego(db, ev, txt, badges, contextoIA(db, ev, idBot))) return; }
   catch { /* y con los juegos (p. ej. falta 11_juegos.sql) */ }
 

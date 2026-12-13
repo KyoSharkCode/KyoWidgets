@@ -32,7 +32,8 @@ const usd = n => (Number(n) || 0).toLocaleString('es', { minimumFractionDigits: 
 const num = n => (Number(n) || 0).toLocaleString('es');
 const fecha = iso => { const d = new Date(iso); return isNaN(d) ? '—' : d.toLocaleDateString('es', { day: 'numeric', month: 'short' }) + ' · ' + d.toLocaleTimeString('es', { hour: '2-digit', minute: '2-digit' }); };
 const ESTADOS = { activa: ['ok', '✅ Activa: contesta cuando la nombran o le responden.'], pausada: ['pend', '⏸️ En pausa: no contesta. Tú o tus mods pueden reanudarla (aquí o con !ia sigue).'], apagada: ['mal', '🔌 Apagada del todo: no contesta. Solo tú puedes encenderla (aquí o con !ia encender).'] };
-const MOTIVOS = { toxico: 'Tóxico', spam: 'Spam', no_dirigido: 'No iba para ella', ok: 'Bien', ultimatum: 'Le dio un ultimátum', silenciado: 'Dejó de contestarle por este directo' };
+const TRATO = { ella: 'en femenino', el: 'en masculino', neutro: 'en neutro' };
+const MOTIVOS = { toxico: 'Tóxico', spam: 'Spam', no_dirigido: 'No iba para ella', ok: 'Bien', ultimatum: 'Le dio un ultimátum', aviso: 'Aviso de moderadora (comentarios fuera de lugar)', silenciado: 'Dejó de contestarle por este directo' };
 
 let abierto = false;
 function abrir() {
@@ -159,7 +160,7 @@ function abrir() {
           '<li><code>!ia pausa</code><span>la pausa: deja de contestar (tú y tus mods)</span></li>' +
           '<li><code>!ia sigue</code><span>la reanuda después de una pausa (tú y tus mods)</span></li>' +
           '<li><code>!ia apagar</code><span>la apaga del todo (tú y tus mods)</span></li>' +
-          '<li><code>!ia perdonar nombre</code><span>vuelve a contestarle a alguien a quien dejó de contestar por fastidiarla (tú y tus mods)</span></li>' +
+          '<li><code>!ia perdonar nombre</code><span>vuelve a contestarle a alguien a quien dejó de contestar por fastidiarla o por comentarios fuera de lugar (tú y tus mods)</span></li>' +
           '<li><code>!ia encender</code><span>la vuelve a encender después de apagarla (solo tú)</span></li>' +
           '<li><code>!trivia</code> · <code>!trivia 8 anime</code><span>empieza una trivia (5 preguntas, o las que digas y de la categoría que digas) (tú y tus mods)</span></li>' +
           '<li><code>!adivinanza</code><span>empieza una ronda de adivinanzas (tú y tus mods)</span></li>' +
@@ -168,6 +169,7 @@ function abrir() {
           '<li><code>!puntos</code> · <code>!top</code><span>sus puntos y los 5 primeros (cualquiera)</span></li>' +
           '<li><code>!misdatos</code><span>AletaBot le dice a esa persona lo que recuerda de ella (cualquiera)</span></li>' +
           '<li><code>!llamame Apodo</code><span>le dice cómo quiere que la llame (cualquiera)</span></li>' +
+          '<li><code>!tratame ella</code> · <code>él</code> · <code>neutro</code><span>le dice cómo prefiere que le hable; si nadie lo dice, le habla en neutro (cualquiera)</span></li>' +
           '<li><code>!olvidame</code><span>borra todo lo que recuerda de esa persona y no guarda nada más (cualquiera)</span></li>' +
           '<li><code>!recuerdame</code><span>vuelve a recordarla después de un !olvidame (cualquiera)</span></li>' +
         '</ul></div>' +
@@ -276,7 +278,7 @@ function abrir() {
       $('#iaVwTotal', app).textContent = d.total + (d.total === 1 ? ' persona' : ' personas') + (d.total > d.viewers.length ? ' (se ven las ' + d.viewers.length + ' más recientes)' : '');
       vw.innerHTML = d.viewers.length
         ? '<table><thead><tr><th>Quién</th><th>Directos</th><th>Recuerda</th><th></th></tr></thead><tbody>' + d.viewers.map(v =>
-            '<tr><td>' + esc(v.apodo || v.nombre || v.login) + '<small>' + esc(v.login) + (v.apodo ? ' · le llama ' + esc(v.apodo) : '') + ' · desde ' + esc(new Date(v.primera).toLocaleDateString('es', { day: 'numeric', month: 'short', year: 'numeric' })) + '</small></td>' +
+            '<tr><td>' + esc(v.apodo || v.nombre || v.login) + '<small>' + esc(v.login) + (v.apodo ? ' · le llama ' + esc(v.apodo) : '') + (TRATO[v.trato] ? ' · le habla ' + TRATO[v.trato] : '') + ' · desde ' + esc(new Date(v.primera).toLocaleDateString('es', { day: 'numeric', month: 'short', year: 'numeric' })) + '</small></td>' +
             '<td>' + num(v.directos) + '</td><td>' + ((v.datos || []).map(esc).join('<br>') || '<small>—</small>') + '</td>' +
             '<td><button class="btn" type="button" data-borrar="' + esc(v.user_id) + '" aria-label="Borrar la ficha de ' + esc(v.login) + '">🗑</button></td></tr>').join('') + '</tbody></table>'
         : '<p class="nota">' + ($('#iaVwBuscar', app).value ? 'Nadie con ese nombre.' : 'Todavía no recuerda a nadie. Las fichas se crean cuando alguien escribe en el chat durante un directo.') + '</p>';

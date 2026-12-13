@@ -12,7 +12,7 @@
 // Tabla y funciones SQL: sql/10_viewers.sql.
 
 import {
-  aPerfil, apodoLargo, detectar, fusionarDatos, leerOrdenMemoria, limpiarApodo, limpiarNombre, limpiarSalida, nombreDe, rolDe,
+  aPerfil, apodoLargo, detectar, fusionarDatos, leerOrdenMemoria, limpiarApodo, limpiarNombre, limpiarSalida, limpiarTrato, nombreDe, rolDe,
   saludoDeRepuesto, textoMisDatos, trozosSecretos, TXT_MEMORIA, type Perfil,
 } from "./texto.ts";
 import { instruccionesSaludo, mensajeSaludo } from "./prompt.ts";
@@ -75,24 +75,25 @@ async function saludar_(db: any, directoId: string, llegan: Perfil[], personalid
 
 // El perfil de alguien (null si no hay, o si pidió que no se guardara nada)
 export async function leerPerfil(db: any, userId: string): Promise<Perfil | null> {
-  const { data } = await db.from("kyo_viewer").select("nombre, login, apodo, directos, primera, datos, no_recordar").eq("user_id", userId).maybeSingle();
+  const { data } = await db.from("kyo_viewer").select("nombre, login, apodo, directos, primera, datos, trato, no_recordar").eq("user_id", userId).maybeSingle();
   return data && !data.no_recordar ? aPerfil(data) : null;
 }
 
 // Guarda lo que el filtro propuso recordar de un mensaje dirigido a AletaBot. No guarda nada de quien pidió !olvidame.
-export async function guardarRecuerdo(db: any, ev: any, o: { dato: string; apodo: string }) {
-  if (!o.dato && !o.apodo) return;
+export async function guardarRecuerdo(db: any, ev: any, o: { dato: string; apodo: string; trato?: string }) {
+  if (!o.dato && !o.apodo && !o.trato) return;
   const userId = String(ev.chatter_user_id || ""), login = String(ev.chatter_user_login || "").toLowerCase();
   const { data } = await db.from("kyo_viewer").select("datos, no_recordar").eq("user_id", userId).maybeSingle();
   if (data?.no_recordar) return;
   const cambios: Record<string, unknown> = {};
   if (o.dato) cambios.datos = fusionarDatos(Array.isArray(data?.datos) ? data.datos : [], o.dato);
   if (o.apodo) cambios.apodo = o.apodo;
+  if (o.trato) cambios.trato = o.trato;
   if (data) await db.from("kyo_viewer").update(cambios).eq("user_id", userId).eq("no_recordar", false);
   else await db.from("kyo_viewer").insert({ user_id: userId, login, nombre: limpiarNombre(ev.chatter_user_name || login), ...cambios });
 }
 
-// ---------- Comandos de memoria: !misdatos, !olvidame, !recuerdame, !llamame (cualquiera) ----------
+// ---------- Comandos de memoria: !misdatos, !olvidame, !recuerdame, !llamame, !tratame (cualquiera) ----------
 // Devuelve true si el mensaje era uno de estos comandos y ya está atendido.
 // !olvidame funciona siempre, aunque la IA o la memoria estén apagadas.
 export async function comandoMemoria(db: any, ev: any, texto: string, ctx: Contexto): Promise<boolean> {
@@ -127,6 +128,15 @@ export async function comandoMemoria(db: any, ev: any, texto: string, ctx: Conte
     return true;
   }
 
+  if (o.orden === "trato") {
+    const trato = limpiarTrato(o.valor);
+    if (!trato) { await responder(TXT_MEMORIA.tratoAyuda()); return true; }
+    const { data, error } = await pedir("trato", trato);
+    if (error || !data || data.estado === "espera") return true;
+    await responder(data.estado === "sin_memoria" ? TXT_MEMORIA.sinMemoria(nombre) : TXT_MEMORIA.trato(trato));
+    return true;
+  }
+
   const { data, error } = await pedir(o.orden === "olvidar" ? "olvidar" : o.orden === "recordar" ? "recordar" : "ver");
   if (error || !data || data.estado === "espera") return true;
   if (o.orden === "olvidar") {
@@ -144,7 +154,7 @@ export async function comandoMemoria(db: any, ev: any, texto: string, ctx: Conte
 // ---------- Para el Estudio (función aleta-ia) ----------
 export async function listarViewers(db: any, buscar: unknown) {
   const b = String(buscar ?? "").toLowerCase().replace(/[^a-z0-9_]/g, "").slice(0, 25);
-  let q = db.from("kyo_viewer").select("user_id, login, nombre, apodo, primera, ultima, directos, datos", { count: "exact" }).eq("no_recordar", false);
+  let q = db.from("kyo_viewer").select("user_id, login, nombre, apodo, primera, ultima, directos, datos, trato", { count: "exact" }).eq("no_recordar", false);
   if (b) q = q.ilike("login", "%" + b + "%");
   const { data, count, error } = await q.order("ultima", { ascending: false }).limit(100);
   return { viewers: data || [], total: count || 0, sql: !error };
@@ -166,7 +176,7 @@ export async function probarSaludo(db: any, personalidad: unknown) {
   const est = await leerEstado(db, true);
   if (await gastoMes(db, true) >= est.ajustes.topeMes) return { ok: false, error: "tope_mes" };
   const sistema = instruccionesSaludo(typeof personalidad === "string" ? personalidad.slice(0, 4000) : est.personalidad);
-  const ejemplo: Perfil[] = [{ nombre: "Pepa", apodo: null, directos: 7, primera: "", datos: ["Tiene un gato que se llama Miso"] }];
+  const ejemplo: Perfil[] = [{ nombre: "Pepa", apodo: null, directos: 7, primera: "", datos: ["Tiene un gato que se llama Miso"], trato: null, tratoPreguntado: false }];
   const r = await escribirSaludo(sistema, mensajeSaludo(ejemplo));
   await apuntar(db, "pruebas", "prueba", r);
   if (!r.ok) return { ok: false, error: r.error };
