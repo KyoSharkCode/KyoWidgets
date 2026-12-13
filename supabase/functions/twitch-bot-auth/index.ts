@@ -9,7 +9,7 @@
 // Rutas:
 //   POST {accion:"conectar", clave, volver}   → {ok:true, url} con el enlace de Twitch; al terminar vuelve a volver#bot=ok (o #bot=error-...)
 //   POST {accion:"conectar", cuenta:"canal", …} → igual, pero para TU cuenta (KyoSumiVT), solo con permiso de
-//                                                predicciones; vuelve a volver#canal=ok. Se guarda en "twitch_canal".
+//                                                predicciones y clips; vuelve a volver#canal=ok. Se guarda en "twitch_canal".
 //   GET  ?estado=1                            → {conectado, desde, cuenta, secretos, canal:{conectado, desde, cuenta}}
 // El código viaja dentro del POST (no en la dirección), así no queda en el historial.
 // Con 3 fallos seguidos se bloquea un rato (tabla kyo_intentos, sql/03_intentos.sql).
@@ -98,7 +98,8 @@ async function idCanal(): Promise<string | null> {
 
 const SCOPES = "user:bot user:read:chat user:write:chat";
 // Tu cuenta (la del canal) solo da permiso para ver y gestionar predicciones con tus puntos del canal
-const SCOPES_CANAL = "channel:read:predictions channel:manage:predictions";
+// y para crear clips (el !clip del chat: así los clips salen a tu nombre)
+const SCOPES_CANAL = "channel:read:predictions channel:manage:predictions clips:edit";
 const cors = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, apikey, content-type, x-client-info",

@@ -35,6 +35,7 @@ import { juegoActivo } from "./juegos-texto.ts";
 export { guardarAjustes, guardarPersonalidad, type Contexto } from "./estado.ts";
 export { cambiarVida, leerVida } from "./vida.ts";
 export { borrarViewer, comandoMemoria, listarViewers, presenciaIA, probarSaludo, type Presencia } from "./memoria.ts";
+export { comandoBola } from "./bola8.ts";
 export { aprobarBanco, borrarBanco, comandoJuego, generarBanco, guardarPregunta, reiniciarPuntos, resumenJuegos } from "./juegos.ts";
 
 // ---------- Contexto del chat ----------

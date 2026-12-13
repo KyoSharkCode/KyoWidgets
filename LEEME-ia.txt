@@ -63,6 +63,25 @@ La vida de AletaBot (para que no sea solo un personaje)
 - Coste: la memoria va en caché; lo que más suma es la iniciativa (unos 0,05 USD por directo) y el
   diario (menos de 0,01 USD por directo).
 
+La bola 8 (!bola8) y los clips (!clip)
+- !bola8 ¿pregunta? (también !bola y !8ball): la respuesta la elige el código al azar de tu lista
+  (sí, dudosa o no; los tres grupos salen igual de seguido). Haiku solo le añade un comentario corto
+  con la personalidad de AletaBot, sin cambiar el sentido de la respuesta.
+- La misma pregunta en el mismo directo recibe la misma respuesta ("la bola ya habló"), y 1 de cada 50
+  veces sale una sorpresa. Espera de 30 s por persona (tú no tienes espera).
+- Si la pregunta es sexual, ofensiva o busca datos personales, no la contesta y cuenta como marca, igual
+  que en el chat. Si habla en serio de salud o algo delicado, contesta con cuidado y sin broma.
+- Con la IA apagada (o sin saldo), la bola contesta igual, sin comentario.
+- Las respuestas se editan en el Estudio → 🦈 AletaBot → 🎱 Bola 8. "Restaurar lista inicial" vuelve
+  a las 30 de serie.
+- Coste: una llamada corta a Haiku por pregunta (unos 0,0003 USD).
+- !clip: Twitch crea el clip con la cuenta de tu canal (sale a tu nombre, como siempre, para que lo
+  compartas desde Twitch) y AletaBot dice en el chat quién lo pidió: "🎬 Clip de Pepa: enlace".
+  Un clip cada 10 s como mucho. Necesita que conectes tu canal en 🔌 Conexiones (permiso de clips);
+  si aún no lo has hecho, sigue funcionando el !clip de tu lista de comandos, si lo tienes.
+- Los dos son comandos fijos: van antes que los de tu lista, así que un !bola8 o !clip de tu lista
+  ya no se usa (puedes borrarlo).
+
 Cómo se gasta lo mínimo
 - Un mensaje normal del chat no gasta nada: solo se llama a Claude si nombran a AletaBot.
 - Haiku 5.5 decide primero si hay que contestar y si el mensaje es problemático (céntimos de céntimo).
@@ -179,6 +198,8 @@ Dónde está cada cosa
   supabase/functions/_shared/aleta/vida-texto.ts    reglas de todo eso (qué recuerda, lista de ánimos, textos que ve el modelo)
   supabase/functions/_shared/aleta/juegos.ts   el motor de los juegos (turnos, tiempos, puntos, banco)
   supabase/functions/_shared/aleta/juegos-texto.ts  reglas: comprobar respuestas, pistas, comandos y textos
+  supabase/functions/_shared/aleta/bola8.ts    !bola8 completo (lista, espera, lo que recuerda del directo, comentario)
+  supabase/functions/_shared/aleta/bola8-texto.ts   reglas de !bola8 y !clip: lista inicial, elegir, textos
   supabase/functions/aleta-ia/                 lo que usa la pestaña 🧠 IA del Estudio
   supabase/sql/09_ia.sql, 10_viewers.sql, 11_juegos.sql, 12_tope_persona.sql   tablas y funciones
   ia.js                                        la pestaña 🧠 IA

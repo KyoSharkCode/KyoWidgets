@@ -10,6 +10,8 @@
 // ../_shared/aleta/ (aquí solo está el enganche); se controla con !ia (tú y tus mods) y en Kyo Estudio → 🧠 IA.
 // AletaBot también recuerda a los habituales y los saluda al llegar (!misdatos, !llamame, !tratame, !olvidame: cualquiera).
 // Y juega con el chat: !trivia, !adivinanza, !historia y !juego parar (tú y tus mods); !puntos y !top (cualquiera).
+// Comandos fijos (van antes que los de la lista): !bola8 (la bola 8, contestada por AletaBot) y !clip (el clip
+// lo crea Twitch con el permiso de tu canal y AletaBot dice quién lo pidió).
 // Twitch también avisa aquí de cuándo empieza y termina el directo (stream.online / stream.offline).
 //
 // "Verify JWT" debe estar DESACTIVADO en esta función (Twitch la llama sin tus claves).
@@ -18,7 +20,9 @@
 // kyo_voto + kyo_votos (sql/06_encuestas.sql) y las de la IA (sql/09_ia.sql, sql/10_viewers.sql y sql/11_juegos.sql).
 
 import { createClient } from "jsr:@supabase/supabase-js@2";
-import { atenderIA, comandoIA, comandoJuego, comandoMemoria, eventoDirecto, presenciaIA, type Contexto, type Presencia } from "../_shared/aleta/ia.ts";
+import { atenderIA, comandoBola, comandoIA, comandoJuego, comandoMemoria, eventoDirecto, presenciaIA, type Contexto, type Presencia } from "../_shared/aleta/ia.ts";
+import { CLIP_ESPERA, leerClip, resultadoClip, TXT_CLIP } from "../_shared/aleta/bola8-texto.ts";
+import { limpiarNombre } from "../_shared/aleta/texto.ts";
 
 // ---------- Ayudantes de Twitch (iguales en las 4 funciones de AletaBot) ----------
 // El Client ID no es secreto. El Client Secret vive en Supabase Secrets (TWITCH_CLIENT_SECRET).
@@ -735,6 +739,34 @@ const contextoIA = (db: any, ev: any, idBot: string): Contexto => ({
 });
 // ---------- fin del enganche de la IA ----------
 
+// ---------- !clip propio ----------
+// AletaBot le pide el clip a Twitch con el permiso de TU cuenta (así el clip sale a tu nombre, como siempre,
+// y lo puedes compartir desde Twitch) y dice en el chat quién lo pidió. No depende de ninguna web externa.
+// Si tu canal aún no tiene el permiso de clips (🔌 Conexiones → volver a conectar), sigue funcionando
+// el !clip de la lista de comandos, si lo hay.
+async function atenderClip(db: any, ev: any, txt: string): Promise<boolean> {
+  if (!leerClip(txt)) return false;
+  const decir = (m: string) => escribir(db, ev.broadcaster_user_id, m);
+  const sinPermiso = async () => {
+    if (buscarComando(await leerComandos(db), txt)) return false; // que lo conteste el comando del Estudio
+    await decir(TXT_CLIP.sinPermiso());
+    return true;
+  };
+  const tk = await tokenCanal(db);
+  if (!tk) return await sinPermiso();
+  // un clip cada pocos segundos aunque lo pidan varios a la vez (función SQL de 11_juegos.sql)
+  const { data: turno, error } = await db.rpc("kyo_juego_turno", { p_clave: "clip", p_seg: CLIP_ESPERA });
+  if (!error && turno === false) return true;
+  const r = await helix("/clips?broadcaster_id=" + encodeURIComponent(ev.broadcaster_user_id), tk.access_token, { method: "POST" });
+  const res = resultadoClip(r.status, r.body);
+  if ("id" in res) { await decir(TXT_CLIP.hecho(limpiarNombre(ev.chatter_user_name || ev.chatter_user_login), res.id)); return true; }
+  if (res.error === "sin_permiso") return await sinPermiso();
+  if (res.error === "espera") { await decir(TXT_CLIP.espera()); return true; }
+  // ¿falló porque no estás en directo?
+  await decir(await directoTwitch(ev.broadcaster_user_id) === null ? TXT_CLIP.offline() : TXT_CLIP.twitch());
+  return true;
+}
+
 // Responde a un mensaje del chat si es un comando (y, si no lo es, mira si va para la IA)
 const vistos = new Set<string>(); // por si Twitch reenvía el mismo aviso
 async function atender(db: any, ev: any, idBot: string, idMensaje: string, presencia?: Promise<Presencia>) {
@@ -756,6 +788,10 @@ async function atender(db: any, ev: any, idBot: string, idMensaje: string, prese
   catch { /* y con !misdatos, !llamame, !tratame, !olvidame (p. ej. falta 10_viewers.sql) */ }
   try { if (await comandoJuego(db, ev, txt, badges, contextoIA(db, ev, idBot))) return; }
   catch { /* y con los juegos (p. ej. falta 11_juegos.sql) */ }
+  try { if (await comandoBola(db, ev, txt, contextoIA(db, ev, idBot))) return; }
+  catch { /* y con !bola8 */ }
+  try { if (await atenderClip(db, ev, txt)) return; }
+  catch { /* si el clip propio falla, sigue el !clip de la lista de comandos (si lo hay) */ }
 
   const c = buscarComando(await leerComandos(db), txt);
   if (!c) {

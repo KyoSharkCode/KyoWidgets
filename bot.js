@@ -120,6 +120,13 @@ function abrir() {
           '</details>' +
           '<p class="nota">Pulsa la opción que ganó para repartir los puntos. En el chat, tú y tus mods: <code>!prediccion ¿Pregunta? | Sí | No</code> · <code>!prediccion bloquear</code> · <code>!prediccion gana 1</code> · <code>!prediccion cancelar</code>. El overlay está en Widgets → 🔮 Predicción.</p>' +
         '</div>' +
+        '<div class="card" id="b8Card"><h2>🎱 Bola 8</h2>' +
+          '<p class="nota">AletaBot contesta <code>!bola8 ¿pregunta?</code> con una de estas respuestas y le añade un comentario suyo. Los tres grupos salen igual de seguido; la misma pregunta en el mismo directo recibe la misma respuesta, y muy de vez en cuando sale una sorpresa.</p>' +
+          '<div class="ovestado" id="b8Estado">Cargando…</div>' +
+          '<div id="b8Lista"></div>' +
+          '<div class="acciones"><button class="btn" type="button" id="b8Mas">+ Respuesta</button><button class="btn" type="button" id="b8Inicial">↺ Restaurar lista inicial</button><button class="btn pri" type="button" id="b8Guardar">💾 Guardar</button></div>' +
+          '<p class="nota">Comandos fijos de AletaBot (van antes que los de tu lista): <code>!bola8</code> (también <code>!bola</code> y <code>!8ball</code>) y <code>!clip</code>, que crea el clip a tu nombre y dice en el chat quién lo hizo. Para <code>!clip</code>, conecta tu canal en 🔌 Conexiones.</p>' +
+        '</div>' +
         '<div class="card"><h2>🧪 Probar</h2>' +
           '<p class="nota">Escribe como si fueras alguien del chat. Te muestra lo que contestaría AletaBot <b>sin escribir nada en tu chat</b> ni sumar contadores. Usa también los cambios que aún no has guardado.</p>' +
           '<div class="acciones botbarra"><input type="text" id="botProbarTxt" aria-label="Mensaje de prueba del comando" placeholder="!beso @alguien"><button class="btn pri" type="button" id="botProbar">Probar</button></div>' +
@@ -243,11 +250,65 @@ function abrir() {
       const d = await pedir({ accion: 'probar', texto: t, comandos: st.comandos });
       if (!d.ok) { res.className = 'botres mal'; res.textContent = errTexto(d); return; }
       if (!d.comando) { res.className = 'botres mal'; res.textContent = 'Ningún comando activo empieza así.'; return; }
+      if (d.fijo) { res.innerHTML = '<b>AletaBot</b><span>' + esc(d.respuesta || '') + '</span>'; return; }
       res.innerHTML = '<b>AletaBot</b><span>' + esc(d.respuesta || '(respuesta vacía)') + '</span>';
     } catch (er) { res.className = 'botres mal'; res.textContent = 'No encuentro la función bot-comandos.'; }
   };
   $('#botProbar', app).addEventListener('click', probar);
   $('#botProbarTxt', app).addEventListener('keydown', e => { if (e.key === 'Enter') probar(); });
+
+  // ---------- Bola 8 ----------
+  const B8_TIPOS = [['si', '✅ Sí'], ['duda', '🤔 Dudosa'], ['no', '❌ No']];
+  const b8 = { lista: [], inicial: [] };
+  const b8Lista = $('#b8Lista', app), b8Est = $('#b8Estado', app);
+  const b8Estado = (tipo, txt) => { b8Est.className = 'ovestado ' + tipo; b8Est.textContent = txt; };
+  const b8Cuenta = () => B8_TIPOS.map(([v, l]) => l + ': ' + b8.lista.filter(r => r.tipo === v && r.t.trim()).length).join(' · ');
+  function b8Pintar() {
+    b8Lista.innerHTML = b8.lista.map((r, i) => '<div class="ovadcab b8fila" data-i="' + i + '">' +
+      '<select data-k="tipo" aria-label="Tipo de respuesta">' + B8_TIPOS.map(([v, l]) => '<option value="' + v + '"' + (v === r.tipo ? ' selected' : '') + '>' + l + '</option>').join('') + '</select>' +
+      '<input type="text" data-k="t" maxlength="80" aria-label="Respuesta de la bola" placeholder="Respuesta de la bola…" value="' + esc(r.t) + '">' +
+      '<button class="btn bborrar" type="button" data-borrar title="Borrar respuesta">✕</button></div>').join('');
+  }
+  const b8Marcar = () => b8Estado('pend', '✏️ Cambios sin guardar · ' + b8Cuenta());
+  b8Lista.addEventListener('input', e => {
+    const f = e.target.closest('[data-i]'), k = e.target.dataset.k; if (!f || k !== 't') return;
+    b8.lista[+f.dataset.i].t = e.target.value; b8Marcar();
+  });
+  b8Lista.addEventListener('change', e => {
+    const f = e.target.closest('[data-i]'); if (!f || e.target.dataset.k !== 'tipo') return;
+    b8.lista[+f.dataset.i].tipo = e.target.value; b8Marcar();
+  });
+  b8Lista.addEventListener('click', e => {
+    const f = e.target.closest('[data-i]'); if (!f || !e.target.closest('[data-borrar]')) return;
+    b8.lista.splice(+f.dataset.i, 1); b8Pintar(); b8Marcar();
+  });
+  $('#b8Mas', app).addEventListener('click', () => {
+    if (b8.lista.length >= 60) { aviso('Como mucho 60 respuestas.', 4000); return; }
+    b8.lista.push({ tipo: 'si', t: '' }); b8Pintar(); b8Marcar();
+    const ins = b8Lista.querySelectorAll('input[data-k="t"]'); if (ins.length) ins[ins.length - 1].focus();
+  });
+  $('#b8Inicial', app).addEventListener('click', () => {
+    if (!b8.inicial.length || !confirm('¿Cambiar tu lista por la lista inicial? Las respuestas que añadiste se pierden al guardar.')) return;
+    b8.lista = b8.inicial.map(r => Object.assign({}, r)); b8Pintar(); b8Marcar();
+  });
+  $('#b8Guardar', app).addEventListener('click', async e => {
+    const b = e.currentTarget, limpias = b8.lista.filter(r => r.t.trim());
+    if (!limpias.length && !confirm('La lista está vacía: AletaBot volverá a usar la lista inicial. ¿Guardar así?')) return;
+    b.disabled = true;
+    try {
+      const d = await pedir({ accion: 'bola8_guardar', respuestas: limpias });
+      if (d.ok) { b8.lista = d.respuestas; b8Pintar(); b8Estado('ok', '✅ Guardado · ' + b8Cuenta()); aviso('¡Respuestas de la bola 8 guardadas! 🎱'); }
+      else b8Estado('mal', errTexto(d));
+    } catch (er) { b8Estado('mal', 'No encuentro la función bot-comandos.'); }
+    b.disabled = false;
+  });
+  (async () => {
+    try {
+      const d = await pedir({ accion: 'bola8' });
+      if (!d.ok) { b8Estado('mal', errTexto(d)); return; }
+      b8.lista = d.respuestas || []; b8.inicial = d.inicial || []; b8Pintar(); b8Estado('ok', b8Cuenta());
+    } catch (er) { b8Estado('mal', 'No encuentro la función bot-comandos.'); }
+  })();
 
   // ---------- Sorteo ----------
   const soEst = $('#soEstado', app);

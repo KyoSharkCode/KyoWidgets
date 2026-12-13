@@ -11,6 +11,7 @@ export const guion: {
   historia: (contenido: string) => any;
   banco: (tipo: string, tema: string, n: number) => any;
   diario: (contenido: string) => any;
+  bola: (sistema: string, contenido: string) => any;
   llamadas: { tarea: string; contenido: any; sistema?: string; memoria?: string }[];
 } = {
   clave: true,
@@ -21,6 +22,7 @@ export const guion: {
   historia: (c) => (c.includes("<tarea>terminar") ? "Y al final todos merendaron juntos." : c.includes("<tarea>empezar") ? "Había una vez una tiburona con una cafetería." : "Entonces entró un pulpo pidiendo ocho cafés."),
   banco: () => [],
   diario: () => "Hoy el chat estuvo imparable y Kyo se estrelló dos veces. Me lo pasé bien, aunque no pienso decírselo.",
+  bola: () => ({ tipo: "ok", comentario: "Y yo que tú no apostaría mis calamares en contra." }),
   llamadas: [],
 };
 
@@ -84,5 +86,13 @@ export async function generarPreguntas(tipo: string, tema: string, n: number) {
   const v = guion.banco(tipo, tema, n);
   if (v?.error) return { ok: false, error: v.error, detalle: "fallo de prueba" };
   const u = uso(500, 1500);
+  return { ok: true, valor: v, modelo: MODELO_TAREAS, uso: u, coste: costeDe(MODELO_TAREAS, u) };
+}
+
+export async function comentarBola(sistema: string, contenido: string) {
+  guion.llamadas.push({ tarea: "bola8", contenido, sistema });
+  const v = guion.bola(sistema, contenido);
+  if (v?.error) return { ok: false, error: v.error, detalle: "fallo de prueba" };
+  const u = uso(800, 30);
   return { ok: true, valor: v, modelo: MODELO_TAREAS, uso: u, coste: costeDe(MODELO_TAREAS, u) };
 }
