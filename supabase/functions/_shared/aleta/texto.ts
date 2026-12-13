@@ -252,7 +252,7 @@ export function sumarMolestia(m: Molestos, directo: string, userId: string, logi
   gente[userId] = p;
   return { m: { directo, gente }, paso, motivo: p.nFuera * 2 > p.n ? "fuera" : "hostil" };
 }
-// !ia perdonar nombre: esa persona empieza de cero
+// !ia perdonar @nombre: esa persona empieza de cero
 export function perdonar(m: Molestos, login: string): { m: Molestos; habia: boolean } {
   const l = normalizar(login).replace(/^@+/, "").trim();
   const quedan = Object.entries(m.gente).filter(([, v]) => normalizar(v.login) !== l);
@@ -269,13 +269,15 @@ export const TXT_LIMITE = {
   corte: (azar = Math.random()) => ["Te lo avisé. Por hoy no te contesto más 🌊", "Listo, hasta aquí llegué contigo por hoy. Que estés bien.", "Ya te había avisado. Por hoy no hay más respuestas para ti 🫧"][Math.floor(azar * 3) % 3],
   perdonado: (n: string) => "🕊️ Listo: vuelvo a contestarle a " + n + ".",
   perdonNadie: (n: string) => "🫧 No tengo a " + n + " en silencio.",
-  perdonAyuda: () => "🫧 Dime a quién: !ia perdonar nombre",
+  perdonAyuda: () => "🫧 Etiqueta a quién perdono: !ia perdonar @nombre",
 };
-// "!ia perdonar @vane" → "vane" ("" si falta el nombre; null si no es esa orden)
+// "!ia perdonar @vane" → "vane" ("" si no etiqueta a nadie con @; null si no es esa orden).
+// Hay que etiquetar a la persona (Twitch lo autocompleta): así no se perdona a otra por un nombre mal escrito.
 export function leerPerdon(texto: string): string | null {
   const p = String(texto || "").trim().split(/\s+/);
   if (normalizar(p[0] || "") !== "!ia" || !["perdonar", "perdona", "perdon", "desbloquear", "desbloquea"].includes(normalizar(p[1] || ""))) return null;
-  const quien = String(p[2] || "").replace(/^@+/, "");
+  const tag = String(p[2] || "");
+  const quien = tag.startsWith("@") ? tag.replace(/^@+/, "") : "";
   return quien ? limpiarNombre(quien).toLowerCase() : "";
 }
 

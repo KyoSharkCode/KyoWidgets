@@ -160,7 +160,7 @@ function abrir() {
           '<li><code>!ia pausa</code><span>la pausa: deja de contestar (tú y tus mods)</span></li>' +
           '<li><code>!ia sigue</code><span>la reanuda después de una pausa (tú y tus mods)</span></li>' +
           '<li><code>!ia apagar</code><span>la apaga del todo (tú y tus mods)</span></li>' +
-          '<li><code>!ia perdonar nombre</code><span>vuelve a contestarle a alguien a quien dejó de contestar por fastidiarla o por comentarios fuera de lugar (tú y tus mods)</span></li>' +
+          '<li><code>!ia perdonar @nombre</code><span>vuelve a contestarle a alguien a quien dejó de contestar por fastidiarla o por comentarios fuera de lugar; hay que etiquetarle con @ (tú y tus mods)</span></li>' +
           '<li><code>!ia encender</code><span>la vuelve a encender después de apagarla (solo tú)</span></li>' +
           '<li><code>!trivia</code> · <code>!trivia 8 anime</code><span>empieza una trivia (5 preguntas, o las que digas y de la categoría que digas) (tú y tus mods)</span></li>' +
           '<li><code>!adivinanza</code><span>empieza una ronda de adivinanzas (tú y tus mods)</span></li>' +

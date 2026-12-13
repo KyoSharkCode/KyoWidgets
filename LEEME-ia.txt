@@ -108,7 +108,7 @@ En el chat (tú y tus mods)
   !ia pausa      deja de contestar
   !ia sigue      vuelve a contestar después de una pausa
   !ia apagar     la apaga del todo
-  !ia perdonar nombre   vuelve a contestarle a alguien a quien dejó de contestar
+  !ia perdonar @nombre  vuelve a contestarle a alguien a quien dejó de contestar (hay que etiquetarle con @)
 
   !ia encender   la enciende después de apagarla (solo tú)
 

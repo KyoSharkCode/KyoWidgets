@@ -1017,6 +1017,7 @@ console.log("13) Dignidad: ultimátum y silencio por el resto del directo");
   igual("en otro directo la cuenta empieza de cero", T.sumarMolestia(m, "d2", "800", "vane").m.gente["800"].n, 1);
   igual("perdonar por nombre", [T.perdonar(m, "@Vane").habia, T.silenciado(T.perdonar(m, "@Vane").m, "d1", "800"), T.perdonar(m, "otra").habia], [true, false, false]);
   igual("!ia perdonar", [T.leerPerdon("!ia perdonar @Vane_KysseMoon"), T.leerPerdon("!ia perdona"), T.leerPerdon("!ia pausa")], ["vane_kyssemoon", "", null]);
+  igual("hay que etiquetar a la persona con @", [T.leerPerdon("!ia perdonar Vane"), T.leerPerdon("!ia perdonar @awacatitosvt")], ["", "awacatitosvt"]);
   igual("el filtro dice si el mensaje es hostil", [P.leerVeredicto('{"responder":true,"motivo":"ok","hostil":true,"avisar_mods":false,"dato":"","apodo":""}').hostil, P.leerVeredicto('{"responder":true,"motivo":"ok","avisar_mods":false,"dato":"","apodo":""}').hostil], [true, false]);
   prueba("la ficha habla de dignidad y las reglas del ultimátum", P.PERSONALIDAD_BASE.includes("Tienes dignidad") && P.instrucciones("").includes("<limite>") && P.FILTRO_SISTEMA.includes("hostil"));
 
@@ -1050,6 +1051,11 @@ console.log("13) Dignidad: ultimátum y silencio por el resto del directo");
   igual("a los demás sí", ctx.dicho.length, 6);
 
   conReloj(db);
+  const antesPerdon = ctx.dicho.length;
+  igual("un viewer no puede perdonar", [await IA.comandoIA(db, "!ia perdonar @Vane", ["subscriber"], ctx), ctx.dicho.length], [false, antesPerdon]);
+  await IA.comandoIA(db, "!ia perdonar Vane", ["moderator"], ctx);
+  prueba("sin etiquetar con @, explica cómo y no perdona", ctx.dicho.at(-1).m.includes("!ia perdonar @nombre") && T.silenciado(T.aMolestos(fila(db, "ia_molestos")), "dir-V", "800"), ctx.dicho.at(-1).m);
+  ctx.dicho.splice(antesPerdon);
   await IA.comandoIA(db, "!ia perdonar @Vane", ["moderator"], ctx);
   Date.now = real;
   prueba("un mod puede perdonarla", ctx.dicho.at(-1).m.includes("vuelvo a contestarle"), ctx.dicho.at(-1).m);
