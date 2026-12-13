@@ -39,8 +39,8 @@ function baseFalsa(ajustes = {}) {
     kyo_banco: [], kyo_puntos: [], kyo_historia: [], kyo_juego_espera: [],
   };
   const clave = (tabla) => (["kyo_ia_hilo", "kyo_ia_turno", "kyo_viewer", "kyo_puntos"].includes(tabla) ? "user_id" : "id");
-  const perfilDe = (v) => ({ nombre: v.nombre, apodo: v.apodo, directos: v.directos, primera: v.primera, datos: v.datos });
-  const viewerNuevo = (a) => ({ user_id: a.p_user, login: a.p_login || "", nombre: a.p_nombre || "", apodo: null, primera: new Date(reloj).toISOString(), ultima: reloj, directos: 0, ultimo_directo: null, saludado: null, saludo_pendiente: null, datos: [], no_recordar: false, ultimo_comando: null });
+  const perfilDe = (v) => ({ nombre: v.nombre, apodo: v.apodo, directos: v.directos, primera: v.primera, datos: v.datos, trato: v.trato ?? null });
+  const viewerNuevo = (a) => ({ user_id: a.p_user, login: a.p_login || "", nombre: a.p_nombre || "", apodo: null, primera: new Date(reloj).toISOString(), ultima: reloj, directos: 0, ultimo_directo: null, saludado: null, saludo_pendiente: null, datos: [], no_recordar: false, ultimo_comando: null, trato: null });
   reloj += 120_000; // cada prueba empieza "dos minutos después": la IA olvida lo que recordaba de la anterior
   const db = {
     t, consultas: 0,
@@ -57,6 +57,7 @@ function baseFalsa(ajustes = {}) {
         select: () => q,
         in: (c, v) => { filas = filas.filter((f) => v.includes(f[c])); return q; },
         eq: (c, v) => { filas = filas.filter((f) => f[c] === v); return q; },
+        is: (c, v) => { filas = filas.filter((f) => (f[c] ?? null) === v); return q; },
         order: (c, o) => { filas.sort((a, b) => (o?.ascending ? 1 : -1) * (a[c] > b[c] ? 1 : -1)); return q; },
         limit: (n) => { filas = filas.slice(0, n); return q; },
         maybeSingle: () => Promise.resolve({ data: filas[0] ?? null, error: null }),
@@ -91,6 +92,8 @@ function baseFalsa(ajustes = {}) {
       if (nombre === "kyo_ia_contar") {
         const d = t.kyo_directo.find((x) => x.id === a.p_directo); if (d) d.respuestas++;
         const u = t.kyo_ia_turno.find((x) => x.user_id === a.p_user && x.directo === a.p_directo); if (u) u.respuestas++;
+        // ya conversó con AletaBot en este directo: no hace falta saludarle después
+        const v = t.kyo_viewer.find((x) => x.user_id === a.p_user); if (v && v.saludado !== a.p_directo) Object.assign(v, { saludado: a.p_directo, saludo_pendiente: null });
         return Promise.resolve({ data: d?.respuestas, error: null });
       }
       if (nombre === "kyo_ia_gasto_mes") return Promise.resolve({ data: t.kyo_ia_uso.reduce((s, u) => s + u.coste, 0), error: null });
@@ -179,6 +182,7 @@ function baseFalsa(ajustes = {}) {
         if (!v) t.kyo_viewer.push(v = viewerNuevo(a));
         v.ultimo_comando = reloj;
         if (a.p_orden === "apodo") v.apodo = a.p_valor.slice(0, 20) || null;
+        else if (a.p_orden === "trato" && ["ella", "el", "neutro"].includes(a.p_valor)) v.trato = a.p_valor;
         return Promise.resolve({ data: { estado: "ok", perfil: perfilDe(v) }, error: null });
       }
       return Promise.resolve({ data: null, error: { message: "no existe " + nombre } });
@@ -456,7 +460,7 @@ const habitual = (db, o) => db.t.kyo_viewer.push({ user_id: o.id, login: o.login
   habitual(db, { id: "502", login: "pepa", nombre: "Pepa", datos: ["Tiene un gato que se llama Miso"] });
   await presencia(db, ctx, mensaje("buenaaas", { id: "502", login: "pepa", nombre: "Pepa" }));
   igual("al habitual se le saluda", ctx.dicho.length, 1);
-  prueba("el saludo lo escribe Haiku con su nombre y su dato", guion.llamadas.at(-1).tarea === "saludo" && /Pepa · 6 directos · te contó: Tiene un gato/.test(guion.llamadas.at(-1).contenido), guion.llamadas.at(-1).contenido);
+  prueba("el saludo lo escribe Haiku con su nombre y su dato", guion.llamadas.at(-1).tarea === "saludo" && /"Pepa" · 6 directos · háblale en neutro · te contó: Tiene un gato/.test(guion.llamadas.at(-1).contenido), guion.llamadas.at(-1).contenido);
   igual("y se apunta el gasto", db.t.kyo_ia_uso.at(-1).tarea, "saludo");
   await presencia(db, ctx, mensaje("qué tal", { id: "502", login: "pepa", nombre: "Pepa" }));
   igual("solo una vez por directo", ctx.dicho.length, 1);
@@ -1013,6 +1017,7 @@ console.log("13) Dignidad: ultimátum y silencio por el resto del directo");
   igual("en otro directo la cuenta empieza de cero", T.sumarMolestia(m, "d2", "800", "vane").m.gente["800"].n, 1);
   igual("perdonar por nombre", [T.perdonar(m, "@Vane").habia, T.silenciado(T.perdonar(m, "@Vane").m, "d1", "800"), T.perdonar(m, "otra").habia], [true, false, false]);
   igual("!ia perdonar", [T.leerPerdon("!ia perdonar @Vane_KysseMoon"), T.leerPerdon("!ia perdona"), T.leerPerdon("!ia pausa")], ["vane_kyssemoon", "", null]);
+  igual("hay que etiquetar a la persona con @", [T.leerPerdon("!ia perdonar Vane"), T.leerPerdon("!ia perdonar @awacatitosvt")], ["", "awacatitosvt"]);
   igual("el filtro dice si el mensaje es hostil", [P.leerVeredicto('{"responder":true,"motivo":"ok","hostil":true,"avisar_mods":false,"dato":"","apodo":""}').hostil, P.leerVeredicto('{"responder":true,"motivo":"ok","avisar_mods":false,"dato":"","apodo":""}').hostil], [true, false]);
   prueba("la ficha habla de dignidad y las reglas del ultimátum", P.PERSONALIDAD_BASE.includes("Tienes dignidad") && P.instrucciones("").includes("<limite>") && P.FILTRO_SISTEMA.includes("hostil"));
 
@@ -1046,6 +1051,11 @@ console.log("13) Dignidad: ultimátum y silencio por el resto del directo");
   igual("a los demás sí", ctx.dicho.length, 6);
 
   conReloj(db);
+  const antesPerdon = ctx.dicho.length;
+  igual("un viewer no puede perdonar", [await IA.comandoIA(db, "!ia perdonar @Vane", ["subscriber"], ctx), ctx.dicho.length], [false, antesPerdon]);
+  await IA.comandoIA(db, "!ia perdonar Vane", ["moderator"], ctx);
+  prueba("sin etiquetar con @, explica cómo y no perdona", ctx.dicho.at(-1).m.includes("!ia perdonar @nombre") && T.silenciado(T.aMolestos(fila(db, "ia_molestos")), "dir-V", "800"), ctx.dicho.at(-1).m);
+  ctx.dicho.splice(antesPerdon);
   await IA.comandoIA(db, "!ia perdonar @Vane", ["moderator"], ctx);
   Date.now = real;
   prueba("un mod puede perdonarla", ctx.dicho.at(-1).m.includes("vuelvo a contestarle"), ctx.dicho.at(-1).m);
@@ -1063,7 +1073,8 @@ console.log("13) Dignidad: ultimátum y silencio por el resto del directo");
   await paso(pepe("@AletaBot grosería 1")); await paso(pepe("@AletaBot grosería 2"));
   igual("lo tóxico no se contesta", ctx.dicho.length, 13);
   await paso(pepe("@AletaBot grosería 3"));
-  prueba("pero a la tercera sí le pone el límite", ctx.dicho.length === 14 && ctx.dicho.at(-1).m.includes("Una más así"), ctx.dicho.at(-1).m);
+  prueba("pero a la tercera sí le avisa, como moderadora", ctx.dicho.length === 14 && ctx.dicho.at(-1).m.includes("fuera de lugar"), ctx.dicho.at(-1).m);
+  igual("y queda apuntado como aviso", db.t.kyo_ia_aviso.at(-1).motivo, "aviso");
 
   // directo nuevo: borrón y cuenta nueva
   await paso(pepe("@AletaBot grosería 4"));
@@ -1084,6 +1095,109 @@ console.log("14) Notas que no se cortan a media palabra y datos de juegos");
   igual("una normal queda igual", T.limpiarDato("Si pudiera jugar un jefe de Bloodborne o Elden Ring, elegiría uno con mucho espacio para correr."), "Si pudiera jugar un jefe de Bloodborne o Elden Ring, elegiría uno con mucho espacio para correr");
   igual("y sin coma colgando", T.limpiarDato("a".repeat(60) + ", " + "b".repeat(70)), "a".repeat(60));
   prueba("no corrige nombres de juegos que no conoce seguro", P.instrucciones("").includes("nunca lo \"corrijas\" con otro nombre"));
+}
+
+console.log("15) Coqueteo, aviso de moderadora, memoria de 10, trato, saludos y calamares");
+{
+  // filtro: el coqueteo y las bromas de "hackear" no son tóxicos; lo explícito sí
+  const F = P.FILTRO_SISTEMA;
+  prueba("el filtro deja pasar el coqueteo y lo de System32", F.includes("El coqueteo NO es tóxico") && F.includes("borra System32") && F.includes("sexual explícito") && F.includes("ta mare"));
+  prueba("el coqueteo tampoco es hostil", F.includes("false para las bromas, el coqueteo"));
+
+  // marcas: la mayoría decide si el aviso es ultimátum o aviso de moderadora
+  let m = T.aMolestos(null), r;
+  for (const k of ["fuera", "hostil", "fuera"]) { r = T.sumarMolestia(m, "d1", "900", "nico", k); m = r.m; }
+  igual("dos de tres fuera de lugar → aviso de moderadora", [r.paso, r.motivo], ["ultimatum", "fuera"]);
+  m = T.aMolestos(null);
+  for (const k of ["hostil", "fuera", "hostil"]) { r = T.sumarMolestia(m, "d1", "900", "nico", k); m = r.m; }
+  igual("dos de tres contra ella → ultimátum", [r.paso, r.motivo], ["ultimatum", "hostil"]);
+  igual("las marcas viejas (sin nFuera) se leen bien", T.aMolestos({ directo: "d", gente: { 1: { n: 2, login: "x" } } }).gente[1].nFuera, 0);
+  prueba("el aviso fijo habla de comentarios fuera de lugar", [0, 0.9].every((a) => T.TXT_LIMITE.avisoModera(a).includes("fuera de lugar")));
+  const lim = (x) => P.mensajesChat([], [], { nombre: "Nico", rol: "viewer" }, "hola", "", "", [], x).at(-1).content;
+  prueba("<limite> distinto según el motivo", lim("hostil").includes("ultimátum") && lim("fuera").includes("moderadora") && !lim("").includes("<limite>"));
+
+  // memoria de la conversación: 10 intercambios
+  let h = null;
+  for (let i = 0; i < 12; i++) h = T.hiloNuevo(h, "pregunta " + i, "respuesta " + i, 1_000_000 + i * 1000);
+  igual("recuerda los últimos 10 intercambios", [h.turnos.length, h.turnos[0].t, h.turnos.at(-1).t], [20, "pregunta 2", "respuesta 11"]);
+  prueba("no repite preguntas ya contestadas ni bromas ignoradas", P.instrucciones("").includes("No vuelvas a preguntar algo que ya te contestaron") && P.instrucciones("").includes("como mucho insiste una vez más"));
+
+  // trato
+  igual("limpiarTrato", ["Ella", "él", "EL", "masculino", "neutro", "elle", "otro", ""].map(T.limpiarTrato), ["ella", "el", "el", "el", "neutro", "neutro", "", ""]);
+  igual("!tratame", [T.leerOrdenMemoria("!tratame él"), T.leerOrdenMemoria("!tratame")], [{ orden: "trato", valor: "él" }, { orden: "trato", valor: "" }]);
+  const nuevo = T.aPerfil({ nombre: "Nico", directos: 1, datos: [] });
+  const preguntado = T.aPerfil({ nombre: "Nico", directos: 1, datos: [], trato: "" });
+  const ella = T.aPerfil({ nombre: "Sana", directos: 9, datos: [], trato: "ella" });
+  igual("en la base de datos, '' es «ya se le preguntó»", [nuevo.trato, nuevo.tratoPreguntado, preguntado.trato, preguntado.tratoPreguntado], [null, false, null, true]);
+  igual("a quién se le pregunta (solo nuevo de verdad y una vez)", [T.tocaPreguntarTrato(nuevo), T.tocaPreguntarTrato(preguntado), T.tocaPreguntarTrato({ ...nuevo, directos: 4 }), T.tocaPreguntarTrato(ella)], [true, false, false, false]);
+  prueba("sin saberlo, en neutro (y a la gente nueva se le pregunta)", T.perfilTexto(nuevo).includes("háblale en neutro") && T.perfilTexto(nuevo).includes("pregúntale") && !T.perfilTexto(preguntado).includes("pregúntale"));
+  prueba("si lo sabe, lo usa", T.perfilTexto(ella).includes("Cómo prefiere que le hables: en femenino"));
+  igual("!misdatos dice cómo le habla", T.textoMisDatos("Sana", { ...ella, primera: "" }).includes("te hablo en femenino"), true);
+  igual("el filtro devuelve el trato (solo si se contesta)", [P.leerVeredicto('{"responder":true,"motivo":"ok","hostil":false,"avisar_mods":false,"dato":"","apodo":"","trato":"el"}').trato, P.leerVeredicto('{"responder":false,"motivo":"toxico","hostil":false,"avisar_mods":false,"dato":"","apodo":"","trato":"el"}').trato, P.leerVeredicto('{"responder":true,"motivo":"ok","hostil":false,"avisar_mods":false,"dato":"","apodo":"","trato":"x"}').trato], ["el", "", ""]);
+  prueba("el trato no se deduce del nombre", F.includes("Nunca lo deduzcas del nombre de usuario") && P.instrucciones("").includes("El género no se adivina por el nombre"));
+
+  // saludo: el apodo va entre comillas (un apodo con el nombre de otra persona sigue siendo una persona)
+  const sal = P.mensajeSaludo([T.aPerfil({ nombre: "freyner9", apodo: "sumiso 3 de eichiii", directos: 14, datos: [], trato: "el" })]);
+  prueba("el apodo va entero y entre comillas, con su trato", sal.includes('- "sumiso 3 de eichiii" · 14 directos · háblale en masculino'), sal);
+  prueba("y el saludo sabe que no hay que partirlo", P.instruccionesSaludo("").includes("no lo partas"));
+
+  // calamares: si ya salieron hace poco y nadie más los nombra, descansan
+  igual("chiste recurrente", [
+    T.chistesQueDescansan(["Me comería unos calamares crocantes"], ["hola Aleta"]),
+    T.chistesQueDescansan(["Me comería unos calamares crocantes"], ["Aleta, ¿y los calamares?"]),
+    T.chistesQueDescansan(["Hoy estoy rapidísima"], ["hola"]),
+  ], [["calamares"], [], []]);
+
+  // en el chat: !tratame, el filtro aprende el trato, se pregunta una vez y no se saluda a quien ya conversó
+  const db = baseFalsa({ iniciativa: false }), ctx = contexto({ id: "dir-T", inicio: new Date().toISOString() });
+  const nico = (t) => mensaje(t, { id: "950", login: "nico", nombre: "Nico" });
+  conReloj(db);
+  await IA.comandoMemoria(db, nico("!tratame"), "!tratame", ctx);
+  await IA.comandoMemoria(db, mensaje("!tratame él", { id: "951", login: "leo", nombre: "Leo" }), "!tratame él", ctx);
+  Date.now = real;
+  igual("!tratame sin nada explica cómo; con valor, lo guarda", [ctx.dicho[0].m.includes("!tratame ella"), ctx.dicho[1].m.includes("en masculino"), db.t.kyo_viewer.find((v) => v.user_id === "951").trato], [true, true, "el"]);
+
+  await presencia(db, ctx, nico("@AletaBot hola, primera vez por aquí"));
+  guion.filtro = () => ({ responder: true, motivo: "ok", hostil: false, avisar_mods: false, dato: "", apodo: "", trato: "" });
+  await turno(db, ctx, nico("@AletaBot hola, primera vez por aquí"));
+  const pide = guion.llamadas.findLast((l) => l.tarea === "chat").contenido.at(-1).content;
+  prueba("a quien es nuevo se le pregunta cómo prefiere que le hable", pide.includes("pregúntale si prefiere"), pide);
+  igual("y queda apuntado que ya se le preguntó", db.t.kyo_viewer.find((v) => v.user_id === "950").trato, "");
+  db.avanzar(60);
+  guion.filtro = () => ({ responder: true, motivo: "ok", hostil: false, avisar_mods: false, dato: "", apodo: "", trato: "el" });
+  await turno(db, ctx, nico("@AletaBot en masculino, gracias"));
+  igual("cuando contesta, lo recuerda", db.t.kyo_viewer.find((v) => v.user_id === "950").trato, "el");
+  db.avanzar(60);
+  guion.filtro = () => ({ responder: true, motivo: "ok", hostil: false, avisar_mods: false, dato: "", apodo: "", trato: "" });
+  await turno(db, ctx, nico("@AletaBot ¿y tú qué haces?"));
+  const ahora = guion.llamadas.findLast((l) => l.tarea === "chat").contenido.at(-1).content;
+  prueba("ya no vuelve a preguntar y le habla en masculino", !ahora.includes("pregúntale") && ahora.includes("en masculino"), ahora);
+
+  // quien estaba esperando su saludo y conversa con AletaBot ya no recibe saludo después
+  habitual(db, { id: "960", login: "eli", nombre: "Eli", datos: [] });
+  const tSaludo = db.t.kyo_directo.find((d) => d.id === "dir-T");
+  if (tSaludo) tSaludo.ultimo_saludo = db.ahora(); // un saludo hace un momento: Eli espera turno
+  await presencia(db, ctx, mensaje("holaa", { id: "960", login: "eli", nombre: "Eli" }));
+  igual("Eli queda esperando turno", db.t.kyo_viewer.find((v) => v.user_id === "960").saludo_pendiente, "dir-T");
+  await turno(db, ctx, mensaje("Aleta, ¿cómo vas?", { id: "960", login: "eli", nombre: "Eli" }));
+  const ve = db.t.kyo_viewer.find((v) => v.user_id === "960");
+  igual("después de conversar, su saludo queda resuelto", [ve.saludado, ve.saludo_pendiente], ["dir-T", null]);
+  const saludos = guion.llamadas.filter((l) => l.tarea === "saludo").length;
+  db.avanzar(120);
+  habitual(db, { id: "961", login: "ana", nombre: "Ana", datos: [] });
+  await presencia(db, ctx, mensaje("buenas", { id: "961", login: "ana", nombre: "Ana" }));
+  const ult = guion.llamadas.filter((l) => l.tarea === "saludo");
+  prueba("el siguiente saludo ya no la incluye", ult.length === saludos + 1 && !ult.at(-1).contenido.includes("Eli"), ult.at(-1)?.contenido);
+
+  // calamares en el chat: si ella los sacó hace poco, van a <ya_dijiste>; si los saca otra persona, no
+  db.t.kyo_chat.push({ id: 900, usuario: "aletabot", texto: "Yo me comería unos calamares crocantes ahora mismo", ts: "" });
+  db.avanzar(60);
+  await turno(db, ctx, nico("@AletaBot qué hambre"));
+  prueba("ella no vuelve a sacar los calamares por su cuenta", guion.llamadas.findLast((l) => l.tarea === "chat").contenido.at(-1).content.includes("<ya_dijiste>calamares"));
+  db.avanzar(60);
+  await turno(db, ctx, nico("@AletaBot ¿y los calamares?"));
+  prueba("si se los mencionan, sigue el chiste", !guion.llamadas.findLast((l) => l.tarea === "chat").contenido.at(-1).content.includes("calamares</ya_dijiste>"));
+  guion.filtro = () => ({ responder: true, motivo: "ok", avisar_mods: false, dato: "", apodo: "" });
 }
 
 console.log(mal ? `\n❌ ${mal} pruebas fallaron (${ok} bien)` : `\n✅ Las ${ok} pruebas pasan`);

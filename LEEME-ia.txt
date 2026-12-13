@@ -108,13 +108,22 @@ En el chat (tú y tus mods)
   !ia pausa      deja de contestar
   !ia sigue      vuelve a contestar después de una pausa
   !ia apagar     la apaga del todo
-  !ia perdonar nombre   vuelve a contestarle a alguien a quien dejó de contestar
+  !ia perdonar @nombre  vuelve a contestarle a alguien a quien dejó de contestar (hay que etiquetarle con @)
 
-Dignidad: AletaBot aguanta bromas y piques, pero si alguien la fastidia de mala manera (insultos o
-desprecio en serio, cosas sexuales o humillantes, llamarla una y otra vez sin decirle nada), a la tercera
-vez en un directo le da un ultimátum y, si esa persona sigue, deja de contestarle hasta que acabe el
-directo. Las dos cosas quedan apuntadas en "Mensajes marcados". A ti y a tus mods nunca les deja de contestar.
   !ia encender   la enciende después de apagarla (solo tú)
+
+Dignidad y moderación: AletaBot aguanta bromas, piques y coqueteo (piropos, besos o bodas de broma,
+"borra System32"…). Cada mensaje que la fastidia de mala manera (insultos o desprecio en serio, cosas
+humillantes, llamarla una y otra vez sin decirle nada) o que está fuera de lugar (contenido sexual
+explícito, odio, amenazas) cuenta como una marca; a lo fuera de lugar no le contesta. A la tercera marca
+en un directo avisa: un ultimátum si la fastidiaban a ella, o un aviso de moderadora si eran comentarios
+fuera de lugar. Si esa persona sigue, deja de contestarle hasta que acabe el directo. Todo queda apuntado
+en "Mensajes marcados". A ti y a tus mods nunca les deja de contestar.
+
+Cómo habla con cada persona: el género no se adivina por el nombre. Les habla en neutro hasta que la
+persona dice cómo prefiere que le hable (en femenino, masculino o neutro) o habla de sí misma en
+femenino o masculino ("estoy cansada", "soy venezolano"); entonces lo recuerda. A quien está en su
+primer directo se lo pregunta una sola vez, de forma amable. Cada quien puede fijarlo con !tratame.
 
 Juegos (tú y tus mods)
   !trivia              trivia de 5 preguntas
@@ -130,6 +139,7 @@ En el chat (cualquiera)
   !top             los 5 primeros
   !misdatos        AletaBot le dice lo que recuerda de esa persona
   !llamame Apodo   le dice cómo quiere que la llame (se revisa que el apodo sea apropiado)
+  !tratame ella · !tratame él · !tratame neutro   le dice cómo prefiere que le hable
   !olvidame        borra todo lo que recuerda de esa persona y no guarda nada más de ella
   !recuerdame      vuelve a recordarla después de un !olvidame
   !olvidame funciona siempre, aunque la IA o la memoria estén apagadas.

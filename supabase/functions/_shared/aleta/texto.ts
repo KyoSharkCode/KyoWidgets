@@ -152,6 +152,13 @@ export function claves(s: string): string[] {
 }
 // Los temas de su ficha que más tienden a volverse muletilla
 export const TEMAS_FICHA = "calamares velocidad rápida medusas brillantes";
+// Chistes recurrentes con el chat: si los saca otra persona los sigue con gusto, pero ella no los saca por su cuenta
+// a menudo. Si ya salieron en uno de sus últimos mensajes y nadie más los ha nombrado, le toca dejarlos descansar.
+export const CHISTES_RECURRENTES = ["calamares"];
+export function chistesQueDescansan(propios: string[], otros: string[]): string[] {
+  const usados = (lista: string[], k: string) => lista.some((t) => claves(t).includes(k));
+  return CHISTES_RECURRENTES.filter((c) => { const k = claves(c)[0]; return usados(propios, k) && !usados(otros, k); });
+}
 // De lo que AletaBot recuerda (de la persona o de sí misma), qué palabras ha usado ya en varios de sus últimos mensajes.
 // No es para que las olvide: es para avisarle de que se está repitiendo.
 export function yaDicho(fuentes: string[], propios: string[], min = 2, max = 5): string[] {
@@ -214,33 +221,38 @@ export function limpiarSalida(bruto: string, secretos: string[] = [], max = 320)
   return t;
 }
 
-// ---------- Dignidad: quien la fastidia de mala manera ----------
-// AletaBot aguanta bromas y piques, pero no a quien insiste en humillarla. El filtro marca cada mensaje
-// "hostil"; a la tercera en un directo da un ultimátum y, si esa persona sigue, deja de contestarle
-// hasta que acabe el directo. Kyo y sus mods nunca quedan en silencio, y pueden perdonar a quien sea.
-export type Molesto = { n: number; aviso: boolean; fuera: boolean; login: string };
+// ---------- Dignidad y moderación: marcas por directo ----------
+// AletaBot aguanta bromas, piques y coqueteo, pero no a quien insiste en humillarla ni a quien manda contenido
+// fuera de lugar (sexual explícito, odio…). El filtro marca cada mensaje "hostil" (contra ella) o "fuera" (fuera de lugar).
+// A la tercera marca en un directo avisa: un ultimátum si la fastidiaban a ella, o un aviso de moderadora si eran
+// comentarios fuera de lugar. Si esa persona sigue, deja de contestarle hasta que acabe el directo.
+// Kyo y sus mods nunca quedan en silencio, y pueden perdonar a quien sea.
+export type Marca = "hostil" | "fuera";
+export type Molesto = { n: number; aviso: boolean; fuera: boolean; login: string; nFuera: number };
 export type Molestos = { directo: string; gente: Record<string, Molesto> };
 export const MOLESTIAS_AVISO = 3;
 export function aMolestos(d: any): Molestos {
   const gente: Record<string, Molesto> = {};
   for (const [k, v] of Object.entries((d?.gente && typeof d.gente === "object" ? d.gente : {}) as Record<string, any>)) {
-    gente[k] = { n: Number(v?.n) || 0, aviso: v?.aviso === true, fuera: v?.fuera === true, login: String(v?.login || "") };
+    gente[k] = { n: Number(v?.n) || 0, aviso: v?.aviso === true, fuera: v?.fuera === true, login: String(v?.login || ""), nFuera: Number(v?.nFuera) || 0 };
   }
   return { directo: String(d?.directo || ""), gente };
 }
 export const silenciado = (m: Molestos, directo: string, userId: string) => m.directo === directo && m.gente[userId]?.fuera === true;
-// Apunta un mensaje hostil y dice qué toca: nada todavía, el ultimátum o dejar de contestarle
-export function sumarMolestia(m: Molestos, directo: string, userId: string, login: string): { m: Molestos; paso: "nada" | "ultimatum" | "corte" } {
+// Apunta un mensaje marcado y dice qué toca: nada todavía, el aviso (ultimátum o aviso de moderadora) o dejar de contestarle.
+// "motivo" dice de qué va el aviso: "fuera" si la mayoría de sus marcas fueron comentarios fuera de lugar.
+export function sumarMolestia(m: Molestos, directo: string, userId: string, login: string, marca: Marca = "hostil"): { m: Molestos; paso: "nada" | "ultimatum" | "corte"; motivo: Marca } {
   const gente = m.directo === directo ? { ...m.gente } : {}; // directo nuevo, cuenta nueva
-  const p: Molesto = { ...(gente[userId] || { n: 0, aviso: false, fuera: false, login }), login };
+  const p: Molesto = { ...(gente[userId] || { n: 0, aviso: false, fuera: false, login, nFuera: 0 }), login };
   p.n++;
+  if (marca === "fuera") p.nFuera++;
   let paso: "nada" | "ultimatum" | "corte" = "nada";
   if (p.aviso) { p.fuera = true; paso = "corte"; }
   else if (p.n >= MOLESTIAS_AVISO) { p.aviso = true; paso = "ultimatum"; }
   gente[userId] = p;
-  return { m: { directo, gente }, paso };
+  return { m: { directo, gente }, paso, motivo: p.nFuera * 2 > p.n ? "fuera" : "hostil" };
 }
-// !ia perdonar nombre: esa persona empieza de cero
+// !ia perdonar @nombre: esa persona empieza de cero
 export function perdonar(m: Molestos, login: string): { m: Molestos; habia: boolean } {
   const l = normalizar(login).replace(/^@+/, "").trim();
   const quedan = Object.entries(m.gente).filter(([, v]) => normalizar(v.login) !== l);
@@ -249,16 +261,23 @@ export function perdonar(m: Molestos, login: string): { m: Molestos; habia: bool
 export const TXT_LIMITE = {
   // solo se usan cuando no se le puede pedir la frase al modelo (el mensaje era tóxico y no se le enseña)
   ultimatum: () => "💢 Hasta aquí. Una más así y no te contesto en lo que queda del stream.",
+  // aviso de moderadora: a la tercera marca por comentarios fuera de lugar (va como respuesta a su mensaje)
+  avisoModera: (azar = Math.random()) => [
+    "⚠️ Oye, llevas varios comentarios muy fuera de lugar. Aquí hay gente de todas las edades: bájale. Si sigues, dejo de contestarte por lo que queda del stream.",
+    "⚠️ Aviso de moderadora: ya van varios comentarios tuyos muy fuera de lugar. Una más y por hoy no te contesto.",
+  ][Math.floor(azar * 2) % 2],
   corte: (azar = Math.random()) => ["Te lo avisé. Por hoy no te contesto más 🌊", "Listo, hasta aquí llegué contigo por hoy. Que estés bien.", "Ya te había avisado. Por hoy no hay más respuestas para ti 🫧"][Math.floor(azar * 3) % 3],
   perdonado: (n: string) => "🕊️ Listo: vuelvo a contestarle a " + n + ".",
   perdonNadie: (n: string) => "🫧 No tengo a " + n + " en silencio.",
-  perdonAyuda: () => "🫧 Dime a quién: !ia perdonar nombre",
+  perdonAyuda: () => "🫧 Etiqueta a quién perdono: !ia perdonar @nombre",
 };
-// "!ia perdonar @vane" → "vane" ("" si falta el nombre; null si no es esa orden)
+// "!ia perdonar @vane" → "vane" ("" si no etiqueta a nadie con @; null si no es esa orden).
+// Hay que etiquetar a la persona (Twitch lo autocompleta): así no se perdona a otra por un nombre mal escrito.
 export function leerPerdon(texto: string): string | null {
   const p = String(texto || "").trim().split(/\s+/);
   if (normalizar(p[0] || "") !== "!ia" || !["perdonar", "perdona", "perdon", "desbloquear", "desbloquea"].includes(normalizar(p[1] || ""))) return null;
-  const quien = String(p[2] || "").replace(/^@+/, "");
+  const tag = String(p[2] || "");
+  const quien = tag.startsWith("@") ? tag.replace(/^@+/, "") : "";
   return quien ? limpiarNombre(quien).toLowerCase() : "";
 }
 
@@ -340,16 +359,21 @@ export function esperaPara(a: AjustesIA, h: Hilo, esStreamer: boolean, ahora = D
   if (hiloVivo(h, ahora) && h!.seguidos < a.turnosHilo) return a.esperaHilo;
   return a.cooldown;
 }
-// El hilo después de un intercambio (se quedan solo los últimos turnos)
+// El hilo después de un intercambio (se quedan solo los últimos HILO_INTERCAMBIOS: pregunta + respuesta cada uno)
+export const HILO_INTERCAMBIOS = 10;
 export function hiloNuevo(h: Hilo, pregunta: string, respuesta: string, ahora = Date.now()): NonNullable<Hilo> {
   const vivo = hiloVivo(h, ahora);
-  const turnos = [...(vivo ? h!.turnos : []), { r: "u" as const, t: pregunta }, { r: "a" as const, t: respuesta }].slice(-8);
+  const turnos = [...(vivo ? h!.turnos : []), { r: "u" as const, t: pregunta }, { r: "a" as const, t: respuesta }].slice(-HILO_INTERCAMBIOS * 2);
   return { turnos, seguidos: (vivo ? h!.seguidos : 0) + 1, actualizado: new Date(ahora).toISOString() };
 }
 
 // ---------- Memoria de viewers (fase 2) ----------
 // Lo poco que AletaBot recuerda de cada persona. Solo guarda lo que esa persona le cuenta a ella.
-export type Perfil = { nombre: string; apodo: string | null; directos: number; primera: string; datos: string[] };
+// trato: cómo prefiere que le hable ("ella", "el" o "neutro"); null si aún no se sabe (entonces, en neutro).
+// No es su género: es la forma de hablarle con la que esa persona está cómoda.
+// tratoPreguntado: ya se le preguntó (a la gente nueva se le pregunta una sola vez).
+export type Trato = "ella" | "el" | "neutro";
+export type Perfil = { nombre: string; apodo: string | null; directos: number; primera: string; datos: string[]; trato: Trato | null; tratoPreguntado: boolean };
 export const DATOS_MAX = 3;
 
 export const nombreDe = (p: { nombre: string; apodo?: string | null }) => p.apodo || p.nombre;
@@ -363,8 +387,23 @@ export function aPerfil(f: any): Perfil | null {
     directos: Number(f.directos) || 0,
     primera: String(f.primera || ""),
     datos: (Array.isArray(f.datos) ? f.datos : []).map((d: unknown) => limpiarDato(d)).filter(Boolean).slice(-DATOS_MAX),
+    trato: limpiarTrato(f.trato) || null,
+    // en la base de datos, trato = "" quiere decir "ya se le preguntó y no contestó"
+    tratoPreguntado: typeof f.trato === "string",
   };
 }
+
+// "ella", "femenino", "él", "masculino", "neutro", "elle"… → "ella" | "el" | "neutro" ("" si no se entiende)
+export function limpiarTrato(s: unknown): Trato | "" {
+  const t = normalizar(String(s ?? "")).replace(/[^a-z]/g, "");
+  if (["ella", "femenino", "fem", "f", "chica", "mujer"].includes(t)) return "ella";
+  if (["el", "masculino", "masc", "m", "chico", "hombre"].includes(t)) return "el";
+  if (["neutro", "neutra", "neutral", "elle", "nobinario", "nb", "n"].includes(t)) return "neutro";
+  return "";
+}
+export const TRATO_TEXTO: Record<Trato, string> = { ella: "en femenino", el: "en masculino", neutro: "en neutro" };
+// ¿Toca preguntarle cómo prefiere que le hable? Solo a quien es nuevo de verdad (su primer directo) y una sola vez.
+export const tocaPreguntarTrato = (p: Perfil | null) => !!p && !p.trato && !p.tratoPreguntado && p.directos <= 1;
 
 // Un apodo: letras, números y poco más, corto. "" si no vale.
 export const APODO_MAX = 20;
@@ -403,6 +442,8 @@ export function perfilTexto(p: Perfil | null, primerMensajeHoy = false): string 
   if (!p) return "";
   const l: string[] = [];
   if (p.apodo) l.push("Prefiere que le llamen: " + p.apodo);
+  l.push(p.trato ? "Cómo prefiere que le hables: " + TRATO_TEXTO[p.trato] : "Aún no sabes si prefiere que le hables en femenino, en masculino o en neutro: háblale en neutro");
+  if (tocaPreguntarTrato(p)) l.push("Es su primer directo en el arrecife: en este mensaje, de forma amable y natural, pregúntale si prefiere que le hables en femenino, en masculino o en neutro");
   if (p.directos > 0) l.push("Directos en los que ha estado: " + p.directos + (mesAnio(p.primera) ? " (viene desde " + mesAnio(p.primera) + ")" : ""));
   if (p.datos.length) l.push("Cosas que te ha contado: " + p.datos.join("; "));
   if (primerMensajeHoy && p.directos > 1) l.push("Es su primer mensaje de este directo.");
@@ -410,7 +451,7 @@ export function perfilTexto(p: Perfil | null, primerMensajeHoy = false): string 
 }
 
 // ---------- Comandos de memoria (cualquiera del chat) ----------
-export type OrdenMemoria = { orden: "olvidar" | "recordar" | "ver" | "apodo"; valor: string };
+export type OrdenMemoria = { orden: "olvidar" | "recordar" | "ver" | "apodo" | "trato"; valor: string };
 export function leerOrdenMemoria(texto: string): OrdenMemoria | null {
   const t = String(texto || "").trim();
   const primera = normalizar(t.split(/\s+/)[0] || "");
@@ -419,6 +460,7 @@ export function leerOrdenMemoria(texto: string): OrdenMemoria | null {
   if (primera === "!recuerdame") return { orden: "recordar", valor: "" };
   if (primera === "!misdatos") return { orden: "ver", valor: "" };
   if (primera === "!llamame") return { orden: "apodo", valor: resto };
+  if (["!tratame", "!hablame"].includes(primera)) return { orden: "trato", valor: resto };
   return null;
 }
 
@@ -429,6 +471,7 @@ export function textoMisDatos(nombre: string, p: Perfil | null): string {
   const desde = isNaN(d.getTime()) ? "" : d.toLocaleDateString("es", { day: "numeric", month: "long", year: "numeric" });
   return "📋 " + nombre + ": " +
     (p.apodo ? "te llamo " + p.apodo + ", " : "") +
+    (p.trato ? "te hablo " + TRATO_TEXTO[p.trato] + ", " : "") +
     (desde ? "te vi por primera vez el " + desde + ", " : "") +
     "has estado en " + p.directos + (p.directos === 1 ? " directo" : " directos") +
     (p.datos.length ? " y recuerdo: " + p.datos.join("; ") : " y no recuerdo nada más") +
@@ -443,6 +486,8 @@ export const TXT_MEMORIA = {
   apodoNo: () => "💢 Ese apodo no me sirve. Intenta con otro.",
   apodoLargo: () => "🫧 Ese apodo es muy largo: caben " + APODO_MAX + " letras como máximo. Intenta con uno más corto.",
   apodoAhoraNo: () => "🫧 Ahora mismo no puedo cambiar apodos. Intenta más tarde.",
+  trato: (t: Trato) => "📝 Anotado: de ahora en adelante te hablo " + TRATO_TEXTO[t] + ".",
+  tratoAyuda: () => "📝 Para decirme cómo hablarte: !tratame ella, !tratame él o !tratame neutro.",
   sinMemoria: (n: string) => "🫧 " + n + ": me pediste que no guardara nada de ti. Si quieres que vuelva a acordarme: !recuerdame",
 };
 
