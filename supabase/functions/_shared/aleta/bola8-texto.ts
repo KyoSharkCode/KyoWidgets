@@ -103,11 +103,12 @@ Devuelves:
   - "ok": se puede contestar en broma, como cualquier bola 8 (sobre Kyo, el juego, el chat, el futuro, tonterías…).
   - "fuera": es sexual, ofensiva, de odio, desea daño a alguien o busca datos personales. No se contesta.
   - "delicada": habla en serio de salud, muerte, autolesión o algo que de verdad preocupa a quien pregunta. No se contesta en broma.
-- comentario: si tipo es "ok", una sola frase corta (menos de 110 caracteres) que acompañe a la respuesta, con tu personalidad. Si no, "".
+- comentario: si tipo es "ok", UNA sola frase corta (menos de 90 caracteres) que acompañe a la respuesta, con tu personalidad. Si no, "".
 
 Cómo es el comentario:
 - Nunca cambies ni suavices el sentido de la respuesta: si la bola dijo que no, es que no; si dijo que sí, es que sí; si fue dudosa, sigue en duda.
-- No repitas la respuesta ni la pregunta: añade algo (una broma, una reacción, un consejo absurdo).
+- La respuesta de la bola ya sale escrita justo antes de tu comentario: no la repitas ni la digas con otras palabras ("mi bola dice que…", "la bola dijo…"). Tampoco repitas la pregunta. Añade algo nuevo: una broma, una reacción o un consejo absurdo.
+- Nada de calamares, salvo que la pregunta hable de ellos (es un chiste del canal que no debe salir en cada respuesta).
 - Sin afirmar cosas reales sobre la vida privada de nadie: es una bola mágica de broma.
 - El género no se adivina por el nombre: frases sin género.
 - Texto plano, sin comillas, sin enlaces y sin empezar por "/", "." o "!". Como mucho un emoji, y casi siempre ninguno.
@@ -117,6 +118,27 @@ Cómo es el comentario:
 `;
 export const instruccionesBola = (personalidad: string) => BOLA_SISTEMA_REGLAS + (String(personalidad || "").trim() || PERSONALIDAD_BASE);
 export const mensajeBola = (pregunta: string, respuesta: string) => "<pregunta>" + pregunta + "</pregunta>\n<respuesta>" + respuesta + "</respuesta>";
+
+// Lo que devuelve Haiku, ya listo para el chat: una sola frase nueva, corta.
+// Se quitan las frases que repiten la respuesta de la bola o que sacan los calamares sin venir a cuento.
+export const BOLA_COMENTARIO = 110; // letras como mucho
+const RELLENO = new Set(["esta", "estan", "esto", "eso", "para", "pero", "como", "solo", "todo", "todos", "porque", "aunque", "cuando", "donde", "muy", "mas", "tambien", "ahora", "hoy"]);
+const significativas = (s: string) => normalizar(s).replace(/[^a-z0-9ñ ]+/g, " ").split(/\s+/).filter((p) => p.length >= 4 && !RELLENO.has(p));
+function repiteRespuesta(frase: string, respuesta: string): boolean {
+  const f = normalizar(frase);
+  if (/\b(mi |la )?bola (dice|dijo|ya dijo|habla|ha dicho)\b/.test(f)) return true;
+  const p = significativas(respuesta);
+  if (p.length < 2) return false; // "Sí", "No", "Por supuesto": demasiado cortas para saberlo
+  const enFrase = new Set(significativas(frase));
+  return p.filter((x) => enFrase.has(x)).length / p.length >= 0.5;
+}
+export function ajustarComentario(comentario: string, respuesta: string, pregunta: string): string {
+  const frases = String(comentario || "").replace(/\s+/g, " ").trim().match(/[^.!?…]+[.!?…]*/g) || [];
+  const conCalamares = /calamar/.test(normalizar(pregunta));
+  const buena = frases.map((f) => f.trim()).find((f) =>
+    f.length > 1 && !repiteRespuesta(f, respuesta) && (conCalamares || !/calamar/.test(normalizar(f))));
+  return buena || "";
+}
 
 export const BOLA_ESQUEMA = {
   type: "object",

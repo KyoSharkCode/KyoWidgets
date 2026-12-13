@@ -5,7 +5,7 @@
 // Base de datos: lee la lista de respuestas y lo que ya contestó en este directo, y guarda la pregunta nueva.
 
 import {
-  BOLA_ESPECIAL, BOLA_ESPERA, aBolaHoy, clavePregunta, elegirBola, instruccionesBola, leerBola, limpiarBola, mensajeBola,
+  ajustarComentario, BOLA_COMENTARIO, BOLA_ESPECIAL, BOLA_ESPERA, aBolaHoy, clavePregunta, elegirBola, instruccionesBola, leerBola, limpiarBola, mensajeBola,
   recordarBola, TXT_BOLA, type RespuestaBola,
 } from "./bola8-texto.ts";
 import { limpiarSalida, rolDe, silenciado, sumarMolestia, trozosSecretos, TXT_LIMITE } from "./texto.ts";
@@ -72,7 +72,7 @@ export async function comandoBola(db: any, ev: any, texto: string, ctx: Contexto
       await responder(paso === "corte" ? TXT_LIMITE.corte() : paso === "ultimatum" ? (motivo === "fuera" ? TXT_LIMITE.avisoModera() : TXT_LIMITE.ultimatum()) : TXT_BOLA.fuera());
       return true;
     }
-    if (c.ok) comentario = limpiarSalida(c.valor.comentario, trozosSecretos(sistema), 160);
+    if (c.ok) comentario = limpiarSalida(ajustarComentario(c.valor.comentario, r.t, pregunta), trozosSecretos(sistema), BOLA_COMENTARIO);
   }
 
   if (!await responder(TXT_BOLA.respuesta(r.t, comentario))) return true;

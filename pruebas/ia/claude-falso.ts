@@ -22,7 +22,7 @@ export const guion: {
   historia: (c) => (c.includes("<tarea>terminar") ? "Y al final todos merendaron juntos." : c.includes("<tarea>empezar") ? "Había una vez una tiburona con una cafetería." : "Entonces entró un pulpo pidiendo ocho cafés."),
   banco: () => [],
   diario: () => "Hoy el chat estuvo imparable y Kyo se estrelló dos veces. Me lo pasé bien, aunque no pienso decírselo.",
-  bola: () => ({ tipo: "ok", comentario: "Y yo que tú no apostaría mis calamares en contra." }),
+  bola: () => ({ tipo: "ok", comentario: "Y yo que tú no apostaría en contra." }),
   llamadas: [],
 };
 
