@@ -65,7 +65,7 @@ function abrir() {
           '<label class="copiaimg"><input type="checkbox" id="iaIniciativa"> Que comente cosas por su cuenta, sin que la nombren</label>' +
           '<div class="bopts"><label><span>Como mucho, una vez cada (minutos)</span><input type="number" id="iaCadaMin" min="5" max="120"></label></div>' +
           '<div class="acciones"><button class="btn pri" type="button" id="iaIniGuardar">💾 Guardar iniciativa</button></div>' +
-          '<p class="nota">Solo en directo, cuando hay ambiente en el chat y no está ya hablando con alguien. Si no tiene nada que decir, se calla.</p>' +
+          '<p class="nota">Solo en directo, cuando hay ambiente en el chat y no está ya hablando con alguien. Si no tiene nada que decir, se calla. Si nadie le contesta, se va espaciando: los dos primeros comentarios con esta espera y luego 20, 25, 30… minutos (hasta 60); en cuanto alguien le habla, vuelve a empezar.</p>' +
           '<h3 class="iasub">🧠 Lo que ha contado de sí misma</h3>' +
           '<p class="nota">Cuando dice algo nuevo sobre ella (un gusto, una manía, una anécdota), lo apunta aquí y lo mantiene en los siguientes directos. Borra lo que no te guste o añade cosas tú.</p>' +
           '<div class="iatabla iabanco" id="iaCanon"></div>' +
@@ -160,7 +160,7 @@ function abrir() {
           '<li><code>!ia pausa</code><span>la pausa: deja de contestar (tú y tus mods)</span></li>' +
           '<li><code>!ia sigue</code><span>la reanuda después de una pausa (tú y tus mods)</span></li>' +
           '<li><code>!ia apagar</code><span>la apaga del todo (tú y tus mods)</span></li>' +
-          '<li><code>!ia perdonar @nombre</code><span>vuelve a contestarle a alguien a quien dejó de contestar por fastidiarla o por comentarios fuera de lugar; hay que etiquetarle con @ (tú y tus mods)</span></li>' +
+          '<li><code>!ia perdonar @nombre</code><span>vuelve a contestarle a alguien a quien dejó de contestar por fastidiarla o por comentarios fuera de lugar, o que pidió !noia; hay que etiquetarle con @ (tú y tus mods)</span></li>' +
           '<li><code>!ia encender</code><span>la vuelve a encender después de apagarla (solo tú)</span></li>' +
           '<li><code>!trivia</code> · <code>!trivia 8 anime</code><span>empieza una trivia (5 preguntas, o las que digas y de la categoría que digas) (tú y tus mods)</span></li>' +
           '<li><code>!adivinanza</code><span>empieza una ronda de adivinanzas (tú y tus mods)</span></li>' +
@@ -171,6 +171,7 @@ function abrir() {
           '<li><code>!llamame Apodo</code><span>le dice cómo quiere que la llame (cualquiera)</span></li>' +
           '<li><code>!tratame ella</code> · <code>él</code> · <code>neutro</code><span>le dice cómo prefiere que le hable; si nadie lo dice, le habla en neutro (cualquiera)</span></li>' +
           '<li><code>!olvidame</code><span>borra todo lo que recuerda de esa persona y no guarda nada más (cualquiera)</span></li>' +
+          '<li><code>!noia</code><span>AletaBot deja de hablarle: no le contesta aunque la etiquete, no le saluda ni la tiene en cuenta al comentar. Lo deshaces tú o tus mods con <b>!ia perdonar @nombre</b> (cualquiera)</span></li>' +
           '<li><code>!recuerdame</code><span>vuelve a recordarla después de un !olvidame (cualquiera)</span></li>' +
         '</ul></div>' +
       '</div>' +

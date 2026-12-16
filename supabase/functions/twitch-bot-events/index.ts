@@ -8,7 +8,7 @@
 // y las PREDICCIONES de Twitch (puntos del canal) con !prediccion (tú y tus mods; necesita tu canal conectado).
 // Y la IA: cuando alguien nombra a AletaBot (o le responde), contesta con Claude. Todo eso vive en
 // ../_shared/aleta/ (aquí solo está el enganche); se controla con !ia (tú y tus mods) y en Kyo Estudio → 🧠 IA.
-// AletaBot también recuerda a los habituales y los saluda al llegar (!misdatos, !llamame, !tratame, !olvidame: cualquiera).
+// AletaBot también recuerda a los habituales y los saluda al llegar (!misdatos, !llamame, !tratame, !olvidame, !noia: cualquiera).
 // Y juega con el chat: !trivia, !adivinanza, !historia y !juego parar (tú y tus mods); !puntos y !top (cualquiera).
 // Comandos fijos (van antes que los de la lista): !bola8 (la bola 8, contestada por AletaBot) y !clip (el clip
 // lo crea Twitch con el permiso de tu canal y AletaBot dice quién lo pidió).
@@ -104,7 +104,7 @@ async function idCanal(): Promise<string | null> {
 // Entiende la misma sintaxis que Nightbot, para poder copiar los comandos tal cual:
 //   $(user) $(touser) $(channel) $(query) $(1)…$(9) $(count) $(random 1-100)
 //   $(urlfetch URL) $(customapi URL) $(twitch usuario "texto con {{url}} {{game}} {{name}} {{title}}")
-type Comando = { nombre: string; respuesta: string; activo: boolean; nivel: string; espera: number };
+type Comando = { nombre: string; respuesta: string; activo: boolean; nivel: string; espera: number; exacto?: boolean };
 type Quien = { nombre: string; login: string; badges: string[] };
 const NIVELES = ["todos", "subs", "vips", "mods", "streamer"];
 
@@ -118,10 +118,13 @@ async function leerComandos(db: any, fresco = false): Promise<Comando[]> {
 }
 
 // El comando se reconoce por la primera palabra del mensaje: "!amor", "hola", "f"…
+// Con "exacto", solo si el mensaje es el comando y nada más ("que" o "¿Qué?", pero no "que bonito").
+const sinSignos = (s: string) => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/^[¿¡]+|[?!.¿¡]+$/g, "");
 function buscarComando(lista: Comando[], texto: string): Comando | null {
   const primera = (texto.trim().split(/\s+/)[0] || "").toLowerCase();
   if (!primera) return null;
-  return lista.find((c) => c.activo !== false && c.nombre === primera) || null;
+  const entero = sinSignos(texto.trim());
+  return lista.find((c) => c.activo !== false && (c.exacto ? entero === sinSignos(c.nombre) : c.nombre === primera)) || null;
 }
 
 function nivelDe(badges: string[]) {
@@ -785,7 +788,7 @@ async function atender(db: any, ev: any, idBot: string, idMensaje: string, prese
   try { if (await comandoIA(db, txt, badges, contextoIA(db, ev, idBot))) return; }
   catch { /* y con los comandos !ia (p. ej. falta 09_ia.sql) */ }
   try { if (await comandoMemoria(db, ev, txt, contextoIA(db, ev, idBot))) return; }
-  catch { /* y con !misdatos, !llamame, !tratame, !olvidame (p. ej. falta 10_viewers.sql) */ }
+  catch { /* y con !misdatos, !llamame, !tratame, !olvidame, !noia (p. ej. falta 10_viewers.sql) */ }
   try { if (await comandoJuego(db, ev, txt, badges, contextoIA(db, ev, idBot))) return; }
   catch { /* y con los juegos (p. ej. falta 11_juegos.sql) */ }
   try { if (await comandoBola(db, ev, txt, contextoIA(db, ev, idBot))) return; }

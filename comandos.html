@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>KyoSumiVT · Comandos del chat</title>
+<meta name="description" content="Todos los comandos del chat de KyoSumiVT y de AletaBot">
+<meta name="theme-color" content="#0A1030">
+<link rel="icon" href="logo/favicon-32.png">
+<link rel="stylesheet" href="2027/marca/coral-stream.css">
+<!-- Página pública: solo lee la lista de comandos publicados (nombre, descripción y quién puede usarlo).
+     No carga nada del Estudio ni enlaza a él. -->
+<style>
+*{box-sizing:border-box}
+html{background:var(--cs-abisal)}
+body{margin:0;min-height:100vh;position:relative;color:var(--cs-perla);font-family:var(--cs-f-texto);
+  background:
+    radial-gradient(60vmax 60vmax at 90% -5%,rgba(255,111,97,.16),transparent 70%),
+    radial-gradient(70vmax 50vmax at 50% 35%,rgba(58,123,213,.28),transparent 70%),
+    linear-gradient(180deg,#16246a 0%,#0d1748 55%,#0A1030 100%) fixed;
+  overflow-x:hidden}
+.fondo{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.fondo svg{position:absolute;left:0;width:100%}
+.corriente{stroke:var(--cs-bioluz);stroke-width:4;fill:none;stroke-dasharray:36 28;opacity:.18;animation:fluye 14s linear infinite}
+.corriente.b{animation-direction:reverse;animation-duration:18s}
+@keyframes fluye{to{stroke-dashoffset:-640}}
+.burbuja{position:absolute;bottom:-30px;border:2px solid rgba(201,230,242,.55);border-radius:50%;animation:sube linear infinite}
+.burbuja::after{content:"";position:absolute;width:28%;height:28%;left:22%;top:18%;border-radius:50%;background:rgba(245,243,251,.7)}
+@keyframes sube{to{transform:translate(var(--x,12px),-110vh)}}
+@media (prefers-reduced-motion:reduce){.corriente,.burbuja,.pop{animation:none!important}}
+
+main{position:relative;z-index:1;max-width:980px;margin:0 auto;padding:28px 16px 30px}
+header{text-align:center;margin-bottom:26px}
+header img{width:min(230px,58vw);height:auto;display:block;margin:0 auto 4px;filter:drop-shadow(0 8px 0 rgba(10,16,48,.6))}
+h1{margin:0;font-size:clamp(34px,8vw,58px);line-height:1.05}
+.sub{margin:12px auto 0;max-width:34em;color:var(--cs-espuma);font-size:15px;line-height:1.5}
+.sub b{color:var(--cs-perla)}
+
+.barra{margin:0 0 22px}
+.buscar-fijo{position:sticky;top:10px;z-index:5}
+.buscar{display:flex;align-items:center;gap:10px;background:var(--cs-abisal-2);border-radius:999px;padding:0 18px;
+  box-shadow:0 0 0 4px var(--cs-perla),0 0 0 8px var(--cs-abisal),0 7px 0 8px var(--cs-abisal);margin:8px 8px 0}
+.buscar span{font-size:18px}
+.buscar input{flex:1;min-width:0;border:0;background:none;color:var(--cs-perla);font:600 17px var(--cs-f-nombre);padding:13px 0;outline:none}
+.buscar input::placeholder{color:rgba(201,230,242,.55)}
+.chips{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:16px}
+.chip{border:0;cursor:pointer;font:700 12px var(--cs-f-hud);letter-spacing:.14em;text-transform:uppercase;padding:7px 13px;border-radius:999px;
+  background:rgba(111,227,240,.12);color:var(--cs-bioluz);box-shadow:inset 0 0 0 2px rgba(111,227,240,.45)}
+.chip[aria-pressed="true"]{background:var(--cs-bioluz);color:var(--cs-abisal);box-shadow:none}
+.chip:focus-visible,.cmd:focus-visible{outline:3px solid var(--cs-perla);outline-offset:3px}
+
+.grupos{display:grid;gap:34px}
+.grupo{position:relative;background:var(--cs-abisal-2);border-radius:28px;padding:26px 22px 22px;box-shadow:var(--cs-pegatina);margin:0 11px 11px}
+.grupo::before,.grupo::after{content:"";position:absolute;width:30px;height:30px;border:4px solid var(--cs-bioluz);pointer-events:none}
+.grupo::before{left:12px;top:12px;border-right:0;border-bottom:0;border-radius:14px 0 0 0}
+.grupo::after{right:12px;bottom:12px;border-left:0;border-top:0;border-radius:0 0 14px 0}
+.grupo h2{margin:0 0 4px;font:400 clamp(24px,5vw,32px)/1.1 var(--cs-f-titulo);color:var(--cs-perla);-webkit-text-stroke:6px var(--cs-abisal);paint-order:stroke fill;padding-left:14px}
+.grupo .nota{margin:0 0 16px 14px;color:var(--cs-espuma);font-size:14px;line-height:1.45}
+.lista{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:10px}
+.item{display:flex;flex-direction:column;gap:6px;padding:12px 14px 13px;border-radius:18px;background:rgba(43,47,122,.55);box-shadow:inset 0 0 0 2px rgba(169,211,240,.14)}
+.fila{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.cmd{cursor:pointer;border:0;font:700 17px var(--cs-f-nombre);color:var(--cs-perla);background:var(--cs-abisal);padding:6px 12px 7px;border-radius:12px;
+  box-shadow:inset 0 0 0 2px rgba(111,227,240,.55);transition:transform .15s var(--cs-rebote)}
+.cmd:hover{transform:translateY(-2px)}
+.cmd:active{transform:scale(.94)}
+.cmd .arg{color:var(--cs-azul-claro);font-weight:600}
+.nivel{font:700 11px var(--cs-f-hud);letter-spacing:.14em;text-transform:uppercase;padding:4px 9px;border-radius:999px}
+.nivel.subs{background:var(--cs-aleta);color:var(--cs-perla)}
+.nivel.vips{background:var(--cs-oro);color:var(--cs-abisal)}
+.desc{margin:0;font-size:14.5px;line-height:1.5;color:var(--cs-espuma)}
+.vacio{text-align:center;color:var(--cs-espuma);padding:20px}
+.aviso{text-align:center;color:var(--cs-espuma);font-size:14px;margin-top:10px}
+
+.toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,200%);opacity:0;visibility:hidden;z-index:9;font:700 15px var(--cs-f-nombre);color:var(--cs-perla);
+  background:var(--cs-coral);padding:10px 18px;border-radius:999px;box-shadow:0 0 0 3px var(--cs-perla),0 0 0 6px var(--cs-abisal);transition:transform .35s var(--cs-rebote),opacity .2s,visibility 0s .35s}
+.toast.ver{transform:translate(-50%,0);opacity:1;visibility:visible;transition:transform .35s var(--cs-rebote),opacity .2s}
+
+footer{position:relative;z-index:1;text-align:center;color:var(--cs-perla);font:600 14px var(--cs-f-nombre);padding:20px 16px 150px;text-shadow:0 2px 0 var(--cs-abisal)}
+.arrecife{position:absolute;left:0;bottom:0;width:100%;height:130px;pointer-events:none;z-index:0}
+.pop{animation:pop .55s var(--cs-rebote) both}
+@keyframes pop{from{transform:translateY(40px) scale(.96);opacity:0}to{transform:none;opacity:1}}
+@media (max-width:520px){
+  .grupo{padding:24px 14px 16px;border-radius:24px}
+  .grupo h2{padding-left:10px}.grupo .nota{margin-left:10px}
+  .lista{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<div class="fondo" aria-hidden="true">
+  <svg viewBox="0 0 1200 200" preserveAspectRatio="none" style="top:18%;height:160px"><path class="corriente" d="M-20 120 C 300 20, 600 200, 1220 70"/></svg>
+  <svg viewBox="0 0 1200 200" preserveAspectRatio="none" style="top:58%;height:160px"><path class="corriente b" d="M-20 60 C 400 190, 800 0, 1220 130"/></svg>
+  <div id="burbujas"></div>
+</div>
+
+<main>
+  <header class="pop">
+    <img src="2027/marca/logo/kyosumi-isologo-decorado.svg" alt="KyoSumi" width="230" height="193">
+    <h1 class="cs-titulo">Comandos del chat</h1>
+    <p class="sub">Escríbelos en el chat de Twitch de <b>KyoSumiVT</b>. Toca un comando para copiarlo.</p>
+  </header>
+
+  <div class="barra">
+    <div class="buscar-fijo"><label class="buscar"><span aria-hidden="true">🔎</span><input id="q" type="search" placeholder="Busca un comando…" aria-label="Buscar un comando" autocomplete="off"></label></div>
+    <div class="chips" id="chips" role="group" aria-label="Filtrar por sección"></div>
+  </div>
+
+  <div class="grupos" id="grupos"><p class="vacio">Cargando comandos…</p></div>
+  <p class="aviso" id="aviso" hidden></p>
+</main>
+<footer>KyoSumiVT · @KyoSumiVT 🦈</footer>
+<canvas class="arrecife" id="arrecife" aria-hidden="true"></canvas>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="config.js"></script>
+<script>
+(() => {
+  'use strict';
+  const K = window.KYO || {};
+  const $ = (s) => document.querySelector(s);
+  const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const norm = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+
+  // Datos de ejemplo para la vista previa (?demo=1)
+  const DEMO = { grupos: [
+    { id: 'aletabot', titulo: '🦈 AletaBot', nota: 'La tiburona bot del canal. Nómbrala o etiquétala (@AletaBot) para hablar con ella.', items: [
+      { n: '!bola8', arg: '¿pregunta?', desc: 'La bola 8 mágica contesta tu pregunta de sí o no (y AletaBot opina).' },
+      { n: '!clip', desc: 'Crea un clip del momento y AletaBot lo comparte en el chat con tu nombre.' },
+      { n: '!misdatos', desc: 'AletaBot te cuenta lo que recuerda de ti.' },
+      { n: '!llamame', arg: 'apodo', desc: 'Dile a AletaBot cómo quieres que te llame.' },
+      { n: '!tratame', arg: 'ella · él · neutro', desc: 'Cómo prefieres que AletaBot te hable.' },
+      { n: '!olvidame', desc: 'AletaBot borra todo lo que recuerda de ti.' },
+      { n: '!recuerdame', desc: 'Vuelve a recordarte después de un !olvidame.' },
+      { n: '!noia', desc: 'AletaBot deja de hablarte. Para volver, pídeselo a Kyo o a un mod.' },
+      { n: '!puntos', desc: 'Tus puntos de los juegos del chat y tu puesto.' },
+      { n: '!top', desc: 'Los 5 con más puntos.' },
+      { n: '!historia', arg: 'tu frase', desc: 'Añade una frase a la historia del chat (cuando hay una en marcha).' },
+    ] },
+    { id: 'links', titulo: '🔗 Redes y links', items: [
+      { n: '!discord', desc: 'Entra al Arrecife de Coral, el Discord de la comunidad.' },
+      { n: '!tiktok', desc: 'Mi TikTok, mi contenido principal.' },
+      { n: '!youtube', desc: 'Mi canal de YouTube.' },
+      { n: '!x', desc: 'Mis cuentas de X.' },
+      { n: '!kyo', desc: 'Mis UID para jugar juntos en ZZZ y NTE.' },
+      { n: '!fortnite', desc: 'Usa el código de creadora KYOSUMI en la tienda.' },
+    ] },
+    { id: 'apoyo', titulo: '💙 Apoya a Kyo', items: [
+      { n: '!merch', desc: 'Mi tienda, con envíos a todo el mundo.' },
+      { n: '!donar', desc: 'Donaciones y qué alerta sale con cada cantidad.' },
+      { n: '!bits', desc: 'Qué alerta sale con cada cantidad de bits.' },
+      { n: '!metas', desc: 'Las metas del mes.' },
+      { n: '!regalito', desc: '¿Quieres hacerme un regalo? Por aquí.' },
+      { n: '!fondo', desc: 'Mi fondo animado, por si lo quieres.' },
+    ] },
+    { id: 'diversion', titulo: '🎲 Diversión', items: [
+      { n: '!amor', desc: 'Cuánto amor sientes por la tiburona.' },
+      { n: '!beso', arg: '@alguien', desc: 'Dale un beso a alguien del chat.' },
+      { n: '!dorito', arg: '@alguien', desc: 'Regálale un Dorito a alguien.' },
+      { n: '!ruleta', desc: 'Gira la ruleta a ver qué te toca.' },
+      { n: '!goldo', desc: 'Te declara goldo oficialmente 🔥' },
+      { n: '!detonar', desc: 'Cuenta las veces que el chat detonó a la tiburona.' },
+      { n: '!panconqueso', desc: 'Cuenta los panes con queso del chat.' },
+      { n: '!escapar', desc: 'Intenta escapar del Arrecife…' },
+      { n: '!followage', arg: '@alguien', desc: 'Cuánto tiempo lleva siguiendo el canal.' },
+      { n: '!dark', desc: 'Un secreto sobre Dark.' },
+    ] },
+  ] };
+
+  let datos = null, filtro = 'todos';
+
+  function pintar() {
+    const q = norm($('#q').value).trim();
+    const grupos = (datos?.grupos || []).filter((g) => filtro === 'todos' || g.id === filtro).map((g) => ({
+      ...g, items: g.items.filter((c) => !q || norm(c.n + ' ' + (c.arg || '') + ' ' + c.desc).includes(q)),
+    })).filter((g) => g.items.length);
+    if (!grupos.length) { $('#grupos').innerHTML = '<p class="vacio">' + (q ? 'Ningún comando coincide con «' + esc($('#q').value) + '».' : 'Aún no hay comandos publicados.') + '</p>'; return; }
+    $('#grupos').innerHTML = grupos.map((g, i) =>
+      '<section class="grupo pop" style="animation-delay:' + (i * 0.07) + 's" aria-labelledby="g-' + esc(g.id) + '">' +
+        '<h2 id="g-' + esc(g.id) + '">' + esc(g.titulo) + '</h2>' + (g.nota ? '<p class="nota">' + esc(g.nota) + '</p>' : '') +
+        '<div class="lista">' + g.items.map((c) =>
+          '<div class="item"><div class="fila">' +
+            '<button class="cmd" type="button" data-copiar="' + esc(c.n) + '" aria-label="Copiar ' + esc(c.n) + '">' + esc(c.n) + (c.arg ? ' <span class="arg">' + esc(c.arg) + '</span>' : '') + '</button>' +
+            (c.nivel === 'subs' ? '<span class="nivel subs">Subs</span>' : c.nivel === 'vips' ? '<span class="nivel vips">VIP</span>' : '') +
+          '</div><p class="desc">' + esc(c.desc) + '</p></div>').join('') + '</div>' +
+      '</section>').join('');
+  }
+  function pintarChips() {
+    const g = datos?.grupos || [];
+    $('#chips').innerHTML = [['todos', 'Todos']].concat(g.map((x) => [x.id, x.titulo.replace(/^\S+\s/, '')]))
+      .map(([id, t]) => '<button class="chip" type="button" data-f="' + esc(id) + '" aria-pressed="' + (id === filtro) + '">' + esc(t) + '</button>').join('');
+  }
+  $('#chips').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-f]'); if (!b) return;
+    filtro = b.dataset.f; pintarChips(); pintar();
+  });
+  $('#q').addEventListener('input', pintar);
+
+  let tt = 0;
+  const toast = (t) => { const el = $('#toast'); el.textContent = t; el.classList.add('ver'); clearTimeout(tt); tt = setTimeout(() => el.classList.remove('ver'), 1600); };
+  $('#grupos').addEventListener('click', async (e) => {
+    const b = e.target.closest('[data-copiar]'); if (!b) return;
+    try { await navigator.clipboard.writeText(b.dataset.copiar); toast('¡' + b.dataset.copiar + ' copiado! 🫧'); }
+    catch { toast('Escribe ' + b.dataset.copiar + ' en el chat'); }
+  });
+
+  async function cargar() {
+    if (/[?&]demo=1\b/.test(location.search)) { datos = DEMO; }
+    else {
+      try {
+        const r = await fetch((K.SUPABASE_URL || '') + '/functions/v1/comandos-publicos', { cache: 'no-store' });
+        datos = r.ok ? await r.json() : null;
+      } catch { datos = null; }
+      if (!datos?.grupos) { $('#grupos').innerHTML = '<p class="vacio">No pude cargar los comandos ahora. Prueba otra vez en un momento.</p>'; return; }
+    }
+    pintarChips(); pintar();
+  }
+  cargar();
+
+  // Burbujas y corales de píxel (decoración)
+  const bb = $('#burbujas');
+  for (let i = 0; i < 14; i++) {
+    const s = 6 + Math.random() * 16, d = document.createElement('span');
+    d.className = 'burbuja';
+    d.style.cssText = 'left:' + (Math.random() * 100) + '%;width:' + s + 'px;height:' + s + 'px;animation-duration:' + (14 + Math.random() * 16) + 's;animation-delay:' + (-Math.random() * 30) + 's;--x:' + (Math.random() * 40 - 20) + 'px';
+    bb.appendChild(d);
+  }
+  const cv = $('#arrecife'), ctx = cv.getContext('2d');
+  function corales() {
+    const dpr = Math.min(2, window.devicePixelRatio || 1), W = cv.clientWidth, H = cv.clientHeight;
+    cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
+    const P = 10, colores = ['#2B2F7A', '#1b2160', '#3A7BD5', '#2B2F7A', '#FFB4A8'];
+    let semilla = 7; const azar = () => (semilla = (semilla * 9301 + 49297) % 233280) / 233280;
+    const n = Math.max(6, Math.round(W / 95));
+    for (let k = 0; k < n; k++) {
+      const x = Math.round(((k + .2 + azar() * .6) / n) * W / P) * P, largo = 3 + Math.floor(azar() * 6), grosor = azar() < .4 ? 2 : 1;
+      const col = colores[Math.floor(azar() * colores.length)];
+      ctx.fillStyle = col;
+      let px = x;
+      for (let i = 0; i < largo; i++) {
+        ctx.fillRect(px, H - P - i * P, P * grosor, P);
+        if (i > 1 && azar() < .4) { const lado = azar() < .5 ? -1 : 1; for (let j = 1; j <= 1 + Math.floor(azar() * 2); j++) ctx.fillRect(px + lado * j * P, H - P - (i + j) * P, P, P); }
+      }
+      ctx.fillStyle = col === '#FFB4A8' ? '#F5F3FB' : '#6FE3F0';
+      ctx.fillRect(px, H - P - largo * P, P, P);
+    }
+  }
+  corales(); addEventListener('resize', corales);
+})();
+</script>
+</body>
+</html>

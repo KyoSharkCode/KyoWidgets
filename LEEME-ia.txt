@@ -58,8 +58,9 @@ La vida de AletaBot (para que no sea solo un personaje)
 - Sabe dónde está: a qué se juega y el título del directo (se lo pregunta a Twitch cada 10 minutos como
   mucho), cuánto lleva el directo y qué hora es para ti (la zona horaria la manda el Estudio al abrirlo).
 - Iniciativa: como mucho una vez cada 12 minutos, y solo en directo, con ambiente en el chat y si no está
-  ya hablando con alguien, comenta algo por su cuenta. Si no tiene nada que decir, se calla. Se apaga en
-  el Estudio → 🧠 IA → Vida de AletaBot.
+  ya hablando con alguien, comenta algo por su cuenta. Si no tiene nada que decir, se calla. Si nadie le
+  contesta, se va espaciando: los dos primeros comentarios a los 12 minutos y luego a los 20, 25, 30…
+  (hasta 60); en cuanto alguien le habla, vuelve a los 12. Se apaga en el Estudio → 🧠 IA → Vida de AletaBot.
 - Coste: la memoria va en caché; lo que más suma es la iniciativa (unos 0,05 USD por directo) y el
   diario (menos de 0,01 USD por directo).
 
@@ -127,7 +128,8 @@ En el chat (tú y tus mods)
   !ia pausa      deja de contestar
   !ia sigue      vuelve a contestar después de una pausa
   !ia apagar     la apaga del todo
-  !ia perdonar @nombre  vuelve a contestarle a alguien a quien dejó de contestar (hay que etiquetarle con @)
+  !ia perdonar @nombre  vuelve a contestarle a alguien a quien dejó de contestar, o que pidió !noia
+                        (hay que etiquetarle con @)
 
   !ia encender   la enciende después de apagarla (solo tú)
 
@@ -143,6 +145,16 @@ Cómo habla con cada persona: el género no se adivina por el nombre. Les habla 
 persona dice cómo prefiere que le hable (en femenino, masculino o neutro) o habla de sí misma en
 femenino o masculino ("estoy cansada", "soy venezolano"); entonces lo recuerda. A quien está en su
 primer directo se lo pregunta una sola vez, de forma amable. Cada quien puede fijarlo con !tratame.
+Siempre contesta en español, aunque le escriban en otro idioma.
+A los mensajes que no dicen nada (solo emotes, risas o emojis) no les contesta, aunque respondan a un
+mensaje suyo; si la nombran con un emote ("@AletaBot kyosum1Luve"), sí.
+Quien no quiera hablar con AletaBot escribe !noia: deja de contestarle (aunque la etiquete), de saludarle
+y de tenerle en cuenta al comentar. Lo deshaces tú o tus mods con !ia perdonar @nombre. Sus comandos
+(!bola8, !puntos…) siguen funcionando, porque los usa por su cuenta.
+
+Emotes: AletaBot tiene sub en tu canal. En el Estudio → 🦈 AletaBot → 😺 Emotes de AletaBot eliges cuáles
+puede usar y, si quieres, cuándo. Usa como mucho uno por mensaje (y no en todos); los que se invente con tu
+prefijo se quitan solos antes de escribir.
 
 Juegos (tú y tus mods)
   !trivia              trivia de 5 preguntas
@@ -161,7 +173,8 @@ En el chat (cualquiera)
   !tratame ella · !tratame él · !tratame neutro   le dice cómo prefiere que le hable
   !olvidame        borra todo lo que recuerda de esa persona y no guarda nada más de ella
   !recuerdame      vuelve a recordarla después de un !olvidame
-  !olvidame funciona siempre, aunque la IA o la memoria estén apagadas.
+  !noia           AletaBot deja de hablarle (ver arriba)
+  !olvidame funciona siempre, aunque la IA o la memoria estén apagadas. !noia también.
   Recomendación: cuenta en un panel de tu canal o en un comando (!privacidad) que AletaBot recuerda
   a los habituales y que con !olvidame se borra todo.
 

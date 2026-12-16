@@ -128,6 +128,24 @@ export function detectar(ev: any, idBot: string, nombres: string[]): Disparo | n
   return null;
 }
 
+// ¿El mensaje no dice nada? Solo emotes (los de Twitch y los de 7TV/BTTV, que llegan como texto), emojis,
+// risas ("XD", "jajaja"), signos o menciones. A eso AletaBot no contesta, salvo que la nombren.
+const EMOTE_7TV = new Set(["kekw", "lul", "lulw", "omegalul", "pog", "poggers", "pogu", "monkas", "sadge", "copium", "ez", "gg", "f"]);
+function pareceEmote(w: string): boolean {
+  if (/^[a-z][a-z0-9]{2,}[A-Z0-9][A-Za-z0-9]*$/.test(w)) return true;  // kyosum1Luve, nekoja2PadoruA, catYep, kyosum167
+  if (/^(?:[A-Z][a-z0-9]+){2,}$/.test(w)) return true;                // EyeSeeYou, DinoDance, PogChamp
+  return EMOTE_7TV.has(w.toLowerCase());
+}
+const RISA_LETRAS = /^(?:x+d+|j+[aeijo]+(?:j+[aeijo]+)*|a?ja(?:ja)+|lo+l|lmao+|kk+)$/i;
+// "JSKAJAJA", "jdksjaja": risa de teclado (solo esas letras y con "ja" o "ks" dentro)
+const risa = (w: string) => RISA_LETRAS.test(w) || (/^[ajskdhlx]{5,}$/i.test(w) && /ja|ks|sj|kj|jk|dk/i.test(w));
+export function sinTexto(ev: any): boolean {
+  const frag = Array.isArray(ev?.message?.fragments) ? ev.message.fragments : [];
+  const texto = frag.length ? frag.filter((f: any) => f?.type === "text").map((f: any) => f?.text || "").join(" ") : String(ev?.message?.text || "");
+  const quedan = texto.split(/\s+/).filter((w: string) => w && !w.startsWith("@") && !pareceEmote(w) && !risa(w.replace(/[^\p{L}]/gu, "")));
+  return !/[\p{L}\p{N}]/u.test(quedan.join(" "));
+}
+
 // ¿El mensaje va claramente para otra persona? Contesta a otro, etiqueta a otro o nombra a la streamer
 // ("Kyo, mira esto"). Sirve para no meterse cuando alguien que hablaba con AletaBot pasa a hablar con Kyo.
 export function vaParaOtro(ev: any, idBot: string): boolean {
@@ -500,3 +518,67 @@ export function saludoDeRepuesto(nombres: string[], azar = Math.random()): strin
     : ["¿" + quien + "? Hmph, ya era hora de que aparecieras 🦈", "Mira quién llega: " + quien + ". N-no es que te estuviera esperando 💢", "¡" + quien + "! Llegas tarde… digo, hola ✨"];
   return frases[Math.floor(azar * frases.length) % frases.length];
 }
+
+// ---------- Emotes del canal ----------
+// AletaBot tiene sub en el canal: puede escribir los emotes de Kyo que Kyo elija en el Estudio (fila "ia_emotes").
+export type Emote = { n: string; cuando: string };
+export const EMOTES_MAX = 30;
+export function limpiarEmotes(l: unknown): Emote[] {
+  const vistos = new Set<string>();
+  return (Array.isArray(l) ? l : []).map((e: any) => ({ n: String(e?.n ?? "").trim(), cuando: limpiarEntrada(e?.cuando, 60) }))
+    .filter((e) => /^[A-Za-z0-9_]{2,40}$/.test(e.n) && !vistos.has(e.n.toLowerCase()) && vistos.add(e.n.toLowerCase())).slice(0, EMOTES_MAX);
+}
+// Lo que se añade a sus instrucciones (vacío si Kyo no eligió ninguno)
+export function bloqueEmotes(emotes: Emote[]): string {
+  if (!emotes.length) return "";
+  return "\n\n# Tus emotes\nTienes sub en el canal de Kyo, así que puedes usar sus emotes. Son palabras que Twitch convierte en dibujitos: " +
+    "escríbelos exactamente como aparecen aquí (con sus mayúsculas), separados por espacios y sin pegarles signos, y nunca inventes otros. " +
+    "Como mucho uno por mensaje, solo cuando encaje con lo que dices, y en la mayoría de mensajes ninguno. No sustituyen palabras.\n" +
+    emotes.map((e) => "- " + e.n + (e.cuando ? ": " + e.cuando : "")).join("\n");
+}
+// El prefijo de los emotes del canal ("kyosum1"), para reconocer los que el modelo se invente
+function prefijoEmotes(emotes: Emote[]): string {
+  if (emotes.length < 2) return "";
+  let p = emotes[0].n.toLowerCase();
+  for (const e of emotes) while (p && !e.n.toLowerCase().startsWith(p)) p = p.slice(0, -1);
+  return p.length >= 4 ? p : "";
+}
+// Deja los emotes listos para Twitch: con su forma exacta, sueltos (sin signos pegados), dos como mucho,
+// y fuera los que no existen (mismo prefijo que los de Kyo pero que el modelo se inventó).
+export function ajustarEmotes(texto: string, emotes: Emote[]): string {
+  if (!texto || !emotes.length) return texto;
+  const exacto = new Map(emotes.map((e) => [e.n.toLowerCase(), e.n]));
+  const pre = prefijoEmotes(emotes);
+  let usados = 0;
+  const partes: string[] = [];
+  // los signos que iban pegados al emote pasan a la palabra de antes ("te quiero kyosum1Luve!" → "te quiero! kyosum1Luve")
+  const alAnterior = (sig: string) => { if (!sig) return; if (partes.length) partes[partes.length - 1] += sig; else partes.push(sig); };
+  for (const w of texto.split(" ")) {
+    const m = w.match(/^([^\p{L}\p{N}_]*)([\p{L}\p{N}_]+)([^\p{L}\p{N}_]*)$/u);
+    const nombre = m ? exacto.get(m[2].toLowerCase()) : undefined;
+    if (m && nombre) {
+      if (m[1]) partes.push(m[1]);
+      const tras = m[3].replace(/^[.,;:]+$/, "");
+      if (++usados <= 2) { alAnterior(tras); partes.push(nombre); } else alAnterior(tras);
+    } else if (m && pre && m[2].toLowerCase().startsWith(pre) && m[2].length > pre.length) {
+      if (m[1]) partes.push(m[1]);
+      alAnterior(m[3]);
+    } else partes.push(w);
+  }
+  return partes.join(" ").replace(/\s+/g, " ").trim();
+}
+
+// ---------- !noia: quien no quiere que AletaBot le hable ----------
+// No le contesta (ni aunque la etiquete), no le saluda ni la tiene en cuenta en lo que comenta. Fila "ia_noia":
+// { gente: { id de Twitch: login } }. Lo deshacen Kyo o sus mods con !ia perdonar @nombre.
+export type NoIA = Record<string, string>;
+export const aNoIA = (d: any): NoIA => (d?.gente && typeof d.gente === "object" ? d.gente : {});
+export const leerNoIA = (texto: string) => ["!noia", "!noaleta"].includes(normalizar(String(texto || "").trim().split(/\s+/)[0] || ""));
+export function quitarNoIA(n: NoIA, login: string): { n: NoIA; habia: boolean } {
+  const l = normalizar(login).replace(/^@+/, "").trim();
+  const quedan = Object.entries(n).filter(([, v]) => normalizar(v) !== l);
+  return { n: Object.fromEntries(quedan), habia: !!l && quedan.length !== Object.keys(n).length };
+}
+export const TXT_NOIA = {
+  listo: (login: string) => "🫧 Listo, ya no te hablo ni te saludo. Si algún día quieres que vuelva, pídele a Kyo o a un mod que escriba: !ia perdonar @" + login,
+};
