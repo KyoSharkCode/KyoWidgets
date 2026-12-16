@@ -19,6 +19,7 @@
 import { createClient } from "jsr:@supabase/supabase-js@2";
 import { comprobarClave, estadoAcceso } from "../_shared/acceso.ts";
 import { EMOTES_MAX, limpiarEmotes } from "../_shared/aleta/texto.ts";
+import { limpiarPagina } from "../_shared/comandos-publicos.ts";
 import { BOLA_INICIAL, elegirBola, leerBola, leerClip, limpiarBola, TXT_BOLA, TXT_CLIP } from "../_shared/aleta/bola8-texto.ts";
 
 // ---------- Ayudantes de Twitch (iguales en las 4 funciones de AletaBot) ----------
@@ -111,7 +112,7 @@ const json = (b: unknown, s = 200) =>
 // Entiende la misma sintaxis que Nightbot, para poder copiar los comandos tal cual:
 //   $(user) $(touser) $(channel) $(query) $(1)…$(9) $(count) $(random 1-100)
 //   $(urlfetch URL) $(customapi URL) $(twitch usuario "texto con {{url}} {{game}} {{name}} {{title}}")
-type Comando = { nombre: string; respuesta: string; activo: boolean; nivel: string; espera: number; exacto?: boolean };
+type Comando = { nombre: string; respuesta: string; activo: boolean; nivel: string; espera: number; exacto?: boolean; pagina?: unknown };
 type Quien = { nombre: string; login: string; badges: string[] };
 const NIVELES = ["todos", "subs", "vips", "mods", "streamer"];
 
@@ -210,6 +211,8 @@ function limpiar(l: unknown): Comando[] {
     nivel: NIVELES.includes(c?.nivel) ? c.nivel : "todos",
     espera: Math.max(0, Math.min(3600, Math.round(Number(c?.espera ?? 5)) || 0)),
     ...(c?.exacto === true ? { exacto: true } : {}),
+    // cómo sale en la página pública de comandos (solo nombre, descripción y sección; nunca la respuesta)
+    ...(limpiarPagina(c?.pagina) ? { pagina: limpiarPagina(c?.pagina) } : {}),
   })).filter((c) => c.nombre && c.respuesta && !vistos.has(c.nombre) && vistos.add(c.nombre));
 }
 

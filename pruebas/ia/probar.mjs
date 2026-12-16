@@ -1453,5 +1453,33 @@ console.log("17) Revisión tras los directos: emotes, saludos, iniciativa, !noia
   prueba("no repite la misma reacción con otras palabras", P.instrucciones("").includes("ni la misma reacción con otras palabras"));
 }
 
+console.log("18) Página pública de comandos");
+{
+  const C = await import("../../supabase/functions/_shared/comandos-publicos.ts");
+  const lista = [
+    { nombre: "!discord", respuesta: "🪸 Discord https://discord.gg/secreto", activo: true, nivel: "todos", espera: 5, pagina: { ver: true, grupo: "links", arg: "", desc: "El Discord" } },
+    { nombre: "!beso", respuesta: "💋 $(user) le dio un beso a $(touser)", activo: true, nivel: "todos", espera: 5, pagina: { ver: true, grupo: "diversion", arg: "@alguien", desc: "Dale un beso" } },
+    { nombre: "!vip", respuesta: "hola vip", activo: true, nivel: "vips", espera: 5, pagina: { ver: true, grupo: "apoyo", arg: "", desc: "Solo VIPs" } },
+    { nombre: "!so", respuesta: "shoutout", activo: true, nivel: "mods", espera: 5, pagina: { ver: true, grupo: "links", arg: "", desc: "Shoutout" } },
+    { nombre: "que", respuesta: "so", activo: true, nivel: "todos", espera: 5, exacto: true },
+    { nombre: "!oculto", respuesta: "x", activo: true, nivel: "todos", espera: 5, pagina: { ver: false, grupo: "links", arg: "", desc: "No debe salir" } },
+    { nombre: "!apagado", respuesta: "x", activo: false, nivel: "todos", espera: 5, pagina: { ver: true, grupo: "links", arg: "", desc: "Apagado" } },
+    { nombre: "!sindesc", respuesta: "x", activo: true, nivel: "todos", espera: 5, pagina: { ver: true, grupo: "links", arg: "", desc: "  " } },
+    { nombre: "!raro", respuesta: "x", activo: true, nivel: "todos", espera: 5, pagina: { ver: true, grupo: "<script>", arg: "a\nb", desc: "línea\u0000rara" } },
+  ];
+  const pg = C.paginaPublica(lista);
+  const todo = JSON.stringify(pg);
+  igual("AletaBot primero y luego las secciones con algo, en su orden", pg.grupos.map((g) => g.id), ["aletabot", "links", "apoyo", "diversion"]);
+  igual("solo salen los visibles, activos, con descripción y que pueda usar el chat", pg.grupos.slice(1).flatMap((g) => g.items.map((i) => i.n)), ["!discord", "!vip", "!beso", "!raro"]);
+  prueba("nunca sale la respuesta de un comando", !todo.includes("discord.gg") && !todo.includes("$(user)") && !todo.includes("respuesta") && !todo.includes("shoutout"), todo);
+  prueba("ni los de mods, ni los ocultos ni los chistes sin marcar", !todo.includes("!so\"") && !todo.includes("No debe salir") && !todo.includes("\"que\""));
+  igual("la etiqueta de VIP y lo que va detrás", [pg.grupos.find((g) => g.id === "apoyo").items[0].nivel, pg.grupos.find((g) => g.id === "diversion").items[0].arg], ["vips", "@alguien"]);
+  igual("una sección desconocida va a Diversión y el texto queda en una línea", pg.grupos.find((g) => g.id === "diversion").items.find((i) => i.n === "!raro"), { n: "!raro", arg: "a b", desc: "línea rara", nivel: "" });
+  igual("sin lista, solo AletaBot", C.paginaPublica(null).grupos.map((g) => g.id), ["aletabot"]);
+  prueba("los comandos de AletaBot están todos", ["!bola8", "!clip", "!misdatos", "!llamame", "!tratame", "!olvidame", "!recuerdame", "!noia", "!puntos", "!top", "!historia"].every((n) => pg.grupos[0].items.some((i) => i.n === n)));
+  igual("limpia lo que llega del Estudio", C.limpiarPagina({ ver: "sí", grupo: "links", arg: "x".repeat(50), desc: "d".repeat(200) }), { ver: false, grupo: "links", arg: "x".repeat(30), desc: "d".repeat(140) });
+  igual("sin datos de página, nada", C.limpiarPagina(undefined), undefined);
+}
+
 console.log(mal ? `\n❌ ${mal} pruebas fallaron (${ok} bien)` : `\n✅ Las ${ok} pruebas pasan`);
 process.exit(mal ? 1 : 0);

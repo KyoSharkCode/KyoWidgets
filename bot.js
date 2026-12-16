@@ -21,6 +21,9 @@ const errTexto = d => d.error === 'bloqueado' ? 'Demasiados intentos fallidos co
   : 'Error: ' + (d.error || 'sin respuesta');
 
 const NIVELES = [['todos', 'Todos'], ['subs', 'Subs o más'], ['vips', 'VIP o más'], ['mods', 'Mods y tú'], ['streamer', 'Solo tú']];
+// Secciones de la página pública de comandos (las mismas que supabase/functions/_shared/comandos-publicos.ts)
+const GRUPOS_PAG = [['links', '🔗 Redes y links'], ['apoyo', '💙 Apoya a Kyo'], ['juegos', '🎮 Juegos'], ['diversion', '🎲 Diversión']];
+const URL_COMANDOS = (() => { try { return new URL('comandos.html', location.href).href.split('#')[0].split('?')[0]; } catch (e) { return 'comandos.html'; } })();
 const VARIABLES = [
   ['$(user)', 'quien escribe el comando'],
   ['$(touser)', 'la persona que menciona (@alguien); si no menciona a nadie, quien lo escribe'],
@@ -120,6 +123,12 @@ function abrir() {
           '</details>' +
           '<p class="nota">Pulsa la opción que ganó para repartir los puntos. En el chat, tú y tus mods: <code>!prediccion ¿Pregunta? | Sí | No</code> · <code>!prediccion bloquear</code> · <code>!prediccion gana 1</code> · <code>!prediccion cancelar</code>. El overlay está en Widgets → 🔮 Predicción.</p>' +
         '</div>' +
+        '<div class="card" id="pagCard"><h2>📜 Página de comandos</h2>' +
+          '<p class="nota">Una página pública con los comandos que el chat puede usar. Salen los de AletaBot y los tuyos que marques en <b>📄 En la página pública</b> (dentro de cada comando). Nunca sale la respuesta de un comando, ni los de mods, ni los ocultos, y la página no enlaza a este Estudio.</p>' +
+          '<div class="acciones botbarra"><input type="text" id="pagUrl" readonly aria-label="Enlace de la página de comandos" value="' + esc(URL_COMANDOS) + '"><button class="btn" type="button" id="pagCopiar">Copiar</button><a class="btn" style="text-decoration:none" href="' + esc(URL_COMANDOS) + '" target="_blank" rel="noopener">Abrir ↗</a></div>' +
+          '<div class="acciones"><button class="btn pri" type="button" id="pagComando">+ Crear el comando !comandos</button></div>' +
+          '<p class="nota">El comando se añade a tu lista; luego pulsa <b>💾 Guardar (en vivo)</b>.</p>' +
+        '</div>' +
         '<div class="card" id="b8Card"><h2>🎱 Bola 8</h2>' +
           '<p class="nota">AletaBot contesta <code>!bola8 ¿pregunta?</code> con una de estas respuestas y le añade un comentario suyo. Los tres grupos salen igual de seguido; la misma pregunta en el mismo directo recibe la misma respuesta, y muy de vez en cuando sale una sorpresa.</p>' +
           '<div class="ovestado" id="b8Estado">Cargando…</div>' +
@@ -170,12 +179,36 @@ function abrir() {
           '<label><span>Espera entre usos (s)</span><input type="number" data-k="espera" min="0" max="3600" value="' + (c.espera ?? 5) + '"></label>' +
           '<label><span>Se activa</span><select data-k="exacto"><option value=""' + (c.exacto ? '' : ' selected') + '>Si el mensaje empieza así</option><option value="1"' + (c.exacto ? ' selected' : '') + '>Solo con el mensaje exacto</option></select></label>' +
           (conCount(c) ? '<label><span>Contador $(count)</span><input type="number" data-contador min="0" value="' + (st.contadores[c.nombre] ?? 0) + '"></label>' : '') +
-        '</div></div>').join('');
+        '</div>' + bloquePagina(c) + '</div>').join('');
+  }
+  // "En la página pública": si sale, en qué sección, lo que va detrás del comando y su descripción
+  function bloquePagina(c) {
+    const p = c.pagina || {}, privado = c.nivel === 'mods' || c.nivel === 'streamer';
+    const estado = privado ? 'no sale (es de mods)' : p.ver && (p.desc || '').trim() ? 'visible ✓' : p.ver ? 'falta la descripción' : 'oculto';
+    return '<details class="soopts bpag"><summary>📄 En la página pública · <span data-pagest>' + estado + '</span></summary>' +
+      (privado ? '<p class="nota">Los comandos de mods o solo tuyos nunca salen en la página.</p>' :
+      '<div class="bopts">' +
+        '<label class="bpagver"><span>Mostrar en la página</span><span class="ovsw"><input type="checkbox" data-p="ver"' + (p.ver ? ' checked' : '') + '><span></span></span></label>' +
+        '<label><span>Sección</span><select data-p="grupo">' + GRUPOS_PAG.map(([v, l]) => '<option value="' + v + '"' + (v === (p.grupo || 'diversion') ? ' selected' : '') + '>' + l + '</option>').join('') + '</select></label>' +
+        '<label><span>Lo que va detrás (opcional)</span><input type="text" data-p="arg" maxlength="30" placeholder="@alguien" value="' + esc(p.arg || '') + '"></label>' +
+      '</div>' +
+      '<label class="f"><span>Descripción en la página</span><input type="text" data-p="desc" maxlength="140" placeholder="Para qué sirve, en una frase" value="' + esc(p.desc || '') + '"></label>' +
+      '<p class="nota">En la página nunca sale la respuesta del comando: solo su nombre, la sección y esta descripción.</p>') +
+    '</details>';
   }
 
   // Edición sin volver a pintar (para no perder el cursor)
   lista.addEventListener('input', e => {
     const el = e.target, card = el.closest('[data-i]'); if (!card || el.hasAttribute('data-contador')) return;
+    const pk = el.dataset.p;
+    if (pk && st.comandos[+card.dataset.i]) {
+      const c = st.comandos[+card.dataset.i];
+      c.pagina = Object.assign({ ver: false, grupo: 'diversion', arg: '', desc: '' }, c.pagina);
+      c.pagina[pk] = pk === 'ver' ? el.checked : el.value;
+      const est = card.querySelector('[data-pagest]');
+      if (est) est.textContent = c.pagina.ver && c.pagina.desc.trim() ? 'visible ✓' : c.pagina.ver ? 'falta la descripción' : 'oculto';
+      marcar(); return;
+    }
     const c = st.comandos[+card.dataset.i], k = el.dataset.k; if (!c || !k) return;
     if (k === 'activo') { c.activo = el.checked; card.classList.toggle('apagado', !el.checked); }
     else if (k === 'espera') c.espera = Math.max(0, Math.min(3600, Number(el.value) || 0));
@@ -265,6 +298,19 @@ function abrir() {
   };
   $('#botProbar', app).addEventListener('click', probar);
   $('#botProbarTxt', app).addEventListener('keydown', e => { if (e.key === 'Enter') probar(); });
+
+  // ---------- Página de comandos ----------
+  $('#pagCopiar', app).addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText(URL_COMANDOS); aviso('Enlace copiado 📜'); }
+    catch (e) { $('#pagUrl', app).select(); aviso('Cópialo con Ctrl+C', 3000); }
+  });
+  $('#pagComando', app).addEventListener('click', () => {
+    const respuesta = '📜 Todos los comandos del chat, aquí: ' + URL_COMANDOS;
+    const ya = st.comandos.find(c => c.nombre === '!comandos');
+    if (ya) ya.respuesta = respuesta; else st.comandos.unshift(nuevoCmd({ nombre: '!comandos', respuesta, espera: 10 }));
+    marcar(); pintarLista();
+    aviso((ya ? 'Actualicé' : 'Añadí') + ' !comandos. Pulsa 💾 Guardar (en vivo) 🦈', 5000);
+  });
 
   // ---------- Bola 8 ----------
   const B8_TIPOS = [['si', '✅ Sí'], ['duda', '🤔 Dudosa'], ['no', '❌ No']];
