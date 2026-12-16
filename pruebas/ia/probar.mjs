@@ -1331,5 +1331,127 @@ console.log("16) !bola8 y !clip");
   }
 }
 
+console.log("17) Revisión tras los directos: emotes, saludos, iniciativa, !noia y español");
+{
+  // ---- mensajes que no dicen nada ----
+  const ev = (text, frag) => ({ message: { text, fragments: frag || [{ type: "text", text }] } });
+  igual("puros emotes, risas o emojis no dicen nada",
+    ["nekoja2PadoruA nekoja2PadoruA", "XD", "jajaja", "JSKAJAJA", "EyeSeeYou", "kyosum1Luve", "😂😂", "???", "KEKW"].map((t) => T.sinTexto(ev(t))), Array(9).fill(true));
+  igual("con texto sí dicen algo",
+    ["En efecto es tsundere nekoja2PadoruA", "no", "si", "ok gracias", "SALIO", "holaa", "GTA", "jala"].map((t) => T.sinTexto(ev(t))), Array(8).fill(false));
+  igual("los emotes de Twitch llegan como fragmentos", T.sinTexto(ev("kyosum1Luve", [{ type: "emote", text: "kyosum1Luve" }])), true);
+  {
+    const db = baseFalsa({ memoria: false, iniciativa: false }), ctx = contexto();
+    const awa = { id: "990", login: "awa", nombre: "Awa" };
+    await turno(db, ctx, mensaje("@AletaBot eres muy tsundere", awa));
+    const tras = ctx.dicho.length;
+    db.avanzar(40);
+    await turno(db, ctx, mensaje("nekoja2PadoruA nekoja2PadoruA nekoja2PadoruA", { ...awa, reply: { parent_user_id: "300" } }));
+    db.avanzar(40);
+    await turno(db, ctx, mensaje("jajaja", awa));
+    igual("a puros emotes o risas (aunque contesten a su mensaje) no responde", ctx.dicho.length, tras);
+    db.avanzar(40);
+    await turno(db, ctx, mensaje("@AletaBot kyosum1Luve", awa));
+    igual("pero si la nombran con un emote, sí", ctx.dicho.length, tras + 1);
+  }
+
+  // ---- saludos ----
+  const S = P.instruccionesSaludo("");
+  prueba("el saludo ya no trae 'ya era hora' de ejemplo y avisa de bienvenido/bienvenida", !S.includes("ya era hora") && S.includes("\"bienvenido/bienvenida\"") && S.includes("<ya_dijiste>"));
+  const ms = P.mensajeSaludo([T.aPerfil({ nombre: "Bandu", directos: 5, datos: [] })], ["¡Bienvenido de vuelta! Ya era hora de que llegaras.", ""]);
+  prueba("le pasa sus últimos mensajes para no repetir la fórmula", ms.includes("<ya_dijiste>\n- ¡Bienvenido de vuelta! Ya era hora de que llegaras.\n</ya_dijiste>"), ms);
+  igual("sin mensajes previos no añade nada", P.mensajeSaludo([T.aPerfil({ nombre: "Bandu", directos: 5, datos: [] })]).includes("ya_dijiste"), false);
+  {
+    const db = baseFalsa(), ctx = contexto({ id: "dir-S", inicio: new Date().toISOString() });
+    db.t.kyo_chat.push({ id: 1, usuario: "aletabot", texto: "¡Ahí llegó pyb! Ya era hora de verte por el arrecife 🦈", ts: "" });
+    db.t.kyo_chat.push({ id: 2, usuario: "aletabot", texto: "@pepa eso no se dice", ts: "" });
+    habitual(db, { id: "970", login: "soypatu", nombre: "soypatu" });
+    await presencia(db, ctx, mensaje("holiiis", { id: "970", login: "soypatu", nombre: "soypatu" }));
+    const ll = guion.llamadas.findLast((l) => l.tarea === "saludo");
+    prueba("al saludar ve su último saludo (no sus respuestas)", ll && ll.contenido.includes("Ya era hora de verte") && !ll.contenido.includes("eso no se dice"), ll?.contenido);
+  }
+
+  // ---- iniciativa que se espacia ----
+  const VT = await import(base + "vida-texto.ts");
+  igual("esperas: 12, 12, 20, 25, 30… hasta 60", [0, 1, 2, 3, 4, 10, 20].map((n) => VT.esperaIniciativa(12, n)), [12, 12, 20, 25, 30, 60, 60]);
+  igual("lo guardado de otro directo no cuenta", VT.aIniciativa({ directo: "viejo", seguidas: 5, ultima: "x" }, "nuevo"), { directo: "nuevo", seguidas: 0, ultima: "" });
+  {
+    const db = baseFalsa({ memoria: false, cadaMinutos: 12 }), ctx = contexto();
+    const ana = { id: "601", login: "ana", nombre: "Ana" }, luis = { id: "602", login: "luis", nombre: "Luis" };
+    const charla = () => { for (let i = 0; i < 6; i++) db.t.kyo_chat.push({ id: db.t.kyo_chat.length + 1, usuario: i % 2 ? "ana" : "luis", texto: "Kyo otra vez en la cárcel " + i, ts: new Date(db.ahora() - i * 20000).toISOString() }); };
+    const normal = async (txt, quien) => { conReloj(db); db.avanzar(2); VIDA.reiniciarIniciativa(); await IA.atenderIA(db, mensaje(txt, quien), ctx); Date.now = real; };
+    enDirecto(db, 40); guion.chat = () => "La poli de GTA es más lenta que yo en un mal día.";
+    const minutos = [];
+    let ultimo = db.ahora(), dichos = 0;
+    for (let m = 0; m < 160 && minutos.length < 5; m++) {
+      db.avanzar(58); charla(); await normal("mensaje " + m, m % 2 ? ana : luis);
+      if (ctx.dicho.length > dichos) { minutos.push(Math.round((db.ahora() - ultimo) / 60000)); ultimo = db.ahora(); dichos = ctx.dicho.length; }
+    }
+    prueba("si nadie le contesta, cada vez espera más (12, 12, 20, 25…)", minutos.length === 5 && minutos[1] >= 12 && minutos[1] < 15 && minutos[2] >= 20 && minutos[2] < 23 && minutos[3] >= 25 && minutos[3] < 28 && minutos[4] >= 30, minutos);
+    igual("queda apuntado cuántas lleva sin respuesta", fila(db, "ia_iniciativa").seguidas, 5);
+    // alguien le habla: vuelve a la espera normal
+    db.avanzar(60); await turno(db, ctx, mensaje("@AletaBot jaja te leí", ana));
+    const antes = ctx.dicho.length; ultimo = Date.parse(fila(db, "ia_iniciativa").ultima);
+    for (let m = 0; m < 30 && ctx.dicho.length === antes; m++) { db.avanzar(58); charla(); await normal("otro " + m, luis); }
+    const tardo = Math.round((db.ahora() - ultimo) / 60000);
+    prueba("en cuanto alguien le habla, vuelve a los 12 minutos (desde su último comentario)", ctx.dicho.length === antes + 1 && tardo >= 12 && tardo < 15, tardo);
+    guion.chat = () => "H-hola… no es que me alegre de verte ni nada 🦈";
+  }
+
+  // ---- emotes ----
+  const E = [{ n: "kyosum1Luve", cuando: "cariño" }, { n: "kyosum1Boop", cuando: "" }];
+  igual("limpia la lista de emotes", T.limpiarEmotes([{ n: "kyosum1Luve", cuando: "cariño" }, { n: "kyosum1luve" }, { n: "mal emote" }, { n: "<b>" }, null]), [{ n: "kyosum1Luve", cuando: "cariño" }]);
+  prueba("sus instrucciones llevan los emotes elegidos", P.instrucciones("", E).includes("# Tus emotes") && P.instrucciones("", E).includes("- kyosum1Luve: cariño\n- kyosum1Boop") && !P.instrucciones("").includes("# Tus emotes"));
+  prueba("y los saludos también", P.instruccionesSaludo("", E).includes("- kyosum1Boop"));
+  igual("separa el emote de los signos y corrige mayúsculas", T.ajustarEmotes("Te quiero kyosum1luve.", E), "Te quiero kyosum1Luve");
+  igual("quita los emotes inventados", T.ajustarEmotes("Hola kyosum1Abrazo, qué tal", E), "Hola, qué tal");
+  igual("los signos pegados pasan a la palabra de antes", T.ajustarEmotes("Te quiero kyosum1Luve!", E), "Te quiero! kyosum1Luve");
+  igual("como mucho dos", T.ajustarEmotes("kyosum1Luve kyosum1Boop kyosum1Luve hola", E), "kyosum1Luve kyosum1Boop hola");
+  igual("sin emotes elegidos no toca nada", T.ajustarEmotes("Hola kyosum1Abrazo.", []), "Hola kyosum1Abrazo.");
+  {
+    const db = baseFalsa({ memoria: false, iniciativa: false }), ctx = contexto();
+    db.t.kyo_ajustes.push({ id: "ia_emotes", datos: { lista: E } });
+    guion.chat = () => "Ay, qué lindo kyosum1luve.";
+    await turno(db, ctx, mensaje("@AletaBot te quiero", { id: "991", login: "pyb", nombre: "pyb" }));
+    igual("en el chat sale el emote listo para Twitch", ctx.dicho.at(-1)?.m, "Ay, qué lindo kyosum1Luve");
+    prueba("y el modelo ve sus emotes", guion.llamadas.findLast((l) => l.tarea === "chat").sistema.includes("- kyosum1Luve: cariño"));
+    guion.chat = () => "H-hola… no es que me alegre de verte ni nada 🦈";
+  }
+
+  // ---- !noia ----
+  igual("lee !noia y !noaleta", ["!noia", "!NoIA por favor", "!noaleta", "!no ia", "noia"].map(T.leerNoIA), [true, true, true, false, false]);
+  {
+    const db = baseFalsa(), ctx = contexto({ id: "dir-N", inicio: new Date().toISOString() });
+    const tim = { id: "992", login: "tim", nombre: "Tim" };
+    const cmd = async (txt, quien) => { conReloj(db); db.avanzar(2); const r = await IA.comandoMemoria(db, mensaje(txt, quien), txt, ctx); Date.now = real; return r; };
+    igual("!noia: lo atiende y contesta en hilo", [await cmd("!noia", tim), ctx.dicho.at(-1)?.m, !!ctx.dicho.at(-1)?.r], [true, T.TXT_NOIA.listo("tim"), true]);
+    igual("queda guardado", fila(db, "ia_noia").gente, { "992": "tim" });
+    await cmd("!noia", tim);
+    igual("repetido enseguida no hace escribir otra vez", ctx.dicho.length, 1);
+    db.avanzar(60);
+    await turno(db, ctx, mensaje("@AletaBot hola, ¿me oyes?", tim));
+    igual("ya no le contesta aunque la etiquete", ctx.dicho.length, 1);
+    habitual(db, { id: "993", login: "rita", nombre: "Rita" });
+    db.t.kyo_chat.push({ id: 50, usuario: "tim", texto: "aleta no me hables", ts: "" });
+    await turno(db, ctx, mensaje("@AletaBot ¿qué dijo Tim?", { id: "993", login: "rita", nombre: "Rita" }));
+    prueba("ni lo ve en el chat cuando habla con otros", !JSON.stringify(guion.llamadas.findLast((l) => l.tarea === "chat").contenido).includes("aleta no me hables"));
+    igual("tampoco le saluda ni cuenta su visita", await presencia(db, ctx, mensaje("holaa", tim)), null);
+    const KYO = { id: "100", login: "kyosumivt", nombre: "KyoSumiVT", badges: ["broadcaster"] };
+    await cmd("!noia", KYO);
+    igual("Kyo no puede pedir !noia", fila(db, "ia_noia").gente, { "992": "tim" });
+    const ord = async (txt) => { conReloj(db); db.avanzar(2); await IA.comandoIA(db, txt, ["broadcaster"], ctx); Date.now = real; };
+    await ord("!ia perdonar @tim");
+    igual("!ia perdonar @tim lo deshace", [ctx.dicho.at(-1).m, fila(db, "ia_noia").gente], [T.TXT_LIMITE.perdonado("tim"), {}]);
+    db.avanzar(60);
+    const antes = ctx.dicho.length;
+    await turno(db, ctx, mensaje("@AletaBot ¿y ahora?", tim));
+    igual("y vuelve a contestarle", ctx.dicho.length, antes + 1);
+  }
+
+  // ---- idioma ----
+  prueba("contesta siempre en español aunque le escriban en otro idioma", P.instrucciones("").includes("Contesta siempre en español") && !P.instrucciones("").includes("contesta en ese idioma"));
+  prueba("no repite la misma reacción con otras palabras", P.instrucciones("").includes("ni la misma reacción con otras palabras"));
+}
+
 console.log(mal ? `\n❌ ${mal} pruebas fallaron (${ok} bien)` : `\n✅ Las ${ok} pruebas pasan`);
 process.exit(mal ? 1 : 0);

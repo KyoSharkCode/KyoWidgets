@@ -18,13 +18,13 @@
 
 import {
   aplicarOrden, chistesQueDescansan, detectar, esperaPara, HILO_SIGUE, hiloNuevo, hiloSigue, hiloVivo, leerOrden, limpiarEntrada, limpiarSalida,
-  leerPerdon, perdonar, perfilTexto, rolDe, silenciado, sumarMolestia, TEMAS_FICHA, tocaPreguntarTrato, trozosSecretos, TXT_LIMITE, vaParaOtro, yaDicho,
-  type Disparo, type Hilo, type Marca, type Perfil,
+  ajustarEmotes, leerPerdon, perdonar, perfilTexto, quitarNoIA, rolDe, silenciado, sinTexto, sumarMolestia, TEMAS_FICHA, tocaPreguntarTrato, trozosSecretos, TXT_LIMITE, vaParaOtro, yaDicho,
+  type Disparo, type Emote, type Hilo, type Marca, type Perfil,
 } from "./texto.ts";
 import { instrucciones, mensajeFiltro, mensajesChat, type Linea, type Quien, type Veredicto } from "./prompt.ts";
 import { conversar, filtrar, hayClave } from "./claude.ts";
 import {
-  apuntar, directoActual, eventoDirecto as avisoDirecto, gastoMes, guardarAjustes, guardarMolestos, leerEstado, leerMolestos, marcarHilo, type Contexto,
+  apuntar, directoActual, eventoDirecto as avisoDirecto, gastoMes, guardarAjustes, guardarMolestos, guardarNoIA, leerEstado, leerMolestos, marcarHilo, type Contexto,
 } from "./estado.ts";
 import { apuntarAvisoForma, contextoVivo, escribirDiarioDe, quizaIniciativa, recordarDeSi } from "./vida.ts";
 import { bloqueDirecto, memoriaPropia } from "./vida-texto.ts";
@@ -40,9 +40,10 @@ export { aprobarBanco, borrarBanco, comandoJuego, generarBanco, guardarPregunta,
 
 // ---------- Contexto del chat ----------
 // Los últimos mensajes guardados en kyo_chat (sin el que se está contestando, que puede haberse guardado ya)
-async function chatReciente(db: any, login: string, texto: string, cuantos = 20): Promise<Linea[]> {
+async function chatReciente(db: any, login: string, texto: string, cuantos = 20, fuera: string[] = []): Promise<Linea[]> {
   const { data } = await db.from("kyo_chat").select("usuario, texto").order("id", { ascending: false }).limit(cuantos + 3);
-  const l: Linea[] = (data || []).reverse();
+  // quien pidió !noia no aparece en lo que ve: AletaBot no le presta atención
+  const l: Linea[] = (data || []).reverse().filter((x: any) => !fuera.includes(String(x.usuario || "").toLowerCase()));
   const i = l.map((x) => x.usuario === login && x.texto === texto.slice(0, 500)).lastIndexOf(true);
   if (i >= l.length - 3 && i >= 0) l.splice(i, 1);
   return l.slice(-cuantos).map((x) => ({ usuario: x.usuario, texto: limpiarEntrada(x.texto, 200) })).filter((x) => x.texto);
@@ -65,7 +66,7 @@ type Paso = "nada" | "ultimatum" | "corte";
 type Marcado = { paso: Paso; motivo: Marca };
 type Pensado = { veredicto: Veredicto | null; respuesta: string; sobreMi: string; coste: number; error?: string; paso?: Paso };
 async function pensar(db: any, o: {
-  directo: string; chat: Linea[]; hilo: Hilo; q: Quien; texto: string; disparo: Disparo; personalidad: string;
+  directo: string; chat: Linea[]; hilo: Hilo; q: Quien; texto: string; disparo: Disparo; personalidad: string; emotes?: Emote[];
   perfil?: string; memoria?: string; directoTxt?: string; tarea?: string; repetido?: string[];
   // el filtro marcó el mensaje (hostil con ella o fuera de lugar): ¿toca avisar o dejar de contestarle?
   alFastidiar?: (marca: Marca) => Promise<Marcado>;
@@ -81,12 +82,12 @@ async function pensar(db: any, o: {
   const fija = motivo === "fuera" ? TXT_LIMITE.avisoModera() : TXT_LIMITE.ultimatum();
   if (!f.valor?.responder) return { veredicto: f.valor, respuesta: paso === "ultimatum" ? fija : "", sobreMi: "", coste: f.coste, paso };
 
-  const sistema = instrucciones(o.personalidad);
+  const sistema = instrucciones(o.personalidad, o.emotes);
   const r = await conversar(sistema, o.memoria || "", mensajesChat(o.chat, turnos, o.q, o.texto, o.perfil, o.directoTxt, o.repetido, paso === "ultimatum" ? motivo : ""));
   await apuntar(db, o.directo, o.tarea || "chat", r);
   await apuntarAvisoForma(db);
   if (!r.ok) return { veredicto: f.valor, respuesta: "", sobreMi: "", coste: f.coste, error: r.error, paso };
-  const respuesta = limpiarSalida(r.valor.mensaje, trozosSecretos(sistema), 380);
+  const respuesta = ajustarEmotes(limpiarSalida(r.valor.mensaje, trozosSecretos(sistema), 380), o.emotes || []);
   return { veredicto: f.valor, respuesta, sobreMi: respuesta ? r.valor.sobreMi : "", coste: f.coste + r.coste, paso };
 }
 
@@ -119,6 +120,10 @@ export async function atenderIA(db: any, ev: any, ctx: Contexto, presencia?: Pro
   }
   // Sin nombrarla, solo puede ser continuación de lo que hablaban; y si el mensaje va para Kyo o para otra persona, no se mete
   if (!disparo && vaParaOtro(ev, ctx.idBot)) return;
+  // Pidió !noia: no le contesta, ni aunque la etiquete (Kyo o un mod lo deshacen con !ia perdonar @nombre)
+  if (est.noia[userId]) return;
+  // Puros emotes, risas o emojis (aunque contesten a un mensaje suyo): no hay nada que responder
+  if (disparo !== "mencion" && sinTexto(ev)) return;
   const hilo = await leerHilo(db, userId);
   if (!disparo) { if (!hiloSigue(hilo)) return; disparo = "hilo"; }
 
@@ -153,7 +158,7 @@ export async function atenderIA(db: any, ev: any, ctx: Contexto, presencia?: Pro
 
   const q: Quien = { nombre: ev.chatter_user_name || login, rol };
   const texto = limpiarEntrada(bruto);
-  const [chat, suyos] = await Promise.all([chatReciente(db, login, bruto), propiosRecientes(db, aj.nombres).catch(() => [] as string[])]);
+  const [chat, suyos] = await Promise.all([chatReciente(db, login, bruto, 20, Object.values(est.noia).map((l) => String(l).toLowerCase())), propiosRecientes(db, aj.nombres).catch(() => [] as string[])]);
   // ¿Se está repitiendo? Lo que recuerda (de esta persona y de sí misma) y ya nombró varias veces en sus últimos mensajes
   const esSuyo = (l: Linea) => aj.nombres.includes(l.usuario.toLowerCase());
   const propios = [...chat.filter(esSuyo).map((l) => l.texto), ...(hiloVivo(hilo) ? hilo!.turnos.filter((t) => t.r === "a").map((t) => t.t) : [])];
@@ -162,7 +167,7 @@ export async function atenderIA(db: any, ev: any, ctx: Contexto, presencia?: Pro
   const repetido = [...new Set([...yaDicho([...(perfil?.datos || []), ...est.vida.canon, TEMAS_FICHA], propios), ...chistesQueDescansan([...suyos, ...propios], otros)])];
   const p = await pensar(db, {
     directo: directo.id, chat, hilo, q, texto, disparo, repetido,
-    personalidad: est.personalidad, perfil: perfilTexto(perfil, nuevo), memoria: vivo.memoria, directoTxt: vivo.directo,
+    personalidad: est.personalidad, emotes: est.emotes, perfil: perfilTexto(perfil, nuevo), memoria: vivo.memoria, directoTxt: vivo.directo,
     alFastidiar: protegido ? undefined : async (marca) => {
       const r = sumarMolestia(await leerMolestos(db), directo.id, userId, login, marca);
       await guardarMolestos(db, r.m);
@@ -219,7 +224,10 @@ export async function comandoIA(db: any, texto: string, badges: string[], ctx: C
     if (!perdon) { await ctx.decir(TXT_LIMITE.perdonAyuda()); return true; }
     const r = perdonar(await leerMolestos(db), perdon);
     if (r.habia) await guardarMolestos(db, r.m);
-    await ctx.decir(r.habia ? TXT_LIMITE.perdonado(perdon) : TXT_LIMITE.perdonNadie(perdon));
+    // también vale para quien había pedido !noia
+    const n = quitarNoIA((await leerEstado(db, true)).noia, perdon);
+    if (n.habia) await guardarNoIA(db, n.n);
+    await ctx.decir(r.habia || n.habia ? TXT_LIMITE.perdonado(perdon) : TXT_LIMITE.perdonNadie(perdon));
     return true;
   }
 
@@ -256,7 +264,7 @@ export async function probarIA(db: any, o: { texto: unknown; nombre?: unknown; p
   // con su memoria de verdad (sin cambiarla: lo que diga de sí misma en una prueba no se guarda)
   const p = await pensar(db, {
     directo: "pruebas", chat: [], hilo: null, q: { nombre: String(o.nombre || "viewer_de_prueba"), rol: "viewer" },
-    texto, disparo: "mencion", personalidad, tarea: "prueba",
+    texto, disparo: "mencion", personalidad, emotes: est.emotes, tarea: "prueba",
     memoria: memoriaPropia(est.vida, est.ajustes.zona),
     directoTxt: bloqueDirecto({ enVivo: !!est.directo?.enVivo, inicio: est.directo?.inicio, canal: est.directo?.enVivo ? est.vida.canal : null, zona: est.ajustes.zona }),
   });

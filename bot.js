@@ -127,6 +127,13 @@ function abrir() {
           '<div class="acciones"><button class="btn" type="button" id="b8Mas">+ Respuesta</button><button class="btn" type="button" id="b8Inicial">↺ Restaurar lista inicial</button><button class="btn pri" type="button" id="b8Guardar">💾 Guardar</button></div>' +
           '<p class="nota">Comandos fijos de AletaBot (van antes que los de tu lista): <code>!bola8</code> (también <code>!bola</code> y <code>!8ball</code>) y <code>!clip</code>, que crea el clip a tu nombre y dice en el chat quién lo hizo. Para <code>!clip</code>, conecta tu canal en 🔌 Conexiones.</p>' +
         '</div>' +
+        '<div class="card" id="emCard"><h2>😺 Emotes de AletaBot</h2>' +
+          '<p class="nota">AletaBot tiene sub en tu canal, así que puede usar tus emotes. Marca los que quieres que use y, si quieres, escribe cuándo (por ejemplo: "cariño", "cuando algo le da risa"). Como mucho uno por mensaje, y no en todos.</p>' +
+          '<div class="ovestado" id="emEstado">Cargando…</div>' +
+          '<div id="emLista" class="emlista"></div>' +
+          '<div class="acciones"><button class="btn pri" type="button" id="emGuardar">💾 Guardar</button></div>' +
+          '<p class="nota">Los emotes de sub de nivel 2 o 3 solo funcionan si la sub de AletaBot es de ese nivel; los de bits, solo si los ha desbloqueado.</p>' +
+        '</div>' +
         '<div class="card"><h2>🧪 Probar</h2>' +
           '<p class="nota">Escribe como si fueras alguien del chat. Te muestra lo que contestaría AletaBot <b>sin escribir nada en tu chat</b> ni sumar contadores. Usa también los cambios que aún no has guardado.</p>' +
           '<div class="acciones botbarra"><input type="text" id="botProbarTxt" aria-label="Mensaje de prueba del comando" placeholder="!beso @alguien"><button class="btn pri" type="button" id="botProbar">Probar</button></div>' +
@@ -161,6 +168,7 @@ function abrir() {
         '<div class="bopts">' +
           '<label><span>Quién puede usarlo</span><select data-k="nivel">' + NIVELES.map(([v, l]) => '<option value="' + v + '"' + (v === (c.nivel || 'todos') ? ' selected' : '') + '>' + l + '</option>').join('') + '</select></label>' +
           '<label><span>Espera entre usos (s)</span><input type="number" data-k="espera" min="0" max="3600" value="' + (c.espera ?? 5) + '"></label>' +
+          '<label><span>Se activa</span><select data-k="exacto"><option value=""' + (c.exacto ? '' : ' selected') + '>Si el mensaje empieza así</option><option value="1"' + (c.exacto ? ' selected' : '') + '>Solo con el mensaje exacto</option></select></label>' +
           (conCount(c) ? '<label><span>Contador $(count)</span><input type="number" data-contador min="0" value="' + (st.contadores[c.nombre] ?? 0) + '"></label>' : '') +
         '</div></div>').join('');
   }
@@ -171,6 +179,7 @@ function abrir() {
     const c = st.comandos[+card.dataset.i], k = el.dataset.k; if (!c || !k) return;
     if (k === 'activo') { c.activo = el.checked; card.classList.toggle('apagado', !el.checked); }
     else if (k === 'espera') c.espera = Math.max(0, Math.min(3600, Number(el.value) || 0));
+    else if (k === 'exacto') { if (el.value === '1') c.exacto = true; else delete c.exacto; }
     else if (k === 'nombre') c.nombre = el.value.trim().toLowerCase().split(/\s+/)[0] || '';
     else c[k] = el.value;
     marcar();
@@ -308,6 +317,57 @@ function abrir() {
       if (!d.ok) { b8Estado('mal', errTexto(d)); return; }
       b8.lista = d.respuestas || []; b8.inicial = d.inicial || []; b8Pintar(); b8Estado('ok', b8Cuenta());
     } catch (er) { b8Estado('mal', 'No encuentro la función bot-comandos.'); }
+  })();
+
+  // ---------- Emotes de AletaBot ----------
+  const em = { twitch: [], elegidos: {}, max: 30 };
+  const emLista = $('#emLista', app), emEst = $('#emEstado', app);
+  const emEstado = (tipo, txt) => { emEst.className = 'ovestado ' + tipo; emEst.textContent = txt; };
+  const NIVEL_EM = e => e.tipo === 'follower' ? 'seguidores' : e.tipo === 'bitstier' ? 'bits' : e.tier === '2000' ? 'sub nivel 2' : e.tier === '3000' ? 'sub nivel 3' : 'sub';
+  const emCuenta = () => Object.keys(em.elegidos).length + ' elegidos (máx. ' + em.max + ')';
+  function emPintar() {
+    const todos = em.twitch.length ? em.twitch : Object.keys(em.elegidos).map(n => ({ n, tier: '', tipo: '', img: '' }));
+    if (!todos.length) { emLista.innerHTML = '<p class="nota">No pude leer tus emotes de Twitch. Vuelve a abrir esta pestaña en un momento.</p>'; return; }
+    emLista.innerHTML = todos.map(e => {
+      const sel = Object.prototype.hasOwnProperty.call(em.elegidos, e.n);
+      return '<div class="ovadcab emfila" data-n="' + esc(e.n) + '">' +
+        '<label class="ovsw" title="AletaBot puede usarlo"><input type="checkbox" data-k="usar"' + (sel ? ' checked' : '') + '><span></span></label>' +
+        (e.img ? '<img src="' + esc(e.img) + '" alt="" width="28" height="28" loading="lazy">' : '') +
+        '<div class="emnom"><code>' + esc(e.n) + '</code>' + (e.tipo ? '<small>' + NIVEL_EM(e) + '</small>' : '') + '</div>' +
+        '<input type="text" data-k="cuando" maxlength="60" aria-label="Cuándo usar ' + esc(e.n) + '" placeholder="cuándo (opcional)" value="' + esc(sel ? em.elegidos[e.n] : '') + '"' + (sel ? '' : ' disabled') + '>' +
+        '</div>';
+    }).join('');
+  }
+  emLista.addEventListener('change', e => {
+    const f = e.target.closest('[data-n]'); if (!f || e.target.dataset.k !== 'usar') return;
+    const n = f.dataset.n, cuando = f.querySelector('[data-k="cuando"]');
+    if (e.target.checked) {
+      if (Object.keys(em.elegidos).length >= em.max) { e.target.checked = false; aviso('Como mucho ' + em.max + ' emotes.', 4000); return; }
+      em.elegidos[n] = cuando.value; cuando.disabled = false;
+    } else { delete em.elegidos[n]; cuando.disabled = true; }
+    emEstado('pend', '✏️ Cambios sin guardar · ' + emCuenta());
+  });
+  emLista.addEventListener('input', e => {
+    const f = e.target.closest('[data-n]'); if (!f || e.target.dataset.k !== 'cuando') return;
+    if (Object.prototype.hasOwnProperty.call(em.elegidos, f.dataset.n)) { em.elegidos[f.dataset.n] = e.target.value; emEstado('pend', '✏️ Cambios sin guardar · ' + emCuenta()); }
+  });
+  $('#emGuardar', app).addEventListener('click', async e => {
+    const b = e.currentTarget; b.disabled = true;
+    try {
+      const d = await pedir({ accion: 'emotes_guardar', lista: Object.entries(em.elegidos).map(([n, cuando]) => ({ n, cuando })) });
+      if (d.ok) { em.elegidos = Object.fromEntries(d.elegidos.map(x => [x.n, x.cuando])); emPintar(); emEstado('ok', '✅ Guardado · ' + emCuenta()); aviso('¡Emotes guardados! AletaBot los usa en unos segundos 😺'); }
+      else emEstado('mal', errTexto(d));
+    } catch (er) { emEstado('mal', 'No encuentro la función bot-comandos.'); }
+    b.disabled = false;
+  });
+  (async () => {
+    try {
+      const d = await pedir({ accion: 'emotes' });
+      if (!d.ok) { emEstado('mal', errTexto(d)); return; }
+      em.twitch = d.twitch || []; em.max = d.max || 30;
+      em.elegidos = Object.fromEntries((d.elegidos || []).map(x => [x.n, x.cuando]));
+      emPintar(); emEstado(em.twitch.length ? 'ok' : 'mal', em.twitch.length ? em.twitch.length + ' emotes en tu canal · ' + emCuenta() : 'No pude leer tus emotes de Twitch · ' + emCuenta());
+    } catch (er) { emEstado('mal', 'No encuentro la función bot-comandos.'); }
   })();
 
   // ---------- Sorteo ----------

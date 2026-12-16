@@ -12,9 +12,9 @@
 //
 // Se guarda en kyo_ajustes: filas "aleta_canon", "aleta_diario", "aleta_animo" y "canal".
 
-import { limpiarEntrada, limpiarSalida, trozosSecretos, type AjustesIA } from "./texto.ts";
+import { ajustarEmotes, limpiarEntrada, limpiarSalida, trozosSecretos, type AjustesIA } from "./texto.ts";
 import {
-  animoPara, bloqueDirecto, chatConAmbiente, limpiarZona, memoriaPropia, quitarDeDiario, sumarCanon, sumarDiario,
+  aIniciativa, animoPara, bloqueDirecto, chatConAmbiente, esperaIniciativa, limpiarZona, memoriaPropia, quitarDeDiario, sumarCanon, sumarDiario,
   CANON_MAX, type Vida,
 } from "./vida-texto.ts";
 import { instrucciones, mensajeDiario, mensajeIniciativa, type Linea } from "./prompt.ts";
@@ -74,8 +74,20 @@ export async function quizaIniciativa(db: any, ctx: Contexto, est: Estado): Prom
   if (Object.values(est.hilos).some((t) => ahora - Number(t) < 150_000)) { _proxima = ahora + 60_000; return; }
   _proxima = ahora + aj.cadaMinutos * 60_000;
 
+  // ¿Cuánto le toca esperar? Si sigue hablando sola sin que nadie le conteste, cada vez espera más.
+  const { data: fila } = await db.from("kyo_ajustes").select("datos").eq("id", "ia_iniciativa").maybeSingle();
+  let ini = aIniciativa(fila?.datos, d.id);
+  if (ini.seguidas > 0 && ini.ultima) {
+    // alguien le habló desde su último comentario (ella le contestó): vuelve a la espera normal
+    const { count } = await db.from("kyo_ia_uso").select("id", { count: "exact", head: true }).eq("directo", d.id).eq("tarea", "chat").gte("ts", ini.ultima);
+    if (count) ini = { ...ini, seguidas: 0 };
+  }
+  const espera = esperaIniciativa(aj.cadaMinutos, ini.seguidas);
+  const desde = ini.ultima ? Date.parse(ini.ultima) : 0;
+  if (desde && ahora - desde < espera * 60_000) { _proxima = desde + espera * 60_000; return; }
+
   // un solo comentario por intervalo, aunque lleguen varios mensajes a la vez (función SQL de 11_juegos.sql)
-  const { data: turno, error } = await db.rpc("kyo_juego_turno", { p_clave: "iniciativa", p_seg: aj.cadaMinutos * 60 - 10 });
+  const { data: turno, error } = await db.rpc("kyo_juego_turno", { p_clave: "iniciativa", p_seg: espera * 60 - 10 });
   if (error || turno !== true) return;
   if (!hayClave() || await gastoMes(db) >= aj.topeMes) return;
 
@@ -84,14 +96,18 @@ export async function quizaIniciativa(db: any, ctx: Contexto, est: Estado): Prom
   if (!chatConAmbiente(chat, aj.nombres)) return;
 
   const vivo = await contextoVivo(db, est, ctx, { id: d.id, enVivo: true });
-  const lineas: Linea[] = chat.map((m: any) => ({ usuario: m.usuario, texto: limpiarEntrada(m.texto, 200) })).filter((m: Linea) => m.texto);
-  const sistema = instrucciones(est.personalidad);
+  // quien pidió !noia no aparece en lo que ve: AletaBot no le presta atención
+  const fuera = Object.values(est.noia).map((l) => String(l).toLowerCase());
+  const lineas: Linea[] = chat.filter((m: any) => !fuera.includes(String(m.usuario || "").toLowerCase()))
+    .map((m: any) => ({ usuario: m.usuario, texto: limpiarEntrada(m.texto, 200) })).filter((m: Linea) => m.texto);
+  const sistema = instrucciones(est.personalidad, est.emotes);
   const r = await conversar(sistema, vivo.memoria, [{ role: "user", content: mensajeIniciativa(lineas, vivo.directo) }]);
   await apuntar(db, d.id, "iniciativa", r);
   await apuntarAvisoForma(db);
   if (!r.ok) return;
-  const mensaje = limpiarSalida(r.valor.mensaje, trozosSecretos(sistema), 380);
+  const mensaje = ajustarEmotes(limpiarSalida(r.valor.mensaje, trozosSecretos(sistema), 380), est.emotes);
   if (!mensaje || !await ctx.decir(mensaje)) return;
+  await db.from("kyo_ajustes").upsert({ id: "ia_iniciativa", datos: { directo: d.id, seguidas: ini.seguidas + 1, ultima: ahoraISO() }, updated_at: ahoraISO() });
   await recordarDeSi(db, r.valor.sobreMi).catch(() => {});
 }
 // Solo para las pruebas: olvidar cuándo fue el último intento

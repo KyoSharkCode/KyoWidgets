@@ -143,3 +143,18 @@ export function chatConAmbiente(chat: { usuario: string; texto: string; ts: stri
   const vivos = chat.filter((m) => ahora - Date.parse(m.ts) < 6 * 60_000 && !propios.includes(m.usuario.toLowerCase()) && !m.texto.trim().startsWith("!"));
   return vivos.length >= 5 && new Set(vivos.map((m) => m.usuario)).size >= 2;
 }
+
+// ---------- Iniciativa que se espacia ----------
+// Los dos primeros comentarios por su cuenta, con la espera normal (12 min). Si nadie le habla entre medias,
+// cada vez espera más: 20, 25, 30… (5 min más cada vez, hasta 60). En cuanto alguien le habla, vuelve a empezar.
+export const INICIATIVA_TOPE = 60;
+export function esperaIniciativa(base: number, seguidas: number): number {
+  if (seguidas < 2) return base;
+  return Math.min(INICIATIVA_TOPE, Math.max(base, 20 + 5 * (seguidas - 2)));
+}
+// Lo guardado en kyo_ajustes "ia_iniciativa": cuántos comentarios seguidos sin respuesta lleva en este directo
+export type Iniciativa = { directo: string; seguidas: number; ultima: string };
+export function aIniciativa(d: any, directo: string): Iniciativa {
+  if (!d || d.directo !== directo) return { directo, seguidas: 0, ultima: "" };
+  return { directo, seguidas: Math.max(0, Math.floor(Number(d.seguidas) || 0)), ultima: typeof d.ultima === "string" ? d.ultima : "" };
+}

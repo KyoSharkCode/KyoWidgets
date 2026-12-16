@@ -6,7 +6,7 @@
 // un mensaje normal del chat no debe costar ninguna: todo lo que hace falta para decidir si un mensaje
 // va para AletaBot se lee junto, en una sola consulta, y se recuerda unos segundos.
 
-import { AJUSTES_IA, aMolestos, HILO_SIGUE, limpiarAjustes, type AjustesIA, type Molestos, type Uso } from "./texto.ts";
+import { AJUSTES_IA, aMolestos, aNoIA, HILO_SIGUE, limpiarAjustes, limpiarEmotes, type AjustesIA, type Emote, type Molestos, type NoIA, type Uso } from "./texto.ts";
 import { aJuego, juegoActivo, type Juego } from "./juegos-texto.ts";
 import { aVida, type Vida } from "./vida-texto.ts";
 import type { Llamada } from "./claude.ts";
@@ -49,7 +49,7 @@ const filaOffline = (fila: Directo | null, fuente: "eventsub" | "helix"): Direct
 // juego: el juego en marcha (trivia, adivinanzas o historia), si lo hay
 // vida: lo que AletaBot recuerda de sí misma, su ánimo de hoy y lo que sabe del canal
 // molestos: quién la ha fastidiado de mala manera en este directo y a quién ha dejado de contestar
-export type Estado = { ajustes: AjustesIA; personalidad: string; directo: Directo | null; hilos: Record<string, number>; juego: Juego; vida: Vida; molestos: Molestos };
+export type Estado = { ajustes: AjustesIA; personalidad: string; directo: Directo | null; hilos: Record<string, number>; juego: Juego; vida: Vida; molestos: Molestos; emotes: Emote[]; noia: NoIA };
 
 export const ahoraISO = () => new Date(Date.now()).toISOString();
 const hace = (iso: string | undefined) => (iso ? Date.now() - Date.parse(iso) : Infinity);
@@ -60,7 +60,7 @@ let _estado: { ts: number; e: Estado } | null = null;
 export async function leerEstado(db: any, fresco = false): Promise<Estado> {
   if (!fresco && _estado && Date.now() - _estado.ts < (juegoActivo(_estado.e.juego) ? 2000 : 15_000)) return _estado.e;
   const { data } = await db.from("kyo_ajustes").select("id, datos")
-    .in("id", ["ia", "ia_personalidad", "directo", "ia_hilos", "juego", "aleta_canon", "aleta_diario", "aleta_animo", "canal", "ia_molestos"]);
+    .in("id", ["ia", "ia_personalidad", "directo", "ia_hilos", "juego", "aleta_canon", "aleta_diario", "aleta_animo", "canal", "ia_molestos", "ia_emotes", "ia_noia"]);
   const fila = (id: string) => (data || []).find((r: any) => r.id === id)?.datos;
   const d = fila("directo");
   const e: Estado = {
@@ -71,10 +71,13 @@ export async function leerEstado(db: any, fresco = false): Promise<Estado> {
     juego: aJuego(fila("juego")),
     vida: aVida(fila("aleta_canon"), fila("aleta_diario"), fila("aleta_animo"), fila("canal")),
     molestos: aMolestos(fila("ia_molestos")),
+    emotes: limpiarEmotes(fila("ia_emotes")?.lista),
+    noia: aNoIA(fila("ia_noia")),
   };
   _estado = { ts: Date.now(), e };
   return e;
 }
+export const guardarNoIA = (db: any, gente: NoIA) => guardarFila(db, "ia_noia", { gente });
 async function guardarFila(db: any, id: string, datos: unknown) {
   _estado = null;
   return await db.from("kyo_ajustes").upsert({ id, datos, updated_at: ahoraISO() });

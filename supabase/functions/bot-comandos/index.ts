@@ -8,6 +8,8 @@
 //   POST {clave, accion:"probar", texto, comandos?}   → {ok, comando, respuesta} sin escribir en el chat
 //   POST {clave, accion:"bola8"}                      → {ok, respuestas, inicial} las respuestas de !bola8
 //   POST {clave, accion:"bola8_guardar", respuestas}  → las guarda (si la lista queda vacía, vuelve la inicial)
+//   POST {clave, accion:"emotes"}                     → {ok, elegidos, twitch} los emotes que AletaBot puede usar y los de tu canal
+//   POST {clave, accion:"emotes_guardar", lista}      → guarda los elegidos [{n, cuando}]
 //
 // La lista es privada (solo con tu código): algún comando puede llevar enlaces personales.
 // "Verify JWT" puede quedarse ACTIVADO (el Estudio envía la anon key).
@@ -16,6 +18,7 @@
 
 import { createClient } from "jsr:@supabase/supabase-js@2";
 import { comprobarClave, estadoAcceso } from "../_shared/acceso.ts";
+import { EMOTES_MAX, limpiarEmotes } from "../_shared/aleta/texto.ts";
 import { BOLA_INICIAL, elegirBola, leerBola, leerClip, limpiarBola, TXT_BOLA, TXT_CLIP } from "../_shared/aleta/bola8-texto.ts";
 
 // ---------- Ayudantes de Twitch (iguales en las 4 funciones de AletaBot) ----------
@@ -108,7 +111,7 @@ const json = (b: unknown, s = 200) =>
 // Entiende la misma sintaxis que Nightbot, para poder copiar los comandos tal cual:
 //   $(user) $(touser) $(channel) $(query) $(1)…$(9) $(count) $(random 1-100)
 //   $(urlfetch URL) $(customapi URL) $(twitch usuario "texto con {{url}} {{game}} {{name}} {{title}}")
-type Comando = { nombre: string; respuesta: string; activo: boolean; nivel: string; espera: number };
+type Comando = { nombre: string; respuesta: string; activo: boolean; nivel: string; espera: number; exacto?: boolean };
 type Quien = { nombre: string; login: string; badges: string[] };
 const NIVELES = ["todos", "subs", "vips", "mods", "streamer"];
 
@@ -122,10 +125,13 @@ async function leerComandos(db: any, fresco = false): Promise<Comando[]> {
 }
 
 // El comando se reconoce por la primera palabra del mensaje: "!amor", "hola", "f"…
+// Con "exacto", solo si el mensaje es el comando y nada más ("que" o "¿Qué?", pero no "que bonito").
+const sinSignos = (s: string) => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/^[¿¡]+|[?!.¿¡]+$/g, "");
 function buscarComando(lista: Comando[], texto: string): Comando | null {
   const primera = (texto.trim().split(/\s+/)[0] || "").toLowerCase();
   if (!primera) return null;
-  return lista.find((c) => c.activo !== false && c.nombre === primera) || null;
+  const entero = sinSignos(texto.trim());
+  return lista.find((c) => c.activo !== false && (c.exacto ? entero === sinSignos(c.nombre) : c.nombre === primera)) || null;
 }
 
 function nivelDe(badges: string[]) {
@@ -203,6 +209,7 @@ function limpiar(l: unknown): Comando[] {
     activo: c?.activo !== false,
     nivel: NIVELES.includes(c?.nivel) ? c.nivel : "todos",
     espera: Math.max(0, Math.min(3600, Math.round(Number(c?.espera ?? 5)) || 0)),
+    ...(c?.exacto === true ? { exacto: true } : {}),
   })).filter((c) => c.nombre && c.respuesta && !vistos.has(c.nombre) && vistos.add(c.nombre));
 }
 
@@ -250,6 +257,28 @@ Deno.serve(async (req) => {
   if (body.accion === "bola8") {
     const { data } = await db.from("kyo_ajustes").select("datos").eq("id", "bola8").maybeSingle();
     return json({ ok: true, respuestas: limpiarBola(data?.datos?.respuestas), inicial: BOLA_INICIAL });
+  }
+
+  if (body.accion === "emotes") {
+    const { data } = await db.from("kyo_ajustes").select("datos").eq("id", "ia_emotes").maybeSingle();
+    let twitch: { n: string; tier: string; tipo: string; img: string }[] = [];
+    try {
+      const [app, id] = await Promise.all([tokenApp(), idCanal()]);
+      if (app && id) {
+        const r = await helix("/chat/emotes?broadcaster_id=" + id, app);
+        twitch = (r.body?.data || []).map((e: any) => ({
+          n: String(e?.name || ""), tier: String(e?.tier || ""), tipo: String(e?.emote_type || ""), img: String(e?.images?.url_1x || ""),
+        })).filter((e: any) => e.n);
+      }
+    } catch { /* sin Twitch, el Estudio enseña solo los guardados */ }
+    return json({ ok: true, elegidos: limpiarEmotes(data?.datos?.lista), twitch, max: EMOTES_MAX });
+  }
+
+  if (body.accion === "emotes_guardar") {
+    const lista = limpiarEmotes(body.lista);
+    const { error } = await db.from("kyo_ajustes").upsert({ id: "ia_emotes", datos: { lista }, updated_at: new Date().toISOString() });
+    if (error) return json({ ok: false, error: "tabla" }, 500);
+    return json({ ok: true, elegidos: lista });
   }
 
   if (body.accion === "bola8_guardar") {

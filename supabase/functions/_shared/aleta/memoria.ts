@@ -12,12 +12,12 @@
 // Tabla y funciones SQL: sql/10_viewers.sql.
 
 import {
-  aPerfil, apodoLargo, detectar, fusionarDatos, leerOrdenMemoria, limpiarApodo, limpiarNombre, limpiarSalida, limpiarTrato, nombreDe, rolDe,
-  saludoDeRepuesto, textoMisDatos, trozosSecretos, TXT_MEMORIA, type Perfil,
+  ajustarEmotes, aPerfil, apodoLargo, detectar, fusionarDatos, leerNoIA, leerOrdenMemoria, limpiarApodo, limpiarNombre, limpiarSalida, limpiarTrato, nombreDe, rolDe,
+  saludoDeRepuesto, textoMisDatos, trozosSecretos, TXT_MEMORIA, TXT_NOIA, type Emote, type Perfil,
 } from "./texto.ts";
 import { instruccionesSaludo, mensajeSaludo } from "./prompt.ts";
 import { escribirSaludo, hayClave, revisarApodo } from "./claude.ts";
-import { apuntar, directoActual, gastoMes, leerEstado, type Contexto } from "./estado.ts";
+import { apuntar, directoActual, gastoMes, guardarNoIA, leerEstado, type Contexto } from "./estado.ts";
 import { olvidarEnDiario } from "./vida.ts";
 
 const ESPERA_SALUDO = 30;   // segundos como mínimo entre dos saludos
@@ -38,7 +38,7 @@ export async function presenciaIA(db: any, ev: any, ctx: Contexto): Promise<Pres
 
   const est = await leerEstado(db);
   const aj = est.ajustes;
-  if (aj.estado === "apagada" || !aj.memoria || aj.ignorar.includes(login)) return null;
+  if (aj.estado === "apagada" || !aj.memoria || aj.ignorar.includes(login) || est.noia[userId]) return null;
   const directo = await directoActual(db, est.directo, ctx);
   if (!directo.enVivo) return null; // fuera de directo no se cuentan visitas ni se saluda
   if (_resueltos.directo !== directo.id) _resueltos = { directo: directo.id, ids: new Set() };
@@ -60,17 +60,34 @@ export async function presenciaIA(db: any, ev: any, ctx: Contexto): Promise<Pres
   if (data.resuelto) _resueltos.ids.add(userId);
 
   const llegan = (Array.isArray(data.saludar) ? data.saludar : []).map(aPerfil).filter(Boolean) as Perfil[];
-  if (llegan.length) await saludar_(db, directo.id, llegan, est.personalidad, ctx);
+  if (llegan.length) await saludar_(db, directo.id, llegan, est.personalidad, ctx, est.ajustes.nombres, est.emotes);
   return { perfil: aPerfil(data.perfil), nuevo: !!data.nuevo };
 }
 
 // Escribe el saludo con Haiku (con la personalidad de AletaBot). Si falla, usa uno de repuesto.
-async function saludar_(db: any, directoId: string, llegan: Perfil[], personalidad: string, ctx: Contexto) {
-  const sistema = instruccionesSaludo(personalidad);
-  const r = await escribirSaludo(sistema, mensajeSaludo(llegan));
+async function saludar_(db: any, directoId: string, llegan: Perfil[], personalidad: string, ctx: Contexto, nombres: string[], emotes: Emote[]) {
+  const sistema = instruccionesSaludo(personalidad, emotes);
+  // sus últimos saludos y comentarios (no las respuestas, que empiezan por @): para no repetir la misma fórmula
+  const { data: suyos } = await db.from("kyo_chat").select("texto").in("usuario", nombres).order("id", { ascending: false }).limit(10);
+  const yaDijiste = (suyos || []).map((x: any) => String(x?.texto || "")).filter((t: string) => t && !t.startsWith("@") && !/^[🎱🎬💤]/u.test(t));
+  const r = await escribirSaludo(sistema, mensajeSaludo(llegan, yaDijiste));
   await apuntar(db, directoId, "saludo", r);
-  const texto = (r.ok ? limpiarSalida(r.valor, trozosSecretos(sistema), 300) : "") || saludoDeRepuesto(llegan.map(nombreDe));
+  const texto = (r.ok ? ajustarEmotes(limpiarSalida(r.valor, trozosSecretos(sistema), 300), emotes) : "") || saludoDeRepuesto(llegan.map(nombreDe));
   await ctx.decir(texto);
+}
+
+// !noia: AletaBot deja de hablarle (no le contesta, no le saluda ni la tiene en cuenta al comentar).
+// Funciona aunque la memoria o la IA estén apagadas. Lo deshacen Kyo o sus mods con !ia perdonar @nombre.
+async function noIA(db: any, ev: any, ctx: Contexto) {
+  const userId = String(ev?.chatter_user_id || ""), login = String(ev?.chatter_user_login || "").toLowerCase();
+  const badges: string[] = (ev?.badges || []).map((b: any) => b.set_id);
+  if (!userId || !login || rolDe(badges) === "streamer") return;
+  // una vez por minuto como mucho (que nadie haga escribir a AletaBot sin parar)
+  const { data: turno, error } = await db.rpc("kyo_juego_turno", { p_clave: "noia:" + userId, p_seg: 60 });
+  if (!error && turno === false) return;
+  const est = await leerEstado(db, true);
+  if (est.noia[userId] !== login) await guardarNoIA(db, { ...est.noia, [userId]: login });
+  await ctx.decir(TXT_NOIA.listo(login), ev.message_id);
 }
 
 // El perfil de alguien (null si no hay, o si pidió que no se guardara nada)
@@ -97,6 +114,7 @@ export async function guardarRecuerdo(db: any, ev: any, o: { dato: string; apodo
 // Devuelve true si el mensaje era uno de estos comandos y ya está atendido.
 // !olvidame funciona siempre, aunque la IA o la memoria estén apagadas.
 export async function comandoMemoria(db: any, ev: any, texto: string, ctx: Contexto): Promise<boolean> {
+  if (leerNoIA(texto)) { await noIA(db, ev, ctx); return true; }
   const o = leerOrdenMemoria(texto);
   if (!o) return false;
   const userId = String(ev.chatter_user_id || ""), login = String(ev.chatter_user_login || "").toLowerCase();
