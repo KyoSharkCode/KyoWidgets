@@ -121,57 +121,12 @@ footer{position:relative;z-index:1;text-align:center;color:var(--cs-perla);font:
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const norm = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
 
-  // Datos de ejemplo para la vista previa (?demo=1)
-  const DEMO = { grupos: [
-    { id: 'aletabot', titulo: '🦈 AletaBot', nota: 'La tiburona bot del canal. Nómbrala o etiquétala (@AletaBot) para hablar con ella.', items: [
-      { n: '!bola8', arg: '¿pregunta?', desc: 'La bola 8 mágica contesta tu pregunta de sí o no (y AletaBot opina).' },
-      { n: '!clip', desc: 'Crea un clip del momento y AletaBot lo comparte en el chat con tu nombre.' },
-      { n: '!misdatos', desc: 'AletaBot te cuenta lo que recuerda de ti.' },
-      { n: '!llamame', arg: 'apodo', desc: 'Dile a AletaBot cómo quieres que te llame.' },
-      { n: '!tratame', arg: 'ella · él · neutro', desc: 'Cómo prefieres que AletaBot te hable.' },
-      { n: '!olvidame', desc: 'AletaBot borra todo lo que recuerda de ti.' },
-      { n: '!recuerdame', desc: 'Vuelve a recordarte después de un !olvidame.' },
-      { n: '!noia', desc: 'AletaBot deja de hablarte. Para volver, pídeselo a Kyo o a un mod.' },
-      { n: '!puntos', desc: 'Tus puntos de los juegos del chat y tu puesto.' },
-      { n: '!top', desc: 'Los 5 con más puntos.' },
-      { n: '!historia', arg: 'tu frase', desc: 'Añade una frase a la historia del chat (cuando hay una en marcha).' },
-    ] },
-    { id: 'links', titulo: '🔗 Redes y links', items: [
-      { n: '!discord', desc: 'Entra al Arrecife de Coral, el Discord de la comunidad.' },
-      { n: '!tiktok', desc: 'Mi TikTok, mi contenido principal.' },
-      { n: '!youtube', desc: 'Mi canal de YouTube.' },
-      { n: '!x', desc: 'Mis cuentas de X.' },
-      { n: '!kyo', desc: 'Mis UID para jugar juntos en ZZZ y NTE.' },
-      { n: '!fortnite', desc: 'Usa el código de creadora KYOSUMI en la tienda.' },
-    ] },
-    { id: 'apoyo', titulo: '💙 Apoya a Kyo', items: [
-      { n: '!merch', desc: 'Mi tienda, con envíos a todo el mundo.' },
-      { n: '!donar', desc: 'Donaciones y qué alerta sale con cada cantidad.' },
-      { n: '!bits', desc: 'Qué alerta sale con cada cantidad de bits.' },
-      { n: '!metas', desc: 'Las metas del mes.' },
-      { n: '!regalito', desc: '¿Quieres hacerme un regalo? Por aquí.' },
-      { n: '!fondo', desc: 'Mi fondo animado, por si lo quieres.' },
-    ] },
-    { id: 'diversion', titulo: '🎲 Diversión', items: [
-      { n: '!amor', desc: 'Cuánto amor sientes por la tiburona.' },
-      { n: '!beso', arg: '@alguien', desc: 'Dale un beso a alguien del chat.' },
-      { n: '!dorito', arg: '@alguien', desc: 'Regálale un Dorito a alguien.' },
-      { n: '!ruleta', desc: 'Gira la ruleta a ver qué te toca.' },
-      { n: '!goldo', desc: 'Te declara goldo oficialmente 🔥' },
-      { n: '!detonar', desc: 'Cuenta las veces que el chat detonó a la tiburona.' },
-      { n: '!panconqueso', desc: 'Cuenta los panes con queso del chat.' },
-      { n: '!escapar', desc: 'Intenta escapar del Arrecife…' },
-      { n: '!followage', arg: '@alguien', desc: 'Cuánto tiempo lleva siguiendo el canal.' },
-      { n: '!dark', desc: 'Un secreto sobre Dark.' },
-    ] },
-  ] };
-
   let datos = null, filtro = 'todos';
 
   function pintar() {
     const q = norm($('#q').value).trim();
     const grupos = (datos?.grupos || []).filter((g) => filtro === 'todos' || g.id === filtro).map((g) => ({
-      ...g, items: g.items.filter((c) => !q || norm(c.n + ' ' + (c.arg || '') + ' ' + c.desc).includes(q)),
+      ...g, items: (Array.isArray(g.items) ? g.items : []).filter((c) => !q || norm(c.n + ' ' + (c.arg || '') + ' ' + c.desc).includes(q)),
     })).filter((g) => g.items.length);
     if (!grupos.length) { $('#grupos').innerHTML = '<p class="vacio">' + (q ? 'Ningún comando coincide con «' + esc($('#q').value) + '».' : 'Aún no hay comandos publicados.') + '</p>'; return; }
     $('#grupos').innerHTML = grupos.map((g, i) =>
@@ -204,14 +159,11 @@ footer{position:relative;z-index:1;text-align:center;color:var(--cs-perla);font:
   });
 
   async function cargar() {
-    if (/[?&]demo=1\b/.test(location.search)) { datos = DEMO; }
-    else {
-      try {
-        const r = await fetch((K.SUPABASE_URL || '') + '/functions/v1/comandos-publicos', { cache: 'no-store' });
-        datos = r.ok ? await r.json() : null;
-      } catch { datos = null; }
-      if (!datos?.grupos) { $('#grupos').innerHTML = '<p class="vacio">No pude cargar los comandos ahora. Prueba otra vez en un momento.</p>'; return; }
-    }
+    try {
+      const r = await fetch((K.SUPABASE_URL || '') + '/functions/v1/comandos-publicos');
+      datos = r.ok ? await r.json() : null;
+    } catch { datos = null; }
+    if (!Array.isArray(datos?.grupos)) { $('#grupos').innerHTML = '<p class="vacio">No pude cargar los comandos ahora. Prueba otra vez en un momento.</p>'; return; }
     pintarChips(); pintar();
   }
   cargar();
