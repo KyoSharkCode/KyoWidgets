@@ -18,13 +18,13 @@
 
 import {
   aplicarOrden, chistesQueDescansan, detectar, esperaPara, HILO_SIGUE, hiloNuevo, hiloSigue, hiloVivo, leerOrden, limpiarEntrada, limpiarSalida,
-  ajustarEmotes, leerPerdon, perdonar, perfilTexto, quitarNoIA, rolDe, silenciado, sinTexto, sumarMolestia, TEMAS_FICHA, tocaPreguntarTrato, trozosSecretos, TXT_LIMITE, vaParaOtro, yaDicho,
+  ajustarEmotes, leerPerdon, perdonar, perfilTexto, prefiltro, quitarNoIA, rolDe, silenciado, sinTexto, sumarMolestia, TEMAS_FICHA, tocaPreguntarTrato, trozosSecretos, TXT_LIMITE, TXT_PREFILTRO, vaParaOtro, yaDicho,
   type Disparo, type Emote, type Hilo, type Marca, type Perfil,
 } from "./texto.ts";
 import { instrucciones, mensajeFiltro, mensajesChat, type Linea, type Quien, type Veredicto } from "./prompt.ts";
 import { conversar, filtrar, hayClave } from "./claude.ts";
 import {
-  apuntar, directoActual, eventoDirecto as avisoDirecto, gastoMes, guardarAjustes, guardarMolestos, guardarNoIA, leerEstado, leerMolestos, marcarHilo, type Contexto,
+  apuntar, cicatriz, directoActual, eventoDirecto as avisoDirecto, gastoMes, guardarAjustes, guardarMolestos, guardarNoIA, leerEstado, leerMolestos, marcarHilo, type Contexto,
 } from "./estado.ts";
 import { apuntarAvisoForma, contextoVivo, escribirDiarioDe, quizaIniciativa, recordarDeSi } from "./vida.ts";
 import { bloqueDirecto, memoriaPropia } from "./vida-texto.ts";
@@ -135,6 +135,9 @@ export async function atenderIA(db: any, ev: any, ctx: Contexto, presencia?: Pro
   // a quien ya le dio el ultimátum y siguió fastidiando no le contesta más en este directo
   if (!protegido && silenciado(est.molestos, directo.id, userId)) return;
   if (await gastoMes(db) >= aj.topeMes) return;
+  // Filtro rápido (sin IA): enlaces, flood y lo que le acaba de repetir no se contestan
+  const pre = prefiltro(bruto, hiloVivo(hilo) ? hilo!.turnos.filter((t) => t.r === "u").at(-1)?.t || "" : "");
+  if (pre && pre !== "ordenes") return;
 
   const { data: permiso, error } = await db.rpc("kyo_ia_permiso", {
     p_user: userId, p_directo: directo.id, p_espera: esperaPara(aj, hilo, rol === "streamer"),
@@ -144,6 +147,12 @@ export async function atenderIA(db: any, ev: any, ctx: Contexto, presencia?: Pro
   if (permiso === "tope") { await ctx.decir("💤 Hmph… por hoy ya hablé bastante. Mañana más (si se me antoja) 🦈"); return; }
   if (permiso === "tope_persona") { await ctx.decir("💤 Contigo ya hablé de sobra por hoy. Deja algo para los demás, ¿sí? Mañana seguimos 🦈", ev.message_id); return; }
   if (permiso !== "ok") return;
+  // Quiso darle órdenes o sacarle sus instrucciones: frase fija, sin llamar a Claude (queda a la vista de Kyo)
+  if (pre === "ordenes") {
+    await ctx.decir(TXT_PREFILTRO.ordenes(), ev.message_id);
+    await db.from("kyo_ia_aviso").insert({ usuario: login, texto: bruto.slice(0, 500), motivo: "ordenes", grave: false });
+    return;
+  }
 
   // Memoria: las notas sobre quien habla (solo las suyas) van como contexto
   let perfil: Perfil | null = null, nuevo = false;
@@ -171,6 +180,7 @@ export async function atenderIA(db: any, ev: any, ctx: Contexto, presencia?: Pro
     alFastidiar: protegido ? undefined : async (marca) => {
       const r = sumarMolestia(await leerMolestos(db), directo.id, userId, login, marca);
       await guardarMolestos(db, r.m);
+      if (r.paso !== "nada") await cicatriz(db, userId, directo.id);
       // queda a la vista de Kyo en el Estudio
       const motivo = r.paso === "corte" ? "silenciado" : r.motivo === "fuera" ? "aviso" : "ultimatum";
       if (r.paso !== "nada") await db.from("kyo_ia_aviso").insert({ usuario: login, texto: bruto.slice(0, 500), motivo, grave: false });

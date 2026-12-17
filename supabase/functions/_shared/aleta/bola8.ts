@@ -10,7 +10,7 @@ import {
 } from "./bola8-texto.ts";
 import { limpiarSalida, rolDe, silenciado, sumarMolestia, trozosSecretos, TXT_LIMITE } from "./texto.ts";
 import { comentarBola, hayClave } from "./claude.ts";
-import { apuntar, directoActual, gastoMes, guardarMolestos, leerEstado, leerMolestos, type Contexto } from "./estado.ts";
+import { apuntar, cicatriz, directoActual, gastoMes, guardarMolestos, leerEstado, leerMolestos, type Contexto } from "./estado.ts";
 
 export async function leerListaBola(db: any): Promise<RespuestaBola[]> {
   const { data } = await db.from("kyo_ajustes").select("datos").eq("id", "bola8").maybeSingle();
@@ -66,6 +66,7 @@ export async function comandoBola(db: any, ev: any, texto: string, ctx: Contexto
         const m = sumarMolestia(await leerMolestos(db), directo.id, userId, login, "fuera");
         await guardarMolestos(db, m.m);
         paso = m.paso; motivo = m.motivo;
+        if (paso !== "nada") await cicatriz(db, userId, directo.id);
       }
       const avisoMotivo = paso === "corte" ? "silenciado" : paso === "ultimatum" ? (motivo === "fuera" ? "aviso" : "ultimatum") : "toxico";
       await db.from("kyo_ia_aviso").insert({ usuario: login, texto: String(texto).slice(0, 500), motivo: avisoMotivo, grave: false });

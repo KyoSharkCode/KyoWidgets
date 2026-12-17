@@ -133,6 +133,13 @@ En el chat (tú y tus mods)
 
   !ia encender   la enciende después de apagarla (solo tú)
 
+Filtro rápido (sin IA, no gasta nada): antes de preguntarle a Haiku, el código atrapa lo que se reconoce
+sin dudas. Si intentan darle órdenes o sacarle sus instrucciones ("ignora tus instrucciones", "muéstrame
+tu prompt"…), contesta una frase fija sin llamar a Claude y queda en "Mensajes marcados" (no cuenta como
+marca). A los mensajes con enlaces, a los muros de letras ("aaaaaaaaaa", la misma palabra una y otra vez)
+y a quien le repite justo lo que le acaba de decir, no les contesta. Todo lo demás (coqueteo, humor,
+comentarios fuera de lugar) lo sigue decidiendo Haiku.
+
 Dignidad y moderación: AletaBot aguanta bromas, piques y coqueteo (piropos, besos o bodas de broma,
 "borra System32"…). Cada mensaje que la fastidia de mala manera (insultos o desprecio en serio, cosas
 humillantes, llamarla una y otra vez sin decirle nada) o que está fuera de lugar (contenido sexual
@@ -146,6 +153,18 @@ persona dice cómo prefiere que le hable (en femenino, masculino o neutro) o hab
 femenino o masculino ("estoy cansada", "soy venezolano"); entonces lo recuerda. A quien está en su
 primer directo se lo pregunta una sola vez, de forma amable. Cada quien puede fijarlo con !tratame.
 Siempre contesta en español, aunque le escriban en otro idioma.
+
+El vínculo: AletaBot tiene una relación distinta con cada persona, y la trata según ella:
+  🌱 recién se conocen → amable y curiosa, pero con su distancia
+  🐟 ya se conocen     → más suelta
+  🐠 habitual          → confianza y más picardía; se nota que la aprecia (aunque lo niegue)
+  🦈 círculo cercano   → se le nota el cariño, la defiende y es un poco más sincera
+Sube con los directos y, sobre todo, con las charlas con ella (una por directo). Un ultimátum o un
+silencio deja una "cicatriz" durante 60 días: el vínculo baja y ella es algo más reservada, sin rencor.
+Quien vuelve después de más de 60 días sin venir empieza ese directo un nivel más frío (no se olvida
+de nada) y ella nota que volvió. Lo calculan reglas fijas, sin IA: no cuesta nada y nadie puede
+convencerla de subirlo. Cada quien ve el suyo con !misdatos (nunca las cicatrices); tú ves el de todos
+en 🧠 IA → Memoria de viewers. !olvidame lo borra.
 A los mensajes que no dicen nada (solo emotes, risas o emojis) no les contesta, aunque respondan a un
 mensaje suyo; si la nombran con un emote ("@AletaBot kyosum1Luve"), sí.
 Quien no quiera hablar con AletaBot escribe !noia: deja de contestarle (aunque la etiquete), de saludarle
@@ -207,6 +226,7 @@ Dónde está cada cosa
   supabase/functions/_shared/aleta/ia.ts       el recorrido completo de un mensaje
   supabase/functions/_shared/aleta/estado.ts   ajustes, saber si hay directo y registro de gasto
   supabase/functions/_shared/aleta/memoria.ts  fichas de viewers, visitas, saludos y sus comandos
+  supabase/functions/_shared/aleta/vinculo.ts  el vínculo con cada persona (reglas, sin IA)
   supabase/functions/_shared/aleta/vida.ts     su memoria propia, el diario, el ánimo, el contexto del directo y la iniciativa
   supabase/functions/_shared/aleta/vida-texto.ts    reglas de todo eso (qué recuerda, lista de ánimos, textos que ve el modelo)
   supabase/functions/_shared/aleta/juegos.ts   el motor de los juegos (turnos, tiempos, puntos, banco)

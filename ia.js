@@ -33,7 +33,9 @@ const num = n => (Number(n) || 0).toLocaleString('es');
 const fecha = iso => { const d = new Date(iso); return isNaN(d) ? '—' : d.toLocaleDateString('es', { day: 'numeric', month: 'short' }) + ' · ' + d.toLocaleTimeString('es', { hour: '2-digit', minute: '2-digit' }); };
 const ESTADOS = { activa: ['ok', '✅ Activa: contesta cuando la nombran o le responden.'], pausada: ['pend', '⏸️ En pausa: no contesta. Tú o tus mods pueden reanudarla (aquí o con !ia sigue).'], apagada: ['mal', '🔌 Apagada del todo: no contesta. Solo tú puedes encenderla (aquí o con !ia encender).'] };
 const TRATO = { ella: 'en femenino', el: 'en masculino', neutro: 'en neutro' };
-const MOTIVOS = { toxico: 'Tóxico', spam: 'Spam', no_dirigido: 'No iba para ella', ok: 'Bien', ultimatum: 'Le dio un ultimátum', aviso: 'Aviso de moderadora (comentarios fuera de lugar)', silenciado: 'Dejó de contestarle por este directo' };
+// El vínculo con AletaBot (lo calcula el servidor: supabase/functions/_shared/aleta/vinculo.ts)
+const VINCULO = { desconocido: '🌱 Recién se conocen', conocido: '🐟 Ya se conocen', habitual: '🐠 Habitual', companero: '🦈 Círculo cercano' };
+const MOTIVOS = { ordenes: 'Quiso darle órdenes (filtro rápido, sin IA)', toxico: 'Tóxico', spam: 'Spam', no_dirigido: 'No iba para ella', ok: 'Bien', ultimatum: 'Le dio un ultimátum', aviso: 'Aviso de moderadora (comentarios fuera de lugar)', silenciado: 'Dejó de contestarle por este directo' };
 
 let abierto = false;
 function abrir() {
@@ -96,6 +98,7 @@ function abrir() {
         '</div>' +
         '<div class="card"><h2>👥 Memoria de viewers</h2>' +
           '<p class="nota">AletaBot guarda una ficha pequeña de cada persona del chat: su nombre, cómo prefiere que la llamen, desde cuándo viene, en cuántos directos ha estado y hasta 3 cosas que <b>ella misma le ha contado a AletaBot</b>. Lo que se dice en el chat sin hablarle a ella no se guarda, y los temas sensibles (salud, religión, política, edad, dónde vive…) se descartan.</p>' +
+          '<p class="nota"><b>Vínculo:</b> con cuánta confianza la trata AletaBot. Sube con los directos y, sobre todo, con las charlas con ella; un ultimátum o un silencio deja una «cicatriz» que pesa 60 días; y quien vuelve después de mucho tiempo empieza ese directo un poco más fría. Lo calculan reglas fijas, sin IA: nadie puede convencerla de subirlo.</p>' +
           '<label class="copiaimg"><input type="checkbox" id="iaMemoria"> Recordar a los viewers</label>' +
           '<label class="copiaimg"><input type="checkbox" id="iaSaludos"> Saludar a los habituales cuando llegan (una vez por directo)</label>' +
           '<div class="bopts"><label><span>Es habitual a partir de (directos)</span><input type="number" id="iaSaludarDesde" min="2" max="100"></label></div>' +
@@ -278,9 +281,11 @@ function abrir() {
       if (d.sql === false) { vw.innerHTML = '<p class="nota">Falta ejecutar 10_viewers.sql en Supabase (SQL Editor).</p>'; $('#iaVwTotal', app).textContent = ''; return; }
       $('#iaVwTotal', app).textContent = d.total + (d.total === 1 ? ' persona' : ' personas') + (d.total > d.viewers.length ? ' (se ven las ' + d.viewers.length + ' más recientes)' : '');
       vw.innerHTML = d.viewers.length
-        ? '<table><thead><tr><th>Quién</th><th>Directos</th><th>Recuerda</th><th></th></tr></thead><tbody>' + d.viewers.map(v =>
+        ? '<table><thead><tr><th>Quién</th><th>Directos</th><th>Vínculo</th><th>Recuerda</th><th></th></tr></thead><tbody>' + d.viewers.map(v =>
             '<tr><td>' + esc(v.apodo || v.nombre || v.login) + '<small>' + esc(v.login) + (v.apodo ? ' · le llama ' + esc(v.apodo) : '') + (TRATO[v.trato] ? ' · le habla ' + TRATO[v.trato] : '') + ' · desde ' + esc(new Date(v.primera).toLocaleDateString('es', { day: 'numeric', month: 'short', year: 'numeric' })) + '</small></td>' +
-            '<td>' + num(v.directos) + '</td><td>' + ((v.datos || []).map(esc).join('<br>') || '<small>—</small>') + '</td>' +
+            '<td>' + num(v.directos) + '</td>' +
+            '<td>' + (v.vinculo ? esc(VINCULO[v.vinculo.nivel] || v.vinculo.nivel) + '<small>' + num(v.charlas || 0) + ((v.charlas || 0) === 1 ? ' charla' : ' charlas') + (v.vinculo.cicatriz ? ' · 🩹 la fastidió hace poco' : '') + '</small>' : '<small>—</small>') + '</td>' +
+            '<td>' + ((v.datos || []).map(esc).join('<br>') || '<small>—</small>') + '</td>' +
             '<td><button class="btn" type="button" data-borrar="' + esc(v.user_id) + '" aria-label="Borrar la ficha de ' + esc(v.login) + '">🗑</button></td></tr>').join('') + '</tbody></table>'
         : '<p class="nota">' + ($('#iaVwBuscar', app).value ? 'Nadie con ese nombre.' : 'Todavía no recuerda a nadie. Las fichas se crean cuando alguien escribe en el chat durante un directo.') + '</p>';
     } catch (e) { vw.innerHTML = '<p class="nota">No encuentro la función aleta-ia.</p>'; }
