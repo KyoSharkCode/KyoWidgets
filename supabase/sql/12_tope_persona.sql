@@ -57,7 +57,7 @@ $$;
 
 -- Suma una respuesta al directo y a la persona (cuando AletaBot ya la escribió en el chat).
 -- Si ya conversó con AletaBot en este directo, no hace falta saludarle después: su saludo queda resuelto.
--- (Necesita 10_viewers.sql.)
+-- Y cuenta una "charla" para el vínculo (una por directo). (Necesita 10_viewers.sql.)
 drop function if exists public.kyo_ia_contar(text);
 create or replace function public.kyo_ia_contar(p_directo text, p_user text default null)
 returns int
@@ -67,6 +67,8 @@ set search_path = public
 as $$
   update kyo_ia_turno set respuestas = respuestas + 1 where user_id = p_user and directo = p_directo;
   update kyo_viewer set saludado = p_directo, saludo_pendiente = null where user_id = p_user and saludado is distinct from p_directo;
+  update kyo_viewer set charlas = charlas + 1, ultima_charla = p_directo
+   where user_id = p_user and not no_recordar and ultima_charla is distinct from p_directo;
   update kyo_directo set respuestas = respuestas + 1 where id = p_directo returning respuestas;
 $$;
 

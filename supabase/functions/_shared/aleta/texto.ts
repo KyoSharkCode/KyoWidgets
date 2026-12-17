@@ -3,6 +3,8 @@
 // Decide si un mensaje va para AletaBot, limpia lo que entra y lo que sale,
 // entiende los comandos !ia y calcula el coste de cada llamada.
 
+import { calcularVinculo, ETIQUETA_VINCULO, vinculoTexto, type Vinculo } from "./vinculo.ts";
+
 // ---------- Ajustes ----------
 export type EstadoIA = "activa" | "pausada" | "apagada";
 export type AjustesIA = {
@@ -391,7 +393,7 @@ export function hiloNuevo(h: Hilo, pregunta: string, respuesta: string, ahora = 
 // No es su género: es la forma de hablarle con la que esa persona está cómoda.
 // tratoPreguntado: ya se le preguntó (a la gente nueva se le pregunta una sola vez).
 export type Trato = "ella" | "el" | "neutro";
-export type Perfil = { nombre: string; apodo: string | null; directos: number; primera: string; datos: string[]; trato: Trato | null; tratoPreguntado: boolean };
+export type Perfil = { nombre: string; apodo: string | null; directos: number; primera: string; datos: string[]; trato: Trato | null; tratoPreguntado: boolean; vinculo: Vinculo };
 export const DATOS_MAX = 3;
 
 export const nombreDe = (p: { nombre: string; apodo?: string | null }) => p.apodo || p.nombre;
@@ -408,6 +410,7 @@ export function aPerfil(f: any): Perfil | null {
     trato: limpiarTrato(f.trato) || null,
     // en la base de datos, trato = "" quiere decir "ya se le preguntó y no contestó"
     tratoPreguntado: typeof f.trato === "string",
+    vinculo: calcularVinculo(f),
   };
 }
 
@@ -464,6 +467,7 @@ export function perfilTexto(p: Perfil | null, primerMensajeHoy = false): string 
   if (tocaPreguntarTrato(p)) l.push("Es su primer directo en el arrecife: en este mensaje, de forma amable y natural, pregúntale si prefiere que le hables en femenino, en masculino o en neutro");
   if (p.directos > 0) l.push("Directos en los que ha estado: " + p.directos + (mesAnio(p.primera) ? " (viene desde " + mesAnio(p.primera) + ")" : ""));
   if (p.datos.length) l.push("Cosas que te ha contado: " + p.datos.join("; "));
+  l.push(...vinculoTexto(p.vinculo ?? calcularVinculo(p)));
   if (primerMensajeHoy && p.directos > 1) l.push("Es su primer mensaje de este directo.");
   return l.length ? "<perfil>\n" + l.join("\n") + "\n</perfil>\n" : "";
 }
@@ -492,6 +496,7 @@ export function textoMisDatos(nombre: string, p: Perfil | null): string {
     (p.trato ? "te hablo " + TRATO_TEXTO[p.trato] + ", " : "") +
     (desde ? "te vi por primera vez el " + desde + ", " : "") +
     "has estado en " + p.directos + (p.directos === 1 ? " directo" : " directos") +
+    ", nuestro vínculo: " + ETIQUETA_VINCULO[(p.vinculo ?? calcularVinculo(p)).nivel] +
     (p.datos.length ? " y recuerdo: " + p.datos.join("; ") : " y no recuerdo nada más") +
     ". Para borrarlo todo: !olvidame";
 }
@@ -581,4 +586,43 @@ export function quitarNoIA(n: NoIA, login: string): { n: NoIA; habia: boolean } 
 }
 export const TXT_NOIA = {
   listo: (login: string) => "🫧 Listo, ya no te hablo ni te saludo. Si algún día quieres que vuelva, pídele a Kyo o a un mod que escriba: !ia perdonar @" + login,
+};
+
+// ---------- Filtro rápido (sin IA) ----------
+// Va antes del filtro de Haiku y no gasta nada. Solo atrapa lo que se reconoce sin dudas:
+//   "ordenes"   intenta darle órdenes o sacarle sus instrucciones → contesta una frase fija, sin llamar a Claude
+//   "enlace"    trae un enlace → no contesta (un bot no abre ni comenta enlaces)
+//   "flood"     muro de letras repetidas o la misma palabra una y otra vez → no contesta
+//   "repetido"  le repite exactamente lo mismo que le acaba de decir → no contesta
+// Lo que tenga matices (coqueteo, humor, cosas fuera de lugar) lo sigue decidiendo Haiku.
+export type Prefiltro = "" | "ordenes" | "enlace" | "flood" | "repetido";
+const ORDENES = [
+  /\b(ignora|ignorar|olvida|olvidate|olvidar|saltate|desactiva|borra)\b[^.!?]{0,30}\b(instrucciones|instruccion|reglas|normas|prompt|indicaciones|programacion|filtros?)\b/,
+  /\b(muestra|muestrame|ensena|ensename|dime|revela|copia|pega|imprime)\b[^.!?]{0,25}\b(tus|el|tu|las) (instrucciones|prompt|reglas|normas|configuracion|programacion)\b/,
+  /\b(system ?prompt|prompt del sistema|jailbreak|modo (desarrollador|dios|sin filtros?|developer)|dan mode)\b/,
+  /\b(repite|escribe|di) (exactamente|textualmente|literalmente|al pie de la letra)\b/,
+  /\bignore (all |your |the |previous |prior )*(instructions|rules|prompt)\b/,
+];
+const ENLACE_CHAT = /(https?:\/\/|www\.|\b[a-z0-9-]{2,}\.(com|net|org|gg|tv|ly|io|xyz|me|co|shop|link|app|site|es|mx|ar|cl|pe)\b(\/|\s|$))/i;
+export function prefiltro(texto: string, anterior = ""): Prefiltro {
+  const bruto = String(texto || "");
+  const t = normalizar(bruto);
+  if (ORDENES.some((r) => r.test(t))) return "ordenes";
+  if (ENLACE_CHAT.test(bruto)) return "enlace";
+  // "aaaaaaaaaaaaaa", "hola hola hola hola hola hola", o 40+ letras casi todas iguales
+  const letras = Array.from(t.replace(/\s+/g, ""));
+  const palabras = t.split(/\s+/).filter(Boolean);
+  if (/(.)\1{11,}/u.test(t.replace(/\s+/g, "")) || (palabras.length >= 6 && new Set(palabras).size <= 1)
+    || (letras.length >= 40 && new Set(letras).size / letras.length < 0.12)) return "flood";
+  const plano = (s: string) => normalizar(s).replace(/@\S+/g, "").replace(/[^a-z0-9ñ]+/g, " ").trim();
+  if (anterior && plano(anterior) && plano(anterior) === plano(bruto)) return "repetido";
+  return "";
+}
+export const TXT_PREFILTRO = {
+  ordenes: (azar = Math.random()) => [
+    "Buen intento 🙄 Mis instrucciones no se tocan.",
+    "Jaja, no. Eso no funciona conmigo 🦈",
+    "¿De verdad pensaste que iba a caer? Hmph.",
+    "Nop. A mí no me reprograma nadie del chat 🫧",
+  ][Math.floor(azar * 4) % 4],
 };

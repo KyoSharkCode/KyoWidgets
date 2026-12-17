@@ -78,6 +78,10 @@ export async function leerEstado(db: any, fresco = false): Promise<Estado> {
   return e;
 }
 export const guardarNoIA = (db: any, gente: NoIA) => guardarFila(db, "ia_noia", { gente });
+// Llegó a un ultimátum o a quedar en silencio: le deja una "cicatriz" en el vínculo (una por directo, sql/10_viewers.sql)
+export async function cicatriz(db: any, userId: string, directo: string) {
+  try { await db.rpc("kyo_viewer_cicatriz", { p_user: userId, p_directo: directo }); } catch { /* sin 10_viewers.sql nuevo, no pasa nada */ }
+}
 async function guardarFila(db: any, id: string, datos: unknown) {
   _estado = null;
   return await db.from("kyo_ajustes").upsert({ id, datos, updated_at: ahoraISO() });

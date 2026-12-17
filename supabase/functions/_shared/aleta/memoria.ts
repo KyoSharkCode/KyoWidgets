@@ -19,6 +19,7 @@ import { instruccionesSaludo, mensajeSaludo } from "./prompt.ts";
 import { escribirSaludo, hayClave, revisarApodo } from "./claude.ts";
 import { apuntar, directoActual, gastoMes, guardarNoIA, leerEstado, type Contexto } from "./estado.ts";
 import { olvidarEnDiario } from "./vida.ts";
+import { calcularVinculo } from "./vinculo.ts";
 
 const ESPERA_SALUDO = 30;   // segundos como mínimo entre dos saludos
 const SALUDOS_DIRECTO = 60; // saludos como máximo en un directo
@@ -92,7 +93,7 @@ async function noIA(db: any, ev: any, ctx: Contexto) {
 
 // El perfil de alguien (null si no hay, o si pidió que no se guardara nada)
 export async function leerPerfil(db: any, userId: string): Promise<Perfil | null> {
-  const { data } = await db.from("kyo_viewer").select("nombre, login, apodo, directos, primera, datos, trato, no_recordar").eq("user_id", userId).maybeSingle();
+  const { data } = await db.from("kyo_viewer").select("nombre, login, apodo, directos, primera, ultima, visita_anterior, charlas, cicatrices, datos, trato, no_recordar").eq("user_id", userId).maybeSingle();
   return data && !data.no_recordar ? aPerfil(data) : null;
 }
 
@@ -172,10 +173,12 @@ export async function comandoMemoria(db: any, ev: any, texto: string, ctx: Conte
 // ---------- Para el Estudio (función aleta-ia) ----------
 export async function listarViewers(db: any, buscar: unknown) {
   const b = String(buscar ?? "").toLowerCase().replace(/[^a-z0-9_]/g, "").slice(0, 25);
-  let q = db.from("kyo_viewer").select("user_id, login, nombre, apodo, primera, ultima, directos, datos, trato", { count: "exact" }).eq("no_recordar", false);
+  let q = db.from("kyo_viewer").select("user_id, login, nombre, apodo, primera, ultima, visita_anterior, directos, charlas, cicatrices, datos, trato", { count: "exact" }).eq("no_recordar", false);
   if (b) q = q.ilike("login", "%" + b + "%");
   const { data, count, error } = await q.order("ultima", { ascending: false }).limit(100);
-  return { viewers: data || [], total: count || 0, sql: !error };
+  // el vínculo se calcula aquí (el Estudio solo lo enseña)
+  const viewers = (data || []).map((v: any) => { const k = calcularVinculo(v); return { ...v, cicatrices: undefined, vinculo: { nivel: k.nivel, puntos: k.puntos, cicatriz: k.cicatriz } }; });
+  return { viewers, total: count || 0, sql: !error };
 }
 
 // Borra del todo el perfil de alguien (sin marcarlo como "no recordar": si vuelve, empieza de cero)
@@ -194,7 +197,7 @@ export async function probarSaludo(db: any, personalidad: unknown) {
   const est = await leerEstado(db, true);
   if (await gastoMes(db, true) >= est.ajustes.topeMes) return { ok: false, error: "tope_mes" };
   const sistema = instruccionesSaludo(typeof personalidad === "string" ? personalidad.slice(0, 4000) : est.personalidad);
-  const ejemplo: Perfil[] = [{ nombre: "Pepa", apodo: null, directos: 7, primera: "", datos: ["Tiene un gato que se llama Miso"], trato: null, tratoPreguntado: false }];
+  const ejemplo: Perfil[] = [{ nombre: "Pepa", apodo: null, directos: 7, primera: "", datos: ["Tiene un gato que se llama Miso"], trato: null, tratoPreguntado: false, vinculo: calcularVinculo({ directos: 7, charlas: 3 }) }];
   const r = await escribirSaludo(sistema, mensajeSaludo(ejemplo));
   await apuntar(db, "pruebas", "prueba", r);
   if (!r.ok) return { ok: false, error: r.error };

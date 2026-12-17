@@ -5,7 +5,7 @@
 -- en cuántos directos ha estado y hasta 3 datos que ella misma le ha contado a AletaBot.
 -- RLS activado y NINGUNA política: solo las Edge Functions pueden leerla o escribirla.
 -- Los perfiles de quien lleva un año sin venir se borran solos.
--- Se puede volver a ejecutar entero sin perder nada (así se añadió "trato").
+-- Se puede volver a ejecutar entero sin perder nada (así se añadieron "trato" y el vínculo).
 
 create table if not exists public.kyo_viewer (
   user_id           text primary key,                    -- el id de Twitch (no cambia aunque cambie el nombre)
@@ -25,6 +25,11 @@ create table if not exists public.kyo_viewer (
 -- Cómo prefiere que le hable AletaBot: 'ella', 'el' o 'neutro'. null = no se sabe (le habla en neutro);
 -- '' = ya se le preguntó (a la gente nueva, una sola vez) y aún no contestó. No es su género: es la forma de hablarle.
 alter table public.kyo_viewer add column if not exists trato text;
+-- El vínculo con AletaBot (lo calcula el código con reglas, sin IA: supabase/functions/_shared/aleta/vinculo.ts)
+alter table public.kyo_viewer add column if not exists charlas int not null default 0;             -- directos en los que conversó con AletaBot
+alter table public.kyo_viewer add column if not exists ultima_charla text;                         -- el último directo que se le contó como charla
+alter table public.kyo_viewer add column if not exists cicatrices jsonb not null default '[]'::jsonb; -- [{d: directo, t: fecha}] ultimátums o silencios (5 como mucho)
+alter table public.kyo_viewer add column if not exists visita_anterior timestamptz;                -- cuándo había venido antes de este directo
 alter table public.kyo_viewer enable row level security;
 create index if not exists kyo_viewer_ultima on public.kyo_viewer (ultima desc);
 create index if not exists kyo_viewer_pendiente on public.kyo_viewer (saludo_pendiente) where saludo_pendiente is not null;
@@ -73,6 +78,8 @@ begin
   update kyo_viewer
      set login = p_login, nombre = p_nombre, ultima = now(),
          directos = directos + case when nuevo then 1 else 0 end,
+         -- en su primer mensaje del directo se guarda cuándo había venido antes (para notar las ausencias largas)
+         visita_anterior = case when nuevo and v.directos > 0 then v.ultima else visita_anterior end,
          ultimo_directo = p_directo
    where user_id = p_user
   returning * into v;
@@ -92,9 +99,10 @@ begin
       ), marcados as (
         update kyo_viewer k set saludado = p_directo, saludo_pendiente = null
           from elegidos e where k.user_id = e.user_id
-        returning k.nombre, k.apodo, k.directos, k.primera, k.datos, k.trato, (k.user_id = p_user) as yo
+        returning k.nombre, k.apodo, k.directos, k.primera, k.datos, k.trato, k.charlas, k.cicatrices, k.visita_anterior, k.ultima, (k.user_id = p_user) as yo
       )
-      select coalesce(jsonb_agg(jsonb_build_object('nombre', nombre, 'apodo', apodo, 'directos', directos, 'primera', primera, 'datos', datos, 'trato', trato) order by yo desc), '[]'::jsonb)
+      select coalesce(jsonb_agg(jsonb_build_object('nombre', nombre, 'apodo', apodo, 'directos', directos, 'primera', primera, 'datos', datos, 'trato', trato,
+               'charlas', charlas, 'cicatrices', cicatrices, 'visita_anterior', visita_anterior, 'ultima', ultima) order by yo desc), '[]'::jsonb)
         into lista from marcados;
       update kyo_directo set ultimo_saludo = now(), saludos = saludos + 1 where id = p_directo;
     else
@@ -105,7 +113,8 @@ begin
   end if;
 
   return jsonb_build_object(
-    'perfil', jsonb_build_object('nombre', v.nombre, 'apodo', v.apodo, 'directos', v.directos, 'primera', v.primera, 'datos', v.datos, 'trato', v.trato),
+    'perfil', jsonb_build_object('nombre', v.nombre, 'apodo', v.apodo, 'directos', v.directos, 'primera', v.primera, 'datos', v.datos, 'trato', v.trato,
+                                 'charlas', v.charlas, 'cicatrices', v.cicatrices, 'visita_anterior', v.visita_anterior, 'ultima', v.ultima),
     'nuevo', nuevo, 'resuelto', resuelto, 'saludar', lista);
 end;
 $$;
@@ -136,6 +145,7 @@ begin
     insert into kyo_viewer (user_id, no_recordar, ultimo_comando) values (p_user, true, now())
     on conflict (user_id) do update
       set login = '', nombre = '', apodo = null, datos = '[]'::jsonb, directos = 0, trato = null,
+          charlas = 0, ultima_charla = null, cicatrices = '[]'::jsonb, visita_anterior = null,
           ultimo_directo = null, saludado = null, saludo_pendiente = null,
           primera = now(), ultima = now(), no_recordar = true, ultimo_comando = now();
     delete from kyo_ia_hilo where user_id = p_user;
@@ -168,8 +178,26 @@ begin
   end if;
   select * into v from kyo_viewer where user_id = p_user;
   return jsonb_build_object('estado', 'ok',
-    'perfil', jsonb_build_object('nombre', v.nombre, 'apodo', v.apodo, 'directos', v.directos, 'primera', v.primera, 'datos', v.datos, 'trato', v.trato));
+    'perfil', jsonb_build_object('nombre', v.nombre, 'apodo', v.apodo, 'directos', v.directos, 'primera', v.primera, 'datos', v.datos, 'trato', v.trato,
+                                 'charlas', v.charlas, 'cicatrices', v.cicatrices, 'visita_anterior', v.visita_anterior, 'ultima', v.ultima));
 end;
+$$;
+
+-- AletaBot tuvo que darle un ultimátum o dejarle en silencio: queda una "cicatriz" en el vínculo.
+-- Una por directo como mucho, y se guardan las 5 últimas (el vínculo solo cuenta las de los últimos 60 días).
+create or replace function public.kyo_viewer_cicatriz(p_user text, p_directo text)
+returns void
+language sql
+security definer
+set search_path = public
+as $$
+  update kyo_viewer
+     set cicatrices = (
+       select coalesce(jsonb_agg(c order by n), '[]'::jsonb)
+         from (select c, n from jsonb_array_elements(cicatrices || jsonb_build_array(jsonb_build_object('d', p_directo, 't', now())))
+                 with ordinality as x(c, n) order by n desc limit 5) y)
+   where user_id = p_user and not no_recordar
+     and not exists (select 1 from jsonb_array_elements(cicatrices) e where e->>'d' = p_directo);
 $$;
 
 -- Limpieza (se ejecuta sola al empezar cada directo): perfiles de quien no viene desde hace un año
@@ -186,3 +214,4 @@ $$;
 revoke all on function public.kyo_viewer_visita(text, text, text, text, boolean, int, int, int) from public, anon, authenticated;
 revoke all on function public.kyo_viewer_orden(text, text, text, text, text, int) from public, anon, authenticated;
 revoke all on function public.kyo_viewer_limpiar() from public, anon, authenticated;
+revoke all on function public.kyo_viewer_cicatriz(text, text) from public, anon, authenticated;
