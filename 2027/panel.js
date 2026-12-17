@@ -38,7 +38,7 @@
       ['s5-merch', '¡Nueva merch!', 1], ['s5-anuncio-cuenta', 'Anuncio con cuenta atrás', 1], ['s5-anuncio-directo', '¡Directo especial!', 1], ['s5-anuncio-hoy', '¡Hoy hay directo!', 1],
       ['s5-ensayo', 'Ensayo en OBS (9 o 10 de enero)', 0]] },
     { n: 6, titulo: 'El cambio', desc: 'El 11 de enero esta sección pasa a ser el Estudio principal.', tareas: [
-      ['s6-principal', 'El Estudio 2027 pasa a ser el principal', 0], ['s6-archivar', 'Archivar la sección de 2026', 0]] },
+      ['s6-principal', 'Shark Studio pasa a ser el Estudio principal', 0], ['s6-archivar', 'Archivar la sección de 2026', 0]] },
     { n: 7, titulo: 'Después del regreso', desc: 'Lo que llega con la temporada ya en marcha.', tareas: [
       ['s7-paneles', 'Paneles', 0], ['s7-emotes', 'Emotes e insignias', 0], ['s7-discord', 'Discord', 0],
       ['s7-tematicas', 'Ediciones temáticas', 0], ['s7-merch', 'Merch', 0]] }
@@ -162,7 +162,7 @@
     const nav = $('.nav'), act = $('.nav a[aria-current]');
     if (act && nav.scrollWidth > nav.clientWidth) { const rn = nav.getBoundingClientRect(), ra = act.getBoundingClientRect(); nav.scrollLeft += ra.left - rn.left - (rn.width - ra.width) / 2; }
     const tit = $('[data-vista="' + v + '"] h1');
-    document.title = (v === 'inicio' ? '' : (tit ? tit.textContent + ' · ' : '')) + 'Kyo Estudio 2027';
+    document.title = (v === 'inicio' ? '' : (tit ? tit.textContent + ' · ' : '')) + 'Shark Studio';
     if (!abiertas[v]) { abiertas[v] = true; abrir(v); }
     return v;
   }
