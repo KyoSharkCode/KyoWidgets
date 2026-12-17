@@ -86,7 +86,7 @@ function enlazar() {
     const b = e.target.closest('[data-mt]'); if (!b) return;
     const a = b.dataset.mt;
     if (a === 'recargar') { st.error = ''; pintar(); return cargar(); }
-    if (a === 'obs') return copiar(window.kyoWidgetUrl ? window.kyoWidgetUrl('meta') : '', b).then(() => aviso('Enlace copiado: pégalo en OBS como Fuente de navegador (' + $('[data-panel="meta"] [data-w]').textContent + ' × ' + $('[data-panel="meta"] [data-h]').textContent + ')', 5000));
+    if (a === 'obs') return copiar(window.kyoWidgetUrl ? window.kyoWidgetUrl('meta') : '', b).then(() => aviso('Enlace copiado: pégalo en OBS como Fuente de navegador (' + tamObs() + ')', 5000));
     if (a === 'guardar') {
       const g = k => $('[data-c="' + k + '"]', app).value;
       const cuerpo = { accion: 'guardar', titulo: g('titulo'), mensaje: g('mensaje'), meta: Number(g('meta')), moneda: g('moneda'), desde: g('desde') ? new Date(g('desde')).toISOString() : undefined };
@@ -117,9 +117,13 @@ function enlazar() {
   app.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('[data-n]')) { e.preventDefault(); $('[data-mt="' + e.target.dataset.n + '"]', app).click(); } });
 }
 
-// Mientras la pestaña está abierta, se refresca cada 20 s (así ves entrar los tips)
+// El tamaño para OBS sale de la vista previa del Estudio 2026; en el panel 2027 es el del widget 2027
+const tamObs = () => { const w = $('[data-panel="meta"] [data-w]'), h = $('[data-panel="meta"] [data-h]'); return w && h ? w.textContent + ' × ' + h.textContent : '640 × 200'; };
+// Mientras la pestaña está abierta, se refresca cada 20 s (así ves entrar los tips).
+// "La pestaña" es la sección que contiene la meta: data-panel en el Estudio 2026, data-vista en el panel 2027.
 function tiempoReal() {
-  setInterval(() => { if (!document.hidden && !$('[data-panel="meta"]').hidden && !editando) cargar(); }, 20000);
+  const seccion = () => $('#mtApp')?.closest('[data-panel],[data-vista]');
+  setInterval(() => { const s = seccion(); if (!document.hidden && s && !s.hidden && !editando) cargar(); }, 20000);
 }
 
 function abrir() {

@@ -49,7 +49,19 @@
     ['Perla', '#F5F3FB', 'Texto principal y borde pegatina'], ['Coral', '#FF6F61', 'Lo importante (5% como máximo)'], ['Coral Pastel', '#FFB4A8', 'Coral suave'],
     ['Menta Byte', '#5EF2B8', 'Datos de juego, progreso y mods'], ['Oro Premio', '#F4C542', 'VIP, metas cumplidas y combos']
   ];
-  const VISTAS = ['inicio', 'perfiles', 'videos', 'escenas', 'widgets', 'animaciones', 'marca'];
+  const VISTAS = ['inicio', 'aletabot', 'ia', 'contadores', 'meta', 'perfiles', 'videos', 'escenas', 'widgets', 'animaciones', 'marca'];
+  // Las herramientas de "En directo" son las mismas piezas del Estudio 2026 (bot.js, ia.js…): se cargan al abrirlas
+  const V = '2027.15';
+  const MODULOS = { aletabot: ['../bot.js', 'kyoBot', 'botApp'], ia: ['../ia.js', 'kyoIA', 'iaApp'], contadores: ['../contadores.js', 'kyoContadores', 'ctApp'], meta: ['../meta.js', 'kyoMeta', 'mtApp'] };
+  // Enlaces de OBS de Contadores y Meta: los widgets 2027 (en 2026 los arma su propia vista previa)
+  window.kyoWidgetUrl = (id, extra) => {
+    const base = new URL('../overlays/', location.href);
+    const u = id === 'contador' ? new URL('contador.html?tema=2027', base) : id === 'meta' ? new URL('2027/meta.html', base) : null;
+    if (!u) return '';
+    Object.entries(extra || {}).forEach(([k, v]) => (v ? u.searchParams.set(k, v) : u.searchParams.delete(k)));
+    return u.href;
+  };
+  window.kyoWidgetActualizar = window.kyoWidgetActualizar || (() => {});
 
   // ---------- tareas hechas ----------
   const CLAVE = 'kyo2027_plan';
@@ -155,6 +167,13 @@
     return v;
   }
   function abrir(v) {
+    if (MODULOS[v]) {
+      const [archivo, api, caja] = MODULOS[v];
+      import(archivo + '?v=' + V)
+        .then(() => window[api].abrir())
+        .catch((e) => { console.error(e); const c = document.getElementById(caja); if (c) c.innerHTML = '<p class="nota">No se pudo cargar esta herramienta. Recarga la página.</p>'; });
+      return;
+    }
     if (v === 'perfiles' && window.kyoPerfiles) window.kyoPerfiles.abrir();
     if (v === 'escenas' && window.kyoEscenas) window.kyoEscenas.abrir($('#escenas'));
     if (v === 'widgets' && window.kyoWidgets) window.kyoWidgets.abrir($('#widgets'));

@@ -55,6 +55,8 @@ function asegurarVista() {
   if (!st.lista.some(c => c.id === i.value)) verEnVista(st.lista[0]?.id || '');
 }
 const urlObs = id => window.kyoWidgetUrl ? window.kyoWidgetUrl('contador', { id }) : '';
+// El tamaño para OBS sale de la vista previa del Estudio 2026; en el panel 2027 es el de la píldora 2027
+const tamObs = () => { const w = $('[data-panel="contador"] [data-w]'), h = $('[data-panel="contador"] [data-h]'); return w && h ? w.textContent + ' × ' + h.textContent : '440 × 140'; };
 const urlSD = (id, accion) => FN + '?' + new URLSearchParams({ t: st.token, id, accion });
 
 // ---------- Pintar ----------
@@ -188,7 +190,7 @@ function enlazar() {
       $('.cticonos', fila).hidden = true; verEnVista(id); return guardar();
     }
     if (a === 'ver') { verEnVista(id); $$('[data-ct="ver"]', app).forEach(x => x.classList.toggle('activo', x === b)); return; }
-    if (a === 'obs') return copiar(urlObs(id), b).then(() => aviso('Enlace de «' + c.nombre + '» copiado: pégalo en OBS como Fuente de navegador (' + $('[data-panel="contador"] [data-w]').textContent + ' × ' + $('[data-panel="contador"] [data-h]').textContent + ')', 5000));
+    if (a === 'obs') return copiar(urlObs(id), b).then(() => aviso('Enlace de «' + c.nombre + '» copiado: pégalo en OBS como Fuente de navegador (' + tamObs() + ')', 5000));
     if (a === 'sd-mas' || a === 'sd-menos') {
       await guardando;
       if (!st.token) return aviso('Aún no hay clave del Stream Deck: recarga la página.');
