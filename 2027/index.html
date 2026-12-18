@@ -124,7 +124,7 @@ p{margin:0}
 .fecha.clave .cal{box-shadow:inset 0 0 0 2px rgba(255,111,97,.6)}
 .fecha.proxima{border-color:rgba(255,111,97,.5)}
 .fecha.proxima .falta{color:var(--cs-coral)}
-.fecha.pasada{opacity:.55}
+.fecha.pasada{opacity:.45}
 .atajos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .atajo{display:grid;gap:4px;padding:14px;border-radius:14px;text-decoration:none;color:var(--cs-perla);background:rgba(10,16,48,.5);border:1px solid rgba(111,227,240,.14);transition:border-color .15s ease-out,background-color .15s ease-out}
 @media (hover:hover) and (pointer:fine){.atajo:hover{border-color:rgba(111,227,240,.45);background:rgba(111,227,240,.06)}}
@@ -402,6 +402,95 @@ footer{font-family:var(--cs-f-hud);font-size:12px;letter-spacing:.06em;color:#7f
   .fecha .falta{grid-column:2}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* =====================================================================
+   Ambiente 2027: el panel con la marca (arrecife con luz, pegatinas, esquinas HUD,
+   corriente, burbujas, corales de píxel y la aleta nadando). Las capas de fondo las pinta ambiente.js.
+   ===================================================================== */
+body{background:radial-gradient(1100px 620px at 92% -6%,rgba(255,111,97,.16),transparent 60%),radial-gradient(900px 600px at 45% 35%,rgba(58,123,213,.22),transparent 65%),linear-gradient(180deg,#16246a 0%,#0d1748 55%,#0A1030 100%);background-attachment:fixed}
+.ambiente{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+.ambiente .rejilla{position:absolute;inset:0;background:linear-gradient(rgba(111,227,240,.05) 1px,transparent 1px) 0 0/48px 48px,linear-gradient(90deg,rgba(111,227,240,.05) 1px,transparent 1px) 0 0/48px 48px;-webkit-mask-image:linear-gradient(180deg,#000,transparent 70%);mask-image:linear-gradient(180deg,#000,transparent 70%)}
+.ambiente .rayos{position:absolute;inset:-10% 0 40% 25%;background:conic-gradient(from 200deg at 55% 0%,transparent 0 10deg,rgba(201,230,242,.07) 14deg,transparent 22deg,rgba(201,230,242,.05) 30deg,transparent 40deg,rgba(201,230,242,.04) 48deg,transparent 58deg);filter:blur(6px);animation:mece 9s ease-in-out infinite alternate}
+.ambiente svg.corriente{position:absolute;left:0;top:0;width:100%;height:100%}
+.ambiente .flujo{stroke-dasharray:36 28;animation:fluye 4s linear infinite}
+.ambiente .flujo.al-reves{animation-direction:reverse;animation-duration:5.5s}
+.ambiente .burbuja{position:absolute;bottom:-40px;border-radius:50%;border:2.5px solid rgba(201,230,242,.6);background:radial-gradient(circle at 32% 30%,rgba(255,255,255,.55) 0 16%,transparent 20%);animation:sube-b linear infinite}
+.ambiente canvas.arrecife{position:absolute;left:0;bottom:0;opacity:.45}
+@keyframes fluye{to{stroke-dashoffset:-128}}
+@keyframes mece{to{transform:translateX(40px) rotate(2deg)}}
+@keyframes sube-b{0%{transform:translate(0,0);opacity:0}10%{opacity:.8}50%{transform:translate(14px,-50vh)}100%{transform:translate(-6px,-104vh);opacity:0}}
+.app{position:relative;z-index:1}
+
+/* lateral: el logo grande, como protagonista */
+.lado{background:linear-gradient(180deg,rgba(23,35,98,.94),rgba(8,13,40,.96) 70%);border-right:0;box-shadow:3px 0 0 rgba(245,243,251,.9),7px 0 0 var(--cs-abisal)}
+.logo-mini{flex-direction:column;gap:2px;padding:4px 6px 14px;border-bottom:2px dashed rgba(111,227,240,.22)}
+.logo-mini .isologo{width:128px;height:auto;filter:drop-shadow(0 8px 0 rgba(10,16,48,.9));animation:flota 5s ease-in-out infinite}
+.logo-mini img.iso{display:none}
+.logo-mini b{font-size:19px;letter-spacing:.02em;-webkit-text-stroke:5px var(--cs-abisal);paint-order:stroke fill}
+.nav a{padding:7px 10px}
+.navgrupo{padding:12px 10px 4px}
+.nav a[aria-current=page]{background:linear-gradient(90deg,rgba(58,123,213,.45),rgba(43,47,122,.5));color:var(--cs-perla);box-shadow:inset 3px 0 0 var(--cs-bioluz),0 0 0 1px rgba(111,227,240,.3)}
+/* la superficie del agua con la aleta nadando, abajo del lateral */
+.superficie{position:relative;flex:none;height:46px;margin-top:auto;border-radius:14px;overflow:hidden}
+.superficie svg{position:absolute;left:0;bottom:0;width:200%;height:30px;animation:ola 6s linear infinite}
+.superficie .aleta{position:absolute;bottom:12px;width:34px;height:auto;animation:nada 9s linear infinite}
+@keyframes ola{to{transform:translateX(-50%)}}
+@keyframes nada{from{left:110%}to{left:-25%}}
+@keyframes flota{50%{transform:translateY(-6px)}}
+.volver{margin-top:6px}
+
+/* cabecera de cada sección: etiqueta HUD y título pegatina */
+.vhead .eyebrow{justify-self:start;color:var(--cs-abisal);background:var(--cs-bioluz);padding:5px 14px;border-radius:999px;box-shadow:0 0 0 3px var(--cs-abisal)}
+.vhead h1{text-shadow:0 7px 0 var(--cs-abisal)}
+[data-vista]{gap:32px}
+
+/* pegatinas: las tarjetas principales (borde perla, contorno abisal y sombra sólida) con esquinas HUD */
+.tile,.panel,.esc,#piezas .pieza,.herr .card,.logo-card{position:relative;border:0;border-radius:26px;background:linear-gradient(180deg,rgba(26,38,104,.96),rgba(17,26,71,.97));
+  box-shadow:0 0 0 4px var(--cs-perla),0 0 0 8px var(--cs-abisal),0 9px 0 8px var(--cs-abisal)}
+.tile::before,.panel::before,.esc::before,#piezas .pieza::before,.herr .card::before,
+.tile::after,.panel::after,.esc::after,#piezas .pieza::after,.herr .card::after{content:"";position:absolute;width:26px;height:26px;border:4px solid var(--cs-bioluz);pointer-events:none}
+.tile::before,.panel::before,.esc::before,#piezas .pieza::before,.herr .card::before{left:10px;top:10px;border-right:0;border-bottom:0;border-radius:12px 0 0 0}
+.tile::after,.panel::after,.esc::after,#piezas .pieza::after,.herr .card::after{right:10px;bottom:10px;border-left:0;border-top:0;border-radius:0 0 12px 0}
+/* tarjetas de las herramientas compartidas (AletaBot, IA, Contadores, Meta) */
+.modulo .card{position:relative;border:0;border-radius:24px;background:linear-gradient(180deg,rgba(26,38,104,.96),rgba(17,26,71,.97));box-shadow:0 0 0 3px var(--cs-perla),0 0 0 7px var(--cs-abisal),0 8px 0 7px var(--cs-abisal)}
+.modulo .ovedit{gap:30px}
+.modulo .ovcol{gap:28px}
+.modulo .ctlista{gap:26px}
+.modulo .card .card{box-shadow:none;border:2px solid rgba(111,227,240,.16);background:rgba(10,16,48,.55)}
+.esc.pronto-esc{background:rgba(17,26,71,.5);box-shadow:0 0 0 3px rgba(245,243,251,.35),0 0 0 6px var(--cs-abisal)}
+.tile.clave{background:linear-gradient(160deg,rgba(255,111,97,.22),rgba(26,38,104,.96) 55%)}
+.tile.clave::before,.tile.clave::after{border-color:var(--cs-coral-pastel)}
+.tile{padding:22px 24px}
+.panel{padding:22px 24px}
+.tiles,.fila{gap:30px}
+.escenas,#piezas{gap:30px}
+.herr{gap:30px}
+/* lo que va dentro de una pegatina: más ligero, con borde bioluz */
+.st,.atajo,.fecha,.fuente,.resumen{border-radius:18px;background:rgba(10,16,48,.55);border:2px solid rgba(111,227,240,.16)}
+.atajo{transition:transform .2s var(--cs-rebote),border-color .15s ease-out,background-color .15s ease-out}
+@media (hover:hover) and (pointer:fine){.atajo:hover{transform:translateY(-3px) rotate(-1deg);border-color:var(--cs-bioluz)}}
+.atajo svg{width:34px;height:34px;padding:6px;border-radius:10px;background:var(--cs-indigo);box-shadow:0 0 0 2px rgba(111,227,240,.35)}
+.tile .cifra{font-size:50px;text-shadow:0 4px 0 var(--cs-abisal)}
+.barra-prog{height:10px;background:rgba(10,16,48,.8);box-shadow:inset 0 0 0 1px rgba(94,242,184,.3)}
+.barra-prog i{background:linear-gradient(90deg,#2fd197,var(--cs-menta))}
+/* entrada de la sección: las tarjetas suben del agua */
+[data-vista]:not([hidden]) > *{animation:sube-del-agua .5s var(--cs-rebote) both}
+[data-vista]:not([hidden]) > :nth-child(2){animation-delay:.05s}
+[data-vista]:not([hidden]) > :nth-child(3){animation-delay:.1s}
+[data-vista]:not([hidden]) > :nth-child(4){animation-delay:.15s}
+[data-vista]:not([hidden]) > :nth-child(n+5){animation-delay:.2s}
+@keyframes sube-del-agua{from{transform:translateY(22px);opacity:0}}
+footer{text-align:center;padding-bottom:10px}
+
+@media (max-width:860px){
+  .lado{box-shadow:0 3px 0 rgba(245,243,251,.9),0 7px 0 var(--cs-abisal)}
+  .logo-mini{flex-direction:row;padding:0 4px;border:0}
+  .logo-mini .isologo,.superficie{display:none}
+  .logo-mini img.iso{display:block;width:34px}
+  .tile,.panel,.esc,#piezas .pieza,.herr .card,.logo-card{box-shadow:0 0 0 3px var(--cs-perla),0 0 0 6px var(--cs-abisal),0 7px 0 6px var(--cs-abisal)}
+  .tiles,.fila,.escenas,#piezas{gap:24px}
+}
+@media (prefers-reduced-motion:reduce){.ambiente *,.logo-mini .isologo,.superficie *{animation:none!important}[data-vista] > *{animation:none!important}}
 </style>
 </head>
 <body>
@@ -415,10 +504,11 @@ footer{font-family:var(--cs-f-hud);font-size:12px;letter-spacing:.06em;color:#7f
   </div>
 </div>
 
+<div class="ambiente" id="ambiente" aria-hidden="true"></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <div class="app" id="contenido" hidden>
   <aside class="lado">
-    <a class="logo-mini" href="#inicio"><img src="marca/logo/kyosumi-isotipo-color.svg" alt="" width="512" height="369"><b>Shark <span>Studio</span></b></a>
+    <a class="logo-mini" href="#inicio"><img class="isologo" src="marca/logo/kyosumi-isologo-decorado.svg" alt="KyoSumi" width="1000" height="837"><img class="iso" src="marca/logo/kyosumi-isotipo-color.svg" alt="" width="512" height="369"><b>Shark <span>Studio</span></b></a>
     <nav class="nav" aria-label="Secciones de Shark Studio">
       <a href="#inicio"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Inicio</a>
       <span class="navgrupo">En directo</span>
@@ -436,6 +526,10 @@ footer{font-family:var(--cs-f-hud);font-size:12px;letter-spacing:.06em;color:#7f
       <a href="#perfiles"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>Perfiles y banners<span class="sn"><i class="punto" data-punto="1"></i>1</span></a>
       <a href="#marca"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c5 0 9 3.6 9 8 0 2.5-2 4-4.5 4H15a2 2 0 0 0-1.5 3.3A2 2 0 0 1 12 21a9 9 0 0 1 0-18z"/><circle cx="7.5" cy="11" r="1"/><circle cx="11" cy="7.5" r="1"/><circle cx="16" cy="9" r="1"/></svg>Marca</a>
     </nav>
+    <div class="superficie" aria-hidden="true">
+      <svg viewBox="0 0 440 30" preserveAspectRatio="none"><defs><linearGradient id="aguaLado" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6FE3F0"/><stop offset="1" stop-color="#3A7BD5"/></linearGradient></defs><path d="M0 12 Q27.5 4 55 12 T110 12 T165 12 T220 12 T275 12 T330 12 T385 12 T440 12 V30 H0Z" fill="url(#aguaLado)" stroke="#0A1030" stroke-width="5"/><path d="M0 12 Q27.5 4 55 12 T110 12 T165 12 T220 12 T275 12 T330 12 T385 12 T440 12" fill="none" stroke="#F5F3FB" stroke-width="2.5"/></svg>
+      <svg class="aleta" viewBox="0 0 40 34"><path d="M2 33C6 16 16 4 36 1c-6 9-7 20-3 32z" fill="#2B2F7A" stroke="#0A1030" stroke-width="5" stroke-linejoin="round"/><path d="M2 33C6 16 16 4 36 1c-6 9-7 20-3 32z" fill="#3A7BD5" stroke="#F5F3FB" stroke-width="2" stroke-linejoin="round"/></svg>
+    </div>
     <a class="volver" href="../" title="Anuncios, imágenes, músicas, paneles, prensa y conexiones siguen allí por ahora">← Estudio 2026</a>
   </aside>
 
@@ -649,5 +743,6 @@ footer{font-family:var(--cs-f-hud);font-size:12px;letter-spacing:.06em;color:#7f
 <script src="escenas.js?v=2027.15"></script>
 <script src="widgets.js?v=2027.15"></script>
 <script src="panel.js?v=2027.15"></script>
+<script src="ambiente.js?v=2027.16"></script>
 </body>
 </html>
