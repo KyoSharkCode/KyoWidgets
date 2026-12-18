@@ -11,7 +11,8 @@
   Tamaños recomendados: horizontal 580x840 · vertical 900x740
   Parámetros:
     canal      tu canal de Twitch (por defecto kyosumivt)
-    tema       marea | octubre | navidad | 2027   anim  rebote | burbuja | deslizar
+    tema       marea | octubre | navidad | 2027 | namy   anim  rebote | burbuja | deslizar
+               (namy: el tema vampira de Namy, para su canal: &canal=namy_38)
     insignias  kyo | twitch | ninguna              nombres  rol | twitch (color de Twitch de cada persona)
                (las de Twitch las da la función twitch-insignias de Supabase; si falla, salen las de Kyo)
     fs         tamaño del texto en px (26)         max   mensajes en pantalla (12)
@@ -24,6 +25,10 @@
 -->
 <script src="../config.js"></script>
 <style>
+/* Tema namy: sus fuentes (licencia OFL) viven con su diseño en 2027/espacios/namy/fuentes/ */
+@font-face{font-family:"Grenze Gotisch";font-weight:700;font-display:swap;src:url(../2027/espacios/namy/fuentes/grenze-gotisch-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:"Nunito";font-weight:700;font-display:swap;src:url(../2027/espacios/namy/fuentes/nunito-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:"Nunito";font-weight:800;font-display:swap;src:url(../2027/espacios/namy/fuentes/nunito-latin-800-normal.woff2) format("woff2")}
 @font-face{font-family:"Fredoka";font-weight:600;src:url(../fonts/fredoka-latin-600-normal.woff2) format("woff2")}
 @font-face{font-family:"Fredoka";font-weight:700;src:url(../fonts/fredoka-latin-700-normal.woff2) format("woff2")}
 @font-face{font-family:"Chakra Petch";font-weight:700;src:url(../fonts/chakra-petch-latin-700-normal.woff2) format("woff2")}
@@ -67,6 +72,22 @@ html,body{margin:0;background:transparent!important;overflow:hidden;width:100%;h
 .emote{height:var(--emote);width:auto;vertical-align:middle;margin:-4px 1px}
 .solo-emotes .emote{height:calc(var(--emote)*1.6)}
 .mention{font-weight:700;color:var(--c-sub)}
+/* ---------- Tema namy (Vampiland): burbuja vino con arco gótico, borde magenta, coronita para ella ---------- */
+#chat.namy{--burbuja:rgba(42,10,29,.94);--texto:#fff2f7;--c-streamer:#ff2d7a;--c-mod:#3ff0c8;--c-vip:#ffd3e4;--c-sub:#ff8fbf;--c-normal:#c88aa6;--sombra:rgba(22,4,15,.85);
+  font-family:"Nunito",system-ui,sans-serif;font-weight:700}
+.namy .msg{border-left:0;border:calc(var(--fs)*.08) solid #d8125f;border-radius:calc(var(--fs)*.95) calc(var(--fs)*.95) calc(var(--fs)*.35) calc(var(--fs)*.35);
+  box-shadow:0 0 0 calc(var(--fs)*.12) rgba(22,4,15,.9),0 0 calc(var(--fs)*.7) rgba(255,45,122,.28);padding-top:calc(var(--fs)*.5)}
+.namy .msg::before{content:"✦";position:absolute;top:calc(var(--fs)*-.42);left:calc(var(--fs)*.9);font-size:calc(var(--fs)*.62);line-height:1;color:var(--rc);
+  text-shadow:0 0 calc(var(--fs)*.3) var(--rc);background:#16040f;padding:0 calc(var(--fs)*.12);border-radius:calc(var(--fs)*.2)}
+.namy .msg.streamer{border-color:#ff2d7a;box-shadow:0 0 0 calc(var(--fs)*.12) rgba(22,4,15,.9),0 0 calc(var(--fs)*.9) rgba(255,45,122,.5)}
+.namy .msg.mod{border-color:#1f9e84}
+.namy .who{font-family:"Nunito",system-ui,sans-serif;font-weight:800;color:var(--nc,var(--rc))}
+.namy .msg.streamer .who span{font-family:"Grenze Gotisch",Georgia,serif;font-weight:700;font-size:calc(var(--fs)*1.08);letter-spacing:.01em;text-shadow:0 0 calc(var(--fs)*.3) rgba(255,45,122,.6)}
+.namy .chip{width:auto;padding:0 calc(var(--fs)*.28);height:calc(var(--fs)*.78);border-radius:999px;font:800 calc(var(--fs)*.44)/1 "Nunito",sans-serif;letter-spacing:.08em;color:#2a0618}
+.namy .msg.streamer .chip{background:#ff2d7a}
+.namy .msg.mod .chip{background:#3ff0c8}
+.namy .mention{color:#ff2d7a}
+.namy .txt.action{color:var(--nc,var(--rc))}
 /* Adornos por temporada (dibujos propios) */
 .msg::after{content:"";position:absolute;opacity:0;pointer-events:none}
 .marea .msg.streamer::after{opacity:1;right:calc(var(--fs)*-.3);top:calc(var(--fs)*-.35);width:var(--fs);height:var(--fs);
@@ -105,7 +126,7 @@ html,body{margin:0;background:transparent!important;overflow:hidden;width:100%;h
 (function () {
   const q = new URLSearchParams(location.search);
   const chat = document.getElementById('chat');
-  const tema = ['marea', 'octubre', 'navidad', '2027'].includes(q.get('tema')) ? q.get('tema') : 'marea';
+  const tema = ['marea', 'octubre', 'navidad', '2027', 'namy'].includes(q.get('tema')) ? q.get('tema') : 'marea';
   const anim = ['rebote', 'burbuja', 'deslizar'].includes(q.get('anim')) ? q.get('anim') : 'rebote';
   const canal = (q.get('canal') || 'kyosumivt').toLowerCase().replace(/[^a-z0-9_]/g, '');
   const fs = Math.max(12, Math.min(64, Number(q.get('fs')) || 26));
@@ -200,7 +221,7 @@ html,body{margin:0;background:transparent!important;overflow:hidden;width:100%;h
       const imgs = (m.lista || []).map(b => ins[b] || ins[b.split('/')[0] + '/1'] || ins[b.split('/')[0] + '/0']).filter(Boolean);
       return imgs.map(u => '<img class="badge" alt="" src="' + esc(u) + '">').join('');
     }
-    const letra = (tema === '2027' ? { streamer: 'KYO', mod: 'MOD', vip: 'VIP', sub: 'SUB' } : { streamer: '★', mod: 'M', vip: 'V', sub: 'S' })[rol];
+    const letra = (tema === '2027' ? { streamer: 'KYO', mod: 'MOD', vip: 'VIP', sub: 'SUB' } : tema === 'namy' ? { streamer: '👑 REINA', mod: 'MOD', vip: 'VIP', sub: 'SUB' } : { streamer: '★', mod: 'M', vip: 'V', sub: 'S' })[rol];
     return letra ? '<i class="chip">' + letra + '</i>' : '';
   }
   const borrar = sel => chat.querySelectorAll(sel).forEach(quitar);
@@ -284,6 +305,14 @@ html,body{margin:0;background:transparent!important;overflow:hidden;width:100%;h
     { n: 'AletaBot', b: 'moderator', t: '¡Bienvenida al chat! Escribe !merch para ver la tienda 🦈' },
     { n: 'calabacita', b: 'subscriber', t: 'este es un mensaje más largo para ver cómo se parte en varias líneas dentro de la burbuja' }
   ];
+  // Ejemplos del tema namy: su corte de Vampiland
+  if (tema === 'namy') EJ.splice(0, EJ.length,
+    { n: 'Namy', b: 'broadcaster', t: 'La reina ha despertado… ¿quién trajo el vino? 🍷' },
+    { n: 'murcielaguito_mod', b: 'moderator', t: 'Súbditos, tomen agua y sean amables 🦇' },
+    { n: 'rosa_gotica', b: 'vip', t: 'hoy toca Genshin con la reina' },
+    { n: 'colmillito_22', b: 'subscriber', t: '@Namy ¿nos cuentas qué pasó con el jefe?' },
+    { n: 'nuevo_en_vampiland', b: '', t: 'primera vez por aquí, holaa' },
+    { n: 'vampira_fan', b: 'subscriber', t: 'este es un mensaje más largo para ver cómo se parte en varias líneas dentro de la burbuja gótica' });
   let ej = 0;
   function ejemplo() {
     const e = EJ[ej++ % EJ.length], badges = {};
