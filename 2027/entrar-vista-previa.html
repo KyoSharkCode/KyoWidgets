@@ -17,14 +17,20 @@
   --abisal:#0A1030;--abisal2:#111a47;--indigo:#2B2F7A;--aleta:#3A7BD5;--bioluz:#6FE3F0;--espuma:#C9E6F2;--perla:#F5F3FB;--coral:#FF6F61;--coralp:#FFB4A8;
   --noche:#16040f;--vino:#2a0a1d;--vino2:#3a0c28;--magenta:#ff2d7a;--magenta2:#d8125f;--rosa:#ffd3e4;--menta:#3ff0c8;
   --rebote:cubic-bezier(.34,1.56,.64,1);
-  --corte:56%;
 }
+/* la diagonal se mece de un lado al otro (más arrecife, más Vampiland) y se para al entrar */
+@property --corte{syntax:"<percentage>";inherits:true;initial-value:50%}
+body{animation:vaiven 16s ease-in-out infinite}
+body.kyo,body.namy{animation-play-state:paused}
+@keyframes vaiven{0%,100%{--corte:60%}50%{--corte:40%}}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 html,body{margin:0;height:100%;background:#0b0718;color:var(--perla);font-family:"M PLUS Rounded 1c",system-ui,sans-serif;overflow:hidden}
 
 /* ---------- las dos mitades ---------- */
-.mundo{position:fixed;inset:0;overflow:hidden;transition:clip-path 1.1s cubic-bezier(.7,0,.2,1)}
+.mundo{position:fixed;inset:0;overflow:hidden}
+/* la transición solo al entrar: si estuviera siempre, bloquearía el vaivén del corte y los fondos se quedarían quietos */
+body.kyo .mundo,body.namy .mundo{transition:clip-path 1.1s cubic-bezier(.7,0,.2,1)}
 .arrecife{clip-path:polygon(0 0,calc(var(--corte) + 6%) 0,calc(var(--corte) - 6%) 100%,0 100%);
   background:radial-gradient(800px 500px at 30% 30%,rgba(58,123,213,.35),transparent 70%),linear-gradient(180deg,#16246a 0%,#0d1748 55%,#0A1030 100%)}
 .vampiland{clip-path:polygon(calc(var(--corte) + 6%) 0,100% 0,100% 100%,calc(var(--corte) - 6%) 100%);
@@ -34,7 +40,11 @@ body.kyo .arrecife{clip-path:polygon(0 0,100% 0,100% 100%,0 100%);z-index:2}
 body.kyo .vampiland{clip-path:polygon(100% 0,100% 0,100% 100%,100% 100%)}
 body.namy .vampiland{clip-path:polygon(0 0,100% 0,100% 100%,0 100%);z-index:2}
 body.namy .arrecife{clip-path:polygon(0 0,0 0,0 100%,0 100%)}
-.costura{position:fixed;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:3;transition:opacity .4s}
+.costura{position:fixed;inset:0;pointer-events:none;z-index:3;transition:opacity .4s}
+/* la costura sigue el corte: una franja oscura y, dentro, la línea perla */
+.costura::before,.costura::after{content:"";position:absolute;inset:0}
+.costura::before{background:#0b0718;clip-path:polygon(calc(var(--corte) + 6% - 5px) 0,calc(var(--corte) + 6% + 5px) 0,calc(var(--corte) - 6% + 5px) 100%,calc(var(--corte) - 6% - 5px) 100%)}
+.costura::after{background:var(--perla);clip-path:polygon(calc(var(--corte) + 6% - 2px) 0,calc(var(--corte) + 6% + 2px) 0,calc(var(--corte) - 6% + 2px) 100%,calc(var(--corte) - 6% - 2px) 100%)}
 body.kyo .costura,body.namy .costura{opacity:0}
 
 .rejilla{position:absolute;inset:0;background:linear-gradient(rgba(111,227,240,.05) 1px,transparent 1px) 0 0/48px 48px,linear-gradient(90deg,rgba(111,227,240,.05) 1px,transparent 1px) 0 0/48px 48px;-webkit-mask-image:linear-gradient(180deg,#000,transparent 75%);mask-image:linear-gradient(180deg,#000,transparent 75%)}
@@ -117,8 +127,8 @@ body.kyo .puerta,body.namy .puerta{transform:translate(-50%,-50%) scale(.6);opac
 
 /* celular: las mitades van arriba (arrecife) y abajo (Vampiland) */
 @media (max-width:700px){
-  .arrecife{clip-path:polygon(0 0,100% 0,100% 44%,0 54%)}
-  .vampiland{clip-path:polygon(0 54%,100% 44%,100% 100%,0 100%)}
+  .arrecife{clip-path:polygon(0 0,100% 0,100% calc(var(--corte) - 5%),0 calc(var(--corte) + 5%))}
+  .vampiland{clip-path:polygon(0 calc(var(--corte) + 5%),100% calc(var(--corte) - 5%),100% 100%,0 100%)}
   body.kyo .vampiland{clip-path:polygon(0 100%,100% 100%,100% 100%,0 100%)}
   body.namy .arrecife{clip-path:polygon(0 0,100% 0,100% 0,0 0)}
   .arrecife .logo{width:120px;left:16px;top:14px}
@@ -165,7 +175,7 @@ body.kyo .puerta,body.namy .puerta{transform:translate(-50%,-50%) scale(.6);opac
   <svg class="encaje" id="encaje" viewBox="0 0 1440 120" preserveAspectRatio="none"></svg>
   <div class="hola"><b>Bienvenida, <span>Namy</span></b><small>La reina ha despertado…</small><div class="cargando"><i></i></div></div>
 </div>
-<svg class="costura" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M62 0 L50 100" stroke="#F5F3FB" stroke-width=".5" vector-effect="non-scaling-stroke" style="stroke-width:5px"/><path d="M62 0 L50 100" stroke="#0b0718" vector-effect="non-scaling-stroke" style="stroke-width:2px"/></svg>
+<div class="costura" aria-hidden="true"></div>
 
 <main class="puerta" id="puerta">
   <div class="sellos" aria-hidden="true">
