@@ -3,13 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Kyo Estudio 2027</title>
+<title>Shark Studio</title>
 <meta name="robots" content="noindex">
 <link rel="icon" type="image/svg+xml" href="marca/logo/kyosumi-isotipo-color.svg">
-<link rel="stylesheet" href="marca/coral-stream.css?v=2027.14">
-<script src="../config.js?v=2027.14"></script>
-<script src="../acceso.js?v=2027.14"></script>
-<script src="puerta.js?v=2027.14"></script>
+<link rel="stylesheet" href="marca/coral-stream.css?v=2027.15">
+<link rel="stylesheet" href="modulos.css?v=2027.15">
+<script src="../config.js?v=2027.15"></script>
+<script src="../acceso.js?v=2027.15"></script>
+<script src="puerta.js?v=2027.15"></script>
+<script src="../overlays/sondeo.js?v=2027.15"></script>
+<script src="../overlays/iconos-contador.js?v=2027.15"></script>
 <style>
 /* Panel de la temporada 2027: menú lateral con las secciones y, a la derecha, la sección abierta.
    Lo nuevo se construye aquí y el 11 de enero pasa a ser el Estudio principal. */
@@ -37,6 +40,14 @@ p{margin:0}
 #btnGoogle:disabled{opacity:.6;cursor:progress}
 #errPuerta{color:var(--cs-coral-pastel);min-height:1.3em;font-weight:600}
 
+/* Aviso flotante de las herramientas compartidas (AletaBot, IA, Contadores, Meta) */
+.toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,140%);z-index:90;max-width:calc(100% - 32px);padding:11px 18px;border-radius:999px;
+  font-family:var(--cs-f-nombre);font-weight:600;color:var(--cs-perla);background:var(--cs-abisal-2);box-shadow:0 0 0 3px var(--cs-perla),0 0 0 6px var(--cs-abisal);
+  opacity:0;visibility:hidden;transition:transform .3s var(--cs-rebote),opacity .2s,visibility .3s}
+.toast.on{transform:translate(-50%,0);opacity:1;visibility:visible}
+.modulo{min-width:0}
+/* "Ver" de Contadores cambia la vista previa del Estudio 2026; aquí la vista previa está en Widgets */
+.modulo [data-ct="ver"]{display:none}
 /* ---------- estructura ---------- */
 .app{display:grid;grid-template-columns:250px minmax(0,1fr);min-height:100vh}
 .lado{position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:14px;padding:max(20px,env(safe-area-inset-top,0px)) 14px 20px max(14px,env(safe-area-inset-left,0px));background:rgba(8,13,40,.82);border-right:1px solid rgba(111,227,240,.12)}
@@ -397,28 +408,35 @@ footer{font-family:var(--cs-f-hud);font-size:12px;letter-spacing:.06em;color:#7f
 <div id="puerta">
   <div id="puertaCaja">
     <img src="marca/logo/kyosumi-isotipo-color.svg" alt="" width="512" height="369">
-    <h1>Kyo Estudio 2027</h1>
+    <h1>Shark Studio</h1>
     <p id="puertaTexto">Comprobando…</p>
     <button type="button" id="btnGoogle" hidden>Entrar con Google</button>
     <div id="errPuerta" role="alert"></div>
   </div>
 </div>
 
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 <div class="app" id="contenido" hidden>
   <aside class="lado">
-    <a class="logo-mini" href="#inicio"><img src="marca/logo/kyosumi-isotipo-color.svg" alt="" width="512" height="369"><b>Estudio <span>2027</span></b></a>
-    <nav class="nav" aria-label="Secciones de 2027">
+    <a class="logo-mini" href="#inicio"><img src="marca/logo/kyosumi-isotipo-color.svg" alt="" width="512" height="369"><b>Shark <span>Studio</span></b></a>
+    <nav class="nav" aria-label="Secciones de Shark Studio">
       <a href="#inicio"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Inicio</a>
-      <span class="navgrupo">Stages</span>
-      <a href="#perfiles"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>Perfiles y banners<span class="sn"><i class="punto" data-punto="1"></i>1</span></a>
-      <a href="#videos"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9.5v5l4.5-2.5z"/></svg>Videos<span class="sn"><i class="punto" data-punto="2"></i>2</span></a>
+      <span class="navgrupo">En directo</span>
+      <a href="#aletabot"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 15c3-1 5-6 9-9 0 4 2 7 6 8-2 2-6 3-9 3-2 0-4-.6-6-2z"/><circle cx="14.5" cy="11" r=".6"/></svg>AletaBot</a>
+      <a href="#ia"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4a3 3 0 0 0-3 3 3 3 0 0 0-2 5 3 3 0 0 0 2 5 3 3 0 0 0 6 1V5a2 2 0 0 0-3-1zM15 4a3 3 0 0 1 3 3 3 3 0 0 1 2 5 3 3 0 0 1-2 5 3 3 0 0 1-6 1"/></svg>IA</a>
+      <a href="#contadores"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="6"/><path d="M8 12h3M9.5 10.5v3M14 12h2.5"/></svg>Contadores</a>
+      <a href="#meta"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 18h16"/><rect x="4" y="10" width="16" height="5" rx="2.5"/><path d="M7 12.5h6"/><path d="M12 3l1.2 2.4 2.6.4-1.9 1.8.5 2.6L12 9l-2.4 1.2.5-2.6-1.9-1.8 2.6-.4z"/></svg>Meta de donaciones</a>
+      <span class="navgrupo">Para OBS</span>
       <a href="#escenas"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>Escenas<span class="sn"><i class="punto" data-punto="3"></i>3</span></a>
       <a href="#widgets"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/></svg>Widgets<span class="sn"><i class="punto" data-punto="4"></i>4</span></a>
-      <a href="#animaciones"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9.5v5l4.5-2.5z"/></svg>Animaciones<span class="sn"><i class="punto" data-punto="5"></i>5</span></a>
-      <span class="navgrupo">Recursos</span>
+      <span class="navgrupo">Crear</span>
+      <a href="#videos"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9.5v5l4.5-2.5z"/></svg>Videos<span class="sn"><i class="punto" data-punto="2"></i>2</span></a>
+      <a href="#animaciones"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.8 4.6L18.5 9l-4.7 1.4L12 15l-1.8-4.6L5.5 9l4.7-1.4z"/><path d="M18 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></svg>Animaciones<span class="sn"><i class="punto" data-punto="5"></i>5</span></a>
+      <span class="navgrupo">Mi canal</span>
+      <a href="#perfiles"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>Perfiles y banners<span class="sn"><i class="punto" data-punto="1"></i>1</span></a>
       <a href="#marca"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c5 0 9 3.6 9 8 0 2.5-2 4-4.5 4H15a2 2 0 0 0-1.5 3.3A2 2 0 0 1 12 21a9 9 0 0 1 0-18z"/><circle cx="7.5" cy="11" r="1"/><circle cx="11" cy="7.5" r="1"/><circle cx="16" cy="9" r="1"/></svg>Marca</a>
     </nav>
-    <a class="volver" href="../">← Estudio actual</a>
+    <a class="volver" href="../" title="Anuncios, imágenes, músicas, paneles, prensa y conexiones siguen allí por ahora">← Estudio 2026</a>
   </aside>
 
   <main class="vista">
@@ -427,7 +445,7 @@ footer{font-family:var(--cs-f-hud);font-size:12px;letter-spacing:.06em;color:#7f
     <!-- INICIO -->
     <section data-vista="inicio" id="v-inicio" aria-labelledby="h-inicio">
       <header class="vhead">
-        <span class="eyebrow">Kyo Estudio · temporada 2027</span>
+        <span class="eyebrow">Shark Studio · temporada 2027</span>
         <h1 id="h-inicio" tabindex="-1">Temporada <span>2027</span></h1>
         <p>Aquí se construye todo lo nuevo, sin tocar lo que usas en los directos de 2026. El 11 de enero esta sección pasa a ser el Estudio principal.</p>
       </header>
@@ -446,7 +464,9 @@ footer{font-family:var(--cs-f-hud);font-size:12px;letter-spacing:.06em;color:#7f
             <a class="atajo" href="#perfiles"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg><b>Perfiles y banners</b><span>Foto, banners y Off Stream</span></a>
             <a class="atajo" href="#videos"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9.5v5l4.5-2.5z"/></svg><b>Intro 2027</b><span>Aleta al acecho</span></a>
             <a class="atajo" href="#marca"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c5 0 9 3.6 9 8 0 2.5-2 4-4.5 4H15a2 2 0 0 0-1.5 3.3A2 2 0 0 1 12 21a9 9 0 0 1 0-18z"/><circle cx="7.5" cy="11" r="1"/><circle cx="11" cy="7.5" r="1"/><circle cx="16" cy="9" r="1"/></svg><b>Marca</b><span>Logos, colores y fuentes</span></a>
-            <a class="atajo" href="../"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg><b>Estudio actual</b><span>Lo que usas en 2026</span></a>
+            <a class="atajo" href="#aletabot"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 15c3-1 5-6 9-9 0 4 2 7 6 8-2 2-6 3-9 3-2 0-4-.6-6-2z"/></svg><b>AletaBot</b><span>Comandos, sorteo, encuesta y predicción</span></a>
+            <a class="atajo" href="#ia"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4a3 3 0 0 0-3 3 3 3 0 0 0-2 5 3 3 0 0 0 2 5 3 3 0 0 0 6 1V5a2 2 0 0 0-3-1zM15 4a3 3 0 0 1 3 3 3 3 0 0 1 2 5 3 3 0 0 1-2 5 3 3 0 0 1-6 1"/></svg><b>IA</b><span>Personalidad, viewers y vínculo</span></a>
+            <a class="atajo" href="../"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg><b>Estudio 2026</b><span>Anuncios, imágenes, músicas, paneles, prensa y conexiones</span></a>
           </div>
         </div>
       </div>
@@ -470,6 +490,42 @@ footer{font-family:var(--cs-f-hud);font-size:12px;letter-spacing:.06em;color:#7f
     </section>
 
     <!-- STAGE 1 · PERFILES -->
+    <section data-vista="aletabot" id="v-aletabot" aria-labelledby="h-aletabot" hidden>
+      <header class="vhead">
+        <span class="eyebrow">En directo</span>
+        <h1 id="h-aletabot" tabindex="-1">AletaBot</h1>
+        <p>Comandos del chat, sorteo, encuesta, predicción, la bola 8, sus emotes y la página pública de comandos. Es la misma herramienta del Estudio 2026: lo que cambies aquí se ve en los dos.</p>
+      </header>
+      <div class="modulo" id="botApp"><p class="nota">Cargando…</p></div>
+    </section>
+
+    <section data-vista="ia" id="v-ia" aria-labelledby="h-ia" hidden>
+      <header class="vhead">
+        <span class="eyebrow">En directo</span>
+        <h1 id="h-ia" tabindex="-1">IA de AletaBot</h1>
+        <p>Encenderla o pausarla, su personalidad, los límites de gasto, la memoria y el vínculo con cada viewer, los mensajes marcados y los juegos.</p>
+      </header>
+      <div class="modulo" id="iaApp"><p class="nota">Cargando…</p></div>
+    </section>
+
+    <section data-vista="contadores" id="v-contadores" aria-labelledby="h-contadores" hidden>
+      <header class="vhead">
+        <span class="eyebrow">En directo</span>
+        <h1 id="h-contadores" tabindex="-1">Contadores</h1>
+        <p>Muertes, rage quits… súmalos o réstalos desde aquí o desde el Stream Deck. El widget 2027 está en Widgets → Contador.</p>
+      </header>
+      <div class="modulo" id="ctApp"><p class="nota">Cargando…</p></div>
+    </section>
+
+    <section data-vista="meta" id="v-meta" aria-labelledby="h-meta" hidden>
+      <header class="vhead">
+        <span class="eyebrow">En directo</span>
+        <h1 id="h-meta" tabindex="-1">Meta de donaciones</h1>
+        <p>El título, la meta y el total de tips. El widget 2027 está en Widgets → Meta de donaciones.</p>
+      </header>
+      <div class="modulo" id="mtApp"><p class="nota">Cargando…</p></div>
+    </section>
+
     <section data-vista="perfiles" id="v-perfiles" aria-labelledby="h-perfiles" hidden>
       <header class="vhead">
         <span class="eyebrow">Stage 1 · identidad en redes</span>
@@ -583,15 +639,15 @@ footer{font-family:var(--cs-f-hud);font-size:12px;letter-spacing:.06em;color:#7f
       </section>
     </section>
 
-    <footer>KYO ESTUDIO · TEMPORADA 2027 · EN CONSTRUCCIÓN</footer>
+    <footer>SHARK STUDIO · TEMPORADA 2027 · EN CONSTRUCCIÓN</footer>
   </main>
 </div>
 <div id="aviso" role="status" hidden></div>
 <!-- ?v=: súbelo al cambiar los scripts o estilos del panel, para que el navegador no use los de la caché -->
-<script src="perfiles.js?v=2027.14"></script>
-<script src="miniaturas.js?v=2027.14"></script>
-<script src="escenas.js?v=2027.14"></script>
-<script src="widgets.js?v=2027.14"></script>
-<script src="panel.js?v=2027.14"></script>
+<script src="perfiles.js?v=2027.15"></script>
+<script src="miniaturas.js?v=2027.15"></script>
+<script src="escenas.js?v=2027.15"></script>
+<script src="widgets.js?v=2027.15"></script>
+<script src="panel.js?v=2027.15"></script>
 </body>
 </html>

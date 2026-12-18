@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Namy · Shark Studio (vista previa)</title>
+<meta name="robots" content="noindex">
+<!-- Diseño aprobado del espacio de Namy en Shark Studio (vista previa estática con datos de ejemplo).
+     Aún no está conectado: se usará como base del tema de su espacio. Logos © Namy; fuentes con licencia OFL (fuentes/). -->
+<style>
+@font-face{font-family:"Grenze Gotisch";font-weight:700;font-display:swap;src:url(fuentes/grenze-gotisch-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:"Pinyon Script";font-weight:400;font-display:swap;src:url(fuentes/pinyon-script-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"Nunito";font-weight:400;font-display:swap;src:url(fuentes/nunito-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"Nunito";font-weight:700;font-display:swap;src:url(fuentes/nunito-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:"Nunito";font-weight:800;font-display:swap;src:url(fuentes/nunito-latin-800-normal.woff2) format("woff2")}
+/* Tema del espacio de Namy: vampira y divertida */
+:root{
+  --n-noche:#16040f; --n-vino:#2a0a1d; --n-vino2:#3a0c28; --n-borde:#6b1745;
+  --n-magenta:#ff2d7a; --n-magenta2:#d8125f; --n-rosa:#ffd3e4; --n-perla:#fff2f7;
+  --n-menta:#3ff0c8; --n-tenue:#c88aa6;
+  --n-gotica:"Grenze Gotisch",Georgia,serif; --n-script:"Pinyon Script",cursive; --n-texto:"Nunito",system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{background:var(--n-noche);color-scheme:dark}
+body{margin:0;min-height:100vh;color:var(--n-perla);font-family:var(--n-texto);font-size:15px;line-height:1.55;
+  background:
+    radial-gradient(700px 420px at 92% -6%,rgba(255,45,122,.28),transparent 60%),
+    radial-gradient(800px 500px at 18% 60%,rgba(140,10,70,.35),transparent 65%),
+    repeating-linear-gradient(45deg,rgba(255,45,122,.045) 0 1px,transparent 1px 26px),
+    repeating-linear-gradient(-45deg,rgba(255,45,122,.045) 0 1px,transparent 1px 26px),
+    var(--n-noche);background-attachment:fixed}
+.app{display:grid;grid-template-columns:250px 1fr;min-height:100vh}
+/* ---------- lateral ---------- */
+.lado{position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:16px;padding:22px 14px;background:linear-gradient(180deg,rgba(58,12,40,.92),rgba(22,4,15,.95));border-right:1px solid rgba(255,45,122,.22)}
+.marca{display:grid;gap:2px;justify-items:center;text-align:center;padding:6px 0 12px;border-bottom:1px dashed rgba(255,45,122,.3)}
+.marca .shark{font:800 10.5px var(--n-texto);letter-spacing:.24em;text-transform:uppercase;color:var(--n-tenue)}
+.marca .logo{width:200px;height:auto;filter:drop-shadow(0 6px 14px rgba(255,45,122,.35))}
+.marca .nombre{display:flex;align-items:center;gap:6px;font:700 40px/1 var(--n-gotica);color:var(--n-magenta);text-shadow:0 0 18px rgba(255,45,122,.45),0 2px 0 #000}
+.marca .nombre svg{width:34px;height:20px;fill:#1a0610;stroke:var(--n-magenta);stroke-width:1.2}
+.marca .lema{font:400 19px var(--n-script);color:var(--n-rosa)}
+.nav{display:flex;flex-direction:column;gap:2px}
+.navgrupo{margin:12px 10px 4px;font:800 10.5px var(--n-texto);letter-spacing:.2em;text-transform:uppercase;color:var(--n-tenue)}
+.nav a{display:flex;align-items:center;gap:10px;padding:9px 11px;border-radius:12px;color:#f0c6d8;text-decoration:none;font-weight:700}
+.nav a:hover{background:rgba(255,45,122,.1);color:var(--n-perla)}
+.nav a[aria-current=page]{background:rgba(255,45,122,.18);color:var(--n-perla);box-shadow:inset 3px 0 0 var(--n-magenta)}
+.nav a i{font-style:normal;width:20px;text-align:center}
+.espacio{margin-top:auto;display:grid;gap:6px;padding:10px 12px;border-radius:14px;background:rgba(22,4,15,.7);border:1px solid rgba(63,240,200,.25)}
+.espacio small{font:800 10px var(--n-texto);letter-spacing:.18em;text-transform:uppercase;color:var(--n-tenue)}
+.espacio b{display:flex;align-items:center;gap:8px}
+.espacio a{color:var(--n-menta);font-size:13px;font-weight:700;text-decoration:none}
+/* ---------- contenido ---------- */
+main{position:relative;padding:34px 34px 60px;max-width:1180px;width:100%}
+.colgantes{position:absolute;top:0;left:0;right:0;height:120px;pointer-events:none;opacity:.85}
+.vhead{position:relative;display:grid;gap:4px;margin-bottom:26px}
+.eyebrow{font:800 12px var(--n-texto);letter-spacing:.22em;text-transform:uppercase;color:var(--n-menta)}
+h1{margin:0;font:700 clamp(40px,6vw,64px)/1 var(--n-gotica);color:var(--n-perla);text-shadow:0 0 22px rgba(255,45,122,.55),0 3px 0 #000}
+h1 span{color:var(--n-magenta)}
+.script{font:400 30px/1.1 var(--n-script);color:var(--n-rosa)}
+.vhead p{color:#e8bfd0;max-width:64ch}
+/* marco gótico (como el marco de su chat): arco arriba, estrellita y brillo magenta */
+.marco{position:relative;padding:26px 22px 20px;border-radius:46px 46px 18px 18px;background:linear-gradient(180deg,rgba(74,15,49,.88),rgba(42,10,29,.92));
+  border:2px solid var(--n-magenta2);box-shadow:0 0 0 4px rgba(22,4,15,.9),0 0 26px rgba(255,45,122,.25),inset 0 0 0 1px rgba(255,211,228,.08)}
+.marco::before{content:"✦";position:absolute;top:-14px;left:50%;transform:translateX(-50%);font-size:20px;line-height:1;color:var(--n-magenta);text-shadow:0 0 10px var(--n-magenta);background:var(--n-noche);padding:2px 6px;border-radius:8px}
+.marco h2{margin:0 0 12px;font:700 26px/1 var(--n-gotica);color:var(--n-rosa)}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;margin-bottom:24px}
+.tile{display:grid;gap:6px}
+.tile .et{font:800 11px var(--n-texto);letter-spacing:.18em;text-transform:uppercase;color:var(--n-tenue)}
+.tile .cifra{display:flex;align-items:center;gap:10px;font:700 30px/1 var(--n-gotica)}
+.punto{width:12px;height:12px;border-radius:50%;background:var(--n-menta);box-shadow:0 0 10px var(--n-menta)}
+.punto.no{background:#6b1745;box-shadow:none}
+.barra{height:10px;border-radius:999px;background:rgba(22,4,15,.8);overflow:hidden;border:1px solid rgba(255,45,122,.3)}
+.barra i{display:block;height:100%;width:12%;background:linear-gradient(90deg,var(--n-magenta2),var(--n-magenta))}
+.sub{color:#e8bfd0;font-size:13.5px}
+.fila{display:grid;grid-template-columns:1.1fr .9fr;gap:22px}
+.btn-n{display:inline-flex;align-items:center;gap:8px;border:0;cursor:pointer;font:800 14px var(--n-texto);padding:10px 18px;border-radius:999px;color:#2a0618;background:var(--n-magenta);box-shadow:0 0 0 2px #2a0618,0 4px 0 2px #2a0618}
+.btn-n.sec{background:transparent;color:var(--n-rosa);box-shadow:inset 0 0 0 2px rgba(255,45,122,.6)}
+.acciones{display:flex;flex-wrap:wrap;gap:10px}
+.lista{display:grid;gap:10px;margin:0;padding:0;list-style:none}
+.lista li{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:14px;background:rgba(22,4,15,.55);border:1px solid rgba(255,45,122,.18)}
+.lista li b{flex:1}
+.lista small{display:block;color:var(--n-tenue);font-weight:400}
+.mariposa{position:absolute;width:22px;height:22px;fill:var(--n-magenta);filter:drop-shadow(0 0 6px var(--n-magenta));opacity:.75;animation:vuela 7s ease-in-out infinite}
+@keyframes vuela{50%{transform:translate(10px,-12px) rotate(8deg)}}
+@media (prefers-reduced-motion:reduce){.mariposa{animation:none}}
+/* celular: el menú pasa arriba y se desliza; tarjetas una debajo de otra */
+@media (max-width:860px){
+  .app{grid-template-columns:1fr}
+  .lado{position:sticky;top:0;z-index:5;height:auto;flex-direction:row;align-items:center;gap:12px;padding:10px 12px;overflow:hidden}
+  .marca{border:0;padding:0;flex:none}.marca .shark,.marca .lema{display:none}.marca .nombre{font-size:28px}.marca .logo{width:110px}
+  .nav{flex-direction:row;overflow-x:auto;scrollbar-width:none;flex:1}.nav::-webkit-scrollbar{display:none}
+  .navgrupo,.espacio{display:none}.nav a{white-space:nowrap;padding:8px 10px}
+  main{padding:22px 16px 50px}.colgantes{display:none}
+  .tiles,.fila{grid-template-columns:1fr}
+  .script{font-size:24px}
+}
+.toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,140%);opacity:0;visibility:hidden;padding:11px 18px;border-radius:999px;background:#3a0c28;color:var(--n-perla);font-weight:700;box-shadow:0 0 0 2px var(--n-magenta);transition:.3s}
+.toast.on{transform:translate(-50%,0);opacity:1;visibility:visible}
+</style>
+</head>
+<body>
+<div class="toast" id="toast" role="status"></div>
+<div class="app">
+  <aside class="lado">
+    <div class="marca">
+      <span class="shark">Shark Studio</span>
+      <img class="logo" src="namy-logo.webp" alt="Namy" width="900" height="365">
+      <span class="lema">Reina Vampira</span>
+    </div>
+    <nav class="nav" aria-label="Secciones del espacio de Namy">
+      <a href="#inicio" data-v="inicio"><i>🏰</i>Inicio</a>
+      <span class="navgrupo">En directo</span>
+      <a href="#inicio" data-v="bot"><i>🦇</i>Su bot</a>
+      <a href="#ia" data-v="ia"><i>🧠</i>IA</a>
+      <a href="#inicio" data-v="sorteo"><i>🎁</i>Sorteo y encuesta</a>
+      <a href="#inicio" data-v="pred"><i>🔮</i>Predicción</a>
+      <span class="navgrupo">Para OBS</span>
+      <a href="#inicio" data-v="widgets"><i>🪟</i>Widgets</a>
+      <span class="navgrupo">Ajustes</span>
+      <a href="#inicio" data-v="conexiones"><i>🔌</i>Conexiones</a>
+    </nav>
+    <!-- El enlace para cambiar de espacio solo lo ve quien administra varios espacios (Kyo); Namy solo ve el suyo -->
+    <div class="espacio"><small>Espacio</small><b>🦇 Namy</b></div>
+  </aside>
+
+  <main>
+    <svg class="colgantes" viewBox="0 0 1000 120" preserveAspectRatio="none" aria-hidden="true">
+      <g fill="none" stroke="#fff2f7" stroke-width="2.4" stroke-dasharray="1 7" stroke-linecap="round">
+        <path d="M700 0v58"/><path d="M800 0v84"/><path d="M915 0v46"/>
+        <path d="M840 4 Q930 74 1000 8"/>
+      </g>
+      <g fill="#fff2f7"><path d="M698 58h4v6h6v4h-6v12h-4V68h-6v-4h6z"/><path d="M798 84h4v6h6v4h-6v12h-4V94h-6v-4h6z"/></g>
+    </svg>
+    <svg class="mariposa" style="top:150px;right:60px" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12C9 4 3 4 3 8c0 3 3 4 6 4-3 1-5 3-4 5 2 3 6-1 7-5 1 4 5 8 7 5 1-2-1-4-4-5 3 0 6-1 6-4 0-4-6-4-9 4z"/></svg>
+    <svg class="mariposa" style="top:300px;right:22%;animation-delay:-3s;width:16px;height:16px" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12C9 4 3 4 3 8c0 3 3 4 6 4-3 1-5 3-4 5 2 3 6-1 7-5 1 4 5 8 7 5 1-2-1-4-4-5 3 0 6-1 6-4 0-4-6-4-9 4z"/></svg>
+
+    <section data-vista="inicio">
+      <header class="vhead">
+        <span class="eyebrow">Shark Studio · espacio de Namy</span>
+        <h1>Bienvenida a <span>Vampiland</span></h1>
+        <span class="script">La reina ha despertado…</span>
+        <p>Desde aquí controlas a tu bot, su IA, los sorteos, las encuestas y las predicciones, y copias tus widgets para OBS.</p>
+      </header>
+      <div class="tiles">
+        <div class="marco tile"><span class="et">Tu bot</span><span class="cifra"><i class="punto"></i>Conectado</span><span class="sub">Contesta en tu chat las 24 horas</span></div>
+        <div class="marco tile"><span class="et">IA del bot · este mes</span><span class="cifra">1,20 <small class="sub">de 10 USD</small></span><div class="barra"><i></i></div></div>
+        <div class="marco tile"><span class="et">Spotify</span><span class="cifra"><i class="punto no"></i>Sin conectar</span><button class="btn-n" type="button">Conectar Spotify</button></div>
+      </div>
+      <div class="fila">
+        <section class="marco">
+          <h2>En directo</h2>
+          <p class="sub" style="margin:0 0 14px">Lo que más usas mientras transmites, a un clic.</p>
+          <div class="acciones"><button class="btn-n" type="button">🎁 Abrir sorteo</button><button class="btn-n" type="button">📊 Abrir encuesta</button><button class="btn-n" type="button">🔮 Abrir predicción</button><button class="btn-n sec" type="button">🦇 Comandos del bot</button></div>
+        </section>
+        <section class="marco">
+          <h2>Para OBS</h2>
+          <ul class="lista">
+            <li>💬 <b>Chat<small>Tus burbujas con tus colores</small></b><button class="btn-n sec" type="button">Copiar</button></li>
+            <li>🎁 <b>Sorteo y encuesta</b><button class="btn-n sec" type="button">Copiar</button></li>
+            <li>🔮 <b>Predicción</b><button class="btn-n sec" type="button">Copiar</button></li>
+            <li>🎵 <b>Spotify</b><button class="btn-n sec" type="button">Copiar</button></li>
+          </ul>
+        </section>
+      </div>
+    </section>
+
+  </main>
+</div>
+<script>document.querySelectorAll('.nav a').forEach(a => a.toggleAttribute('aria-current', a.dataset.v === 'inicio'));</script>
+</body>
+</html>

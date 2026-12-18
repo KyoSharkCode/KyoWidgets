@@ -38,7 +38,7 @@
       ['s5-merch', '¡Nueva merch!', 1], ['s5-anuncio-cuenta', 'Anuncio con cuenta atrás', 1], ['s5-anuncio-directo', '¡Directo especial!', 1], ['s5-anuncio-hoy', '¡Hoy hay directo!', 1],
       ['s5-ensayo', 'Ensayo en OBS (9 o 10 de enero)', 0]] },
     { n: 6, titulo: 'El cambio', desc: 'El 11 de enero esta sección pasa a ser el Estudio principal.', tareas: [
-      ['s6-principal', 'El Estudio 2027 pasa a ser el principal', 0], ['s6-archivar', 'Archivar la sección de 2026', 0]] },
+      ['s6-principal', 'Shark Studio pasa a ser el Estudio principal', 0], ['s6-archivar', 'Archivar la sección de 2026', 0]] },
     { n: 7, titulo: 'Después del regreso', desc: 'Lo que llega con la temporada ya en marcha.', tareas: [
       ['s7-paneles', 'Paneles', 0], ['s7-emotes', 'Emotes e insignias', 0], ['s7-discord', 'Discord', 0],
       ['s7-tematicas', 'Ediciones temáticas', 0], ['s7-merch', 'Merch', 0]] }
@@ -49,7 +49,19 @@
     ['Perla', '#F5F3FB', 'Texto principal y borde pegatina'], ['Coral', '#FF6F61', 'Lo importante (5% como máximo)'], ['Coral Pastel', '#FFB4A8', 'Coral suave'],
     ['Menta Byte', '#5EF2B8', 'Datos de juego, progreso y mods'], ['Oro Premio', '#F4C542', 'VIP, metas cumplidas y combos']
   ];
-  const VISTAS = ['inicio', 'perfiles', 'videos', 'escenas', 'widgets', 'animaciones', 'marca'];
+  const VISTAS = ['inicio', 'aletabot', 'ia', 'contadores', 'meta', 'perfiles', 'videos', 'escenas', 'widgets', 'animaciones', 'marca'];
+  // Las herramientas de "En directo" son las mismas piezas del Estudio 2026 (bot.js, ia.js…): se cargan al abrirlas
+  const V = '2027.15';
+  const MODULOS = { aletabot: ['../bot.js', 'kyoBot', 'botApp'], ia: ['../ia.js', 'kyoIA', 'iaApp'], contadores: ['../contadores.js', 'kyoContadores', 'ctApp'], meta: ['../meta.js', 'kyoMeta', 'mtApp'] };
+  // Enlaces de OBS de Contadores y Meta: los widgets 2027 (en 2026 los arma su propia vista previa)
+  window.kyoWidgetUrl = (id, extra) => {
+    const base = new URL('../overlays/', location.href);
+    const u = id === 'contador' ? new URL('contador.html?tema=2027', base) : id === 'meta' ? new URL('2027/meta.html', base) : null;
+    if (!u) return '';
+    Object.entries(extra || {}).forEach(([k, v]) => (v ? u.searchParams.set(k, v) : u.searchParams.delete(k)));
+    return u.href;
+  };
+  window.kyoWidgetActualizar = window.kyoWidgetActualizar || (() => {});
 
   // ---------- tareas hechas ----------
   const CLAVE = 'kyo2027_plan';
@@ -150,11 +162,18 @@
     const nav = $('.nav'), act = $('.nav a[aria-current]');
     if (act && nav.scrollWidth > nav.clientWidth) { const rn = nav.getBoundingClientRect(), ra = act.getBoundingClientRect(); nav.scrollLeft += ra.left - rn.left - (rn.width - ra.width) / 2; }
     const tit = $('[data-vista="' + v + '"] h1');
-    document.title = (v === 'inicio' ? '' : (tit ? tit.textContent + ' · ' : '')) + 'Kyo Estudio 2027';
+    document.title = (v === 'inicio' ? '' : (tit ? tit.textContent + ' · ' : '')) + 'Shark Studio';
     if (!abiertas[v]) { abiertas[v] = true; abrir(v); }
     return v;
   }
   function abrir(v) {
+    if (MODULOS[v]) {
+      const [archivo, api, caja] = MODULOS[v];
+      import(archivo + '?v=' + V)
+        .then(() => window[api].abrir())
+        .catch((e) => { console.error(e); const c = document.getElementById(caja); if (c) c.innerHTML = '<p class="nota">No se pudo cargar esta herramienta. Recarga la página.</p>'; });
+      return;
+    }
     if (v === 'perfiles' && window.kyoPerfiles) window.kyoPerfiles.abrir();
     if (v === 'escenas' && window.kyoEscenas) window.kyoEscenas.abrir($('#escenas'));
     if (v === 'widgets' && window.kyoWidgets) window.kyoWidgets.abrir($('#widgets'));

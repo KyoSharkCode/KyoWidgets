@@ -1,0 +1,15 @@
+Shark Studio · espacio de Namy (Reina Vampira)
+==============================================
+Diseño aprobado de su espacio. Todavía no está conectado: es la base del tema que tendrá su
+espacio cuando Shark Studio tenga espacios (cada VTuber con su propio proyecto de Supabase).
+
+  vista-previa.html   el Inicio de su espacio con datos de ejemplo
+  namy-logo.webp      su logo (© Namy)
+  namy-isotipo.webp   su isotipo, la N con alas y corona (© Namy)
+  fuentes/            Grenze Gotisch (títulos), Pinyon Script (frases) y Nunito (texto), licencia OFL
+
+Colores: noche #16040f · vino #2a0a1d / #3a0c28 · magenta #ff2d7a / #d8125f · rosa #ffd3e4 ·
+perla #fff2f7 · menta de gemas #3ff0c8 (estados: conectado, activo…).
+Motivos: marcos con arco gótico y estrellita arriba, cruces colgantes con perlas, mariposas
+que brillan, murciélagos y la retícula de rombos de su banner.
+Su correo de acceso NO va en el repo: irá como secreto en Supabase cuando se creen los espacios.

@@ -23,7 +23,8 @@ const errTexto = d => d.error === 'bloqueado' ? 'Demasiados intentos fallidos co
 const NIVELES = [['todos', 'Todos'], ['subs', 'Subs o más'], ['vips', 'VIP o más'], ['mods', 'Mods y tú'], ['streamer', 'Solo tú']];
 // Secciones de la página pública de comandos (las mismas que supabase/functions/_shared/comandos-publicos.ts)
 const GRUPOS_PAG = [['links', '🔗 Redes y links'], ['apoyo', '💙 Apoya a Kyo'], ['juegos', '🎮 Juegos'], ['diversion', '🎲 Diversión']];
-const URL_COMANDOS = (() => { try { return new URL('comandos.html', location.href).href.split('#')[0].split('?')[0]; } catch (e) { return 'comandos.html'; } })();
+// Se calcula desde donde vive este archivo (la raíz del repo), así sale igual en el Estudio 2026 y en el panel 2027
+const URL_COMANDOS = (() => { try { return new URL('comandos.html', import.meta.url).href.split('#')[0].split('?')[0]; } catch (e) { return 'comandos.html'; } })();
 const VARIABLES = [
   ['$(user)', 'quien escribe el comando'],
   ['$(touser)', 'la persona que menciona (@alguien); si no menciona a nadie, quien lo escribe'],
@@ -421,12 +422,14 @@ function abrir() {
   let soVivo = false, enVivo = false, prVivo = false;
   const leerGET = fn => window.KyoSondeo ? window.KyoSondeo.pedir(fn)
     : fetch(FN(fn), { headers: HDR, cache: 'no-store' }).then(r => r.ok ? r.json() : null);
-  const panelVisible = () => document.visibilityState === 'visible' && !app.closest('[data-panel]').hidden;
+  // la sección que contiene AletaBot: data-panel en el Estudio 2026, data-vista en el panel 2027
+  const seccion = app.closest('[data-panel],[data-vista]');
+  const panelVisible = () => document.visibilityState === 'visible' && !!seccion && !seccion.hidden;
   function refrescarSolo(leer, enMarcha) {
     let ultima = Date.now();
     const ya = () => { if (panelVisible()) { ultima = Date.now(); leer(); } };
     setInterval(() => { if (panelVisible() && Date.now() - ultima >= (enMarcha() ? 4000 : 20000)) ya(); }, 1000);
-    new MutationObserver(ya).observe(app.closest('[data-panel]'), { attributes: true, attributeFilter: ['hidden'] });
+    if (seccion) new MutationObserver(ya).observe(seccion, { attributes: true, attributeFilter: ['hidden'] });
     document.addEventListener('visibilitychange', ya);
   }
   const TXT_EST = { inactivo: 'No hay ningún sorteo activo.', abierto: '🫧 Abierto: la gente puede entrar.', cerrado: '🔒 Entradas cerradas: elige ganador.', ganador: '🎉 Ganó:' };
