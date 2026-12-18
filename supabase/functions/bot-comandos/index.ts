@@ -21,11 +21,12 @@ import { comprobarClave, estadoAcceso } from "../_shared/acceso.ts";
 import { EMOTES_MAX, limpiarEmotes } from "../_shared/aleta/texto.ts";
 import { limpiarPagina } from "../_shared/comandos-publicos.ts";
 import { BOLA_INICIAL, elegirBola, leerBola, leerClip, limpiarBola, TXT_BOLA, TXT_CLIP } from "../_shared/aleta/bola8-texto.ts";
+import { ESPACIO } from "../_shared/espacio.ts";
 
 // ---------- Ayudantes de Twitch (iguales en las 4 funciones de AletaBot) ----------
 // El Client ID no es secreto. El Client Secret vive en Supabase Secrets (TWITCH_CLIENT_SECRET).
-const CLIENT_ID = "4hlqrvmfb4j2jhz2odxzd92xb7ny1l";
-const CANAL = Deno.env.get("TWITCH_BROADCASTER") || "kyosumivt";
+const CLIENT_ID = ESPACIO.clientId; // la app de Twitch del bot de este espacio (_shared/espacio.ts)
+const CANAL = ESPACIO.canal;
 
 const clientSecret = () => Deno.env.get("TWITCH_CLIENT_SECRET") ?? "";
 
@@ -148,7 +149,7 @@ async function traerTexto(url: string) {
   try {
     const ctl = new AbortController();
     const t = setTimeout(() => ctl.abort(), 6000);
-    const r = await fetch(url, { signal: ctl.signal, headers: { "User-Agent": "AletaBot (KyoWidgets)" } });
+    const r = await fetch(url, { signal: ctl.signal, headers: { "User-Agent": ESPACIO.bot + " (KyoWidgets)" } });
     clearTimeout(t);
     return (await r.text()).trim().replace(/\s+/g, " ").slice(0, 400);
   } catch { return ""; }
@@ -298,9 +299,9 @@ Deno.serve(async (req) => {
     if (bola !== null) {
       const { data } = await db.from("kyo_ajustes").select("datos").eq("id", "bola8").maybeSingle();
       const r = elegirBola(limpiarBola(data?.datos?.respuestas));
-      return json({ ok: true, comando: "!bola8", fijo: true, respuesta: bola ? TXT_BOLA.respuesta(r.t) + " (en el chat, AletaBot le añade su comentario)" : TXT_BOLA.ayuda() });
+      return json({ ok: true, comando: "!bola8", fijo: true, respuesta: bola ? TXT_BOLA.respuesta(r.t) + " (en el chat, " + ESPACIO.bot + " le añade su comentario)" : TXT_BOLA.ayuda() });
     }
-    if (leerClip(txt)) return json({ ok: true, comando: "!clip", fijo: true, respuesta: TXT_CLIP.hecho("KyoSumiVT", "…") + " (en el chat, Twitch crea el clip de verdad)" });
+    if (leerClip(txt)) return json({ ok: true, comando: "!clip", fijo: true, respuesta: TXT_CLIP.hecho(ESPACIO.canalNombre, "…") + " (en el chat, Twitch crea el clip de verdad)" });
     const lista = Array.isArray(body.comandos) ? limpiar(body.comandos) : await leerComandos(db, true);
     const cmd = buscarComando(lista, txt);
     if (!cmd) return json({ ok: true, comando: null });
@@ -309,7 +310,7 @@ Deno.serve(async (req) => {
       const { data } = await db.from("kyo_contadores").select("valor").eq("nombre", cmd.nombre).maybeSingle();
       count = (Number(data?.valor) || 0) + 1; // el que saldría la próxima vez (no se suma al probar)
     }
-    const q: Quien = { nombre: "KyoSumiVT", login: CANAL, badges: ["broadcaster"] };
+    const q: Quien = { nombre: ESPACIO.canalNombre, login: CANAL, badges: ["broadcaster"] };
     const respuesta = await componerRespuesta(cmd, txt, q, CANAL, count);
     return json({ ok: true, comando: cmd.nombre, respuesta });
   }

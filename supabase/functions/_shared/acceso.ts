@@ -12,6 +12,9 @@
 //   KYO_ADMIN_EMAILS  correos de Google que pueden entrar, separados por comas (normalmente uno: el tuyo)
 //   KYO_SOLO_GOOGLE   "si" para que el código ya no valga (ponlo cuando hayas entrado con Google)
 //   KYO_SETUP_KEY     el código de siempre (sigue haciendo falta: con él se firman los avisos de Twitch)
+//   KYO_AUTH_URL      (puerta única de Shark Studio) el proyecto de Supabase donde se entra con Google.
+//                     Vacío = este mismo proyecto. En el proyecto de otro espacio (NamyWidgets) es la dirección
+//                     de KyoWidgets: se acepta la sesión que da su Auth, comprobada con SU clave pública.
 //
 // Devuelve {ok:true, via} o {ok:false, error}:
 //   "sesion"        la sesión no vale o caducó (el Estudio la renueva y reintenta)
@@ -33,6 +36,8 @@ export async function igual(a: string, b: string) {
 const entorno = (k: string) => (Deno.env.get(k) ?? "").trim();
 export const soloGoogle = () => ["si", "sí", "1", "true"].includes(entorno("KYO_SOLO_GOOGLE").toLowerCase());
 const correosPermitidos = () => entorno("KYO_ADMIN_EMAILS").toLowerCase().split(/[,;\s]+/).filter(Boolean);
+// El proyecto que da las sesiones de Google (puerta única): por defecto, este mismo
+const urlAuth = () => (entorno("KYO_AUTH_URL") || entorno("SUPABASE_URL")).replace(/\/+$/, "");
 
 // ---------- Sesión de Google (JWT de Supabase Auth, firmado con ES256) ----------
 const b64url = (s: string) => Uint8Array.from(atob(s.replace(/-/g, "+").replace(/_/g, "/").padEnd(Math.ceil(s.length / 4) * 4, "=")), (c) => c.charCodeAt(0));
@@ -44,7 +49,7 @@ async function clavesPublicas(fresco = false): Promise<any[]> {
   if (!fresco && _claves && Date.now() - _claves.ts < 3600_000) return _claves.lista;
   let lista: any[] = [];
   try {
-    const r = await fetch(entorno("SUPABASE_URL") + "/auth/v1/.well-known/jwks.json");
+    const r = await fetch(urlAuth() + "/auth/v1/.well-known/jwks.json");
     const j = await r.json();
     lista = Array.isArray(j?.keys) ? j.keys : [];
   } catch { /* sin red: se queda lo que hubiera */ }
@@ -64,7 +69,7 @@ function partes(token: string): { cabecera: any; datos: any; firmado: string; fi
   return { cabecera, datos, firmado: p[0] + "." + p[1], firma: p[2] };
 }
 
-// Comprueba la sesión. Devuelve el correo si es de Google, está bien firmada, no ha caducado y es de este proyecto.
+// Comprueba la sesión. Devuelve el correo si es de Google, está bien firmada, no ha caducado y es del proyecto de la puerta.
 export async function correoDeSesion(token: string): Promise<{ correo: string } | { error: "sesion" }> {
   const no = { error: "sesion" as const };
   const t = partes(token);
@@ -84,7 +89,7 @@ export async function correoDeSesion(token: string): Promise<{ correo: string } 
   const d = t.datos, ahora = Date.now() / 1000;
   if (typeof d.exp !== "number" || d.exp <= ahora) return no;                       // caducada
   if (typeof d.nbf === "number" && d.nbf > ahora + 60) return no;
-  if (d.iss !== entorno("SUPABASE_URL") + "/auth/v1") return no;                    // de otro proyecto
+  if (d.iss !== urlAuth() + "/auth/v1") return no;                                  // de otro proyecto (que no sea la puerta)
   if (d.aud !== "authenticated" || d.role !== "authenticated" || d.is_anonymous === true) return no;
   // Tiene que ser una cuenta que entró con Google (no una creada con correo y contraseña)
   const proveedores: unknown[] = Array.isArray(d.app_metadata?.providers) ? d.app_metadata.providers : [];

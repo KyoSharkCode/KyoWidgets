@@ -53,6 +53,12 @@ Lo nuevo de 2027 (estilo interno *Coral Stream*: arrecife vivo, kawaii, tech y g
 - `2027/marca/personaje/`: las imágenes del personaje que usan esas piezas por defecto.
 - Sección *Videos* del panel: la **Intro 2027 «Aleta al acecho»** y el **Outro 2027** (pantalla final de YouTube con 1 vídeo + suscribirse, mensaje, redes, aleta nadando y música propia). Son las mismas plantillas que están en Crear → Animaciones del Estudio (`animaciones/generales/intro-2027.js` y `outro-2027.js`). Comparten el logo, el agua y el fondo a través de `animaciones/generales/coral-2027.js`, y el logo se dibuja desde `2027/marca/logo-piezas.js`.
 
+### Espacios de Shark Studio (varios canales con las mismas funciones)
+
+Las funciones de Supabase sirven para más de un canal: cada proyecto de Supabase dice con sus secretos de quién es (`supabase/functions/_shared/espacio.ts`). Sin esos secretos todo es como siempre (AletaBot en el canal de Kyo), así que KyoWidgets no cambia. El espacio de Namy vive en su propio proyecto (**NamyWidgets**) con la misma base de datos (`supabase/sql/`) y estos secretos: `TWITCH_BROADCASTER`, `TWITCH_CLIENT_ID`, `CANAL_NOMBRE`, `STREAMER`, `BOT_NOMBRE`, `BOT_LLAMADAS`, `BOT_QUE_ES`, `BOT_CARACTER`, `BOT_EMOJI`, `APOYO_EMOJI` y `BOT_ACENTO`. Un bot que no es AletaBot empieza con una personalidad neutra hasta que su streamer escribe la suya (IA → Personalidad).
+
+**Puerta única:** se entra con Google en el proyecto de Kyo. El proyecto de otro espacio acepta esa sesión con `KYO_AUTH_URL` (la dirección de KyoWidgets), la comprueba con la clave pública de KyoWidgets y solo deja pasar los correos de su `KYO_ADMIN_EMAILS`. Pruebas: `npm run espacio` y `npm run acceso`.
+
 ## Hecho con
 
 HTML, CSS y JavaScript sin frameworks, Supabase para los datos y ffmpeg.wasm para crear los videos directamente en el navegador.

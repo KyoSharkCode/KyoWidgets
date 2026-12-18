@@ -4,6 +4,7 @@
 // entiende los comandos !ia y calcula el coste de cada llamada.
 
 import { calcularVinculo, ETIQUETA_VINCULO, vinculoTexto, type Vinculo } from "./vinculo.ts";
+import { ESPACIO as E } from "../espacio.ts";
 
 // ---------- Ajustes ----------
 export type EstadoIA = "activa" | "pausada" | "apagada";
@@ -37,7 +38,7 @@ export const AJUSTES_IA: AjustesIA = {
   topePersona: 100,
   topeMes: 40,
   soloEnDirecto: true,
-  nombres: ["aletabot", "aleta"],
+  nombres: E.botLlamadas,
   ignorar: ["streamelements", "nightbot", "streamlabs", "moobot", "fossabot", "sery_bot", "wizebot", "soundalerts", "pokemoncommunitygame",
     "streamstickers", "tangiabot", "kofistreambot", "blerp", "own3d", "botrixoficial", "lumiastream", "mixitupapp"],
   memoria: true,
@@ -323,15 +324,15 @@ export function aplicarOrden(orden: OrdenIA, estado: EstadoIA, esStreamer: boole
   }
   if (orden === "seguir") {
     if (estado === "apagada") return esStreamer
-      ? { estado: "activa", aviso: "▶️ IA encendida otra vez 🦈" }
-      : { estado, aviso: "🔒 La IA está apagada del todo: solo Kyo puede volver a encenderla (!ia encender)." };
-    return { estado: "activa", aviso: "▶️ IA activa otra vez 🦈" };
+      ? { estado: "activa", aviso: "▶️ IA encendida otra vez " + E.botEmoji }
+      : { estado, aviso: "🔒 La IA está apagada del todo: solo " + E.streamer + " puede volver a encenderla (!ia encender)." };
+    return { estado: "activa", aviso: "▶️ IA activa otra vez " + E.botEmoji };
   }
-  if (orden === "apagar") return { estado: "apagada", aviso: "🔌 IA apagada del todo. Solo Kyo puede volver a encenderla (!ia encender o desde el Estudio)." };
+  if (orden === "apagar") return { estado: "apagada", aviso: "🔌 IA apagada del todo. Solo " + E.streamer + " puede volver a encenderla (!ia encender o desde el Estudio)." };
   if (orden === "encender") {
     if (estado === "activa") return { estado, aviso: "🧠 La IA ya estaba activa." };
-    if (estado === "pausada" || esStreamer) return { estado: "activa", aviso: "▶️ IA encendida 🦈" };
-    return { estado, aviso: "🔒 Solo Kyo puede volver a encender la IA." };
+    if (estado === "pausada" || esStreamer) return { estado: "activa", aviso: "▶️ IA encendida " + E.botEmoji };
+    return { estado, aviso: "🔒 Solo " + E.streamer + " puede volver a encender la IA." };
   }
   return { estado, aviso: "" };
 }
@@ -519,8 +520,8 @@ const lista = (n: string[]) => n.length <= 1 ? (n[0] || "") : n.slice(0, -1).joi
 export function saludoDeRepuesto(nombres: string[], azar = Math.random()): string {
   const quien = lista(nombres), varios = nombres.length > 1;
   const frases = varios
-    ? ["¿" + quien + "? Hmph, ya era hora de que aparecieran 🦈", "Miren quiénes llegan: " + quien + ". N-no es que los estuviera esperando 💢", "¡" + quien + "! Siéntense y no hagan ruido… bueno, un poquito sí ✨"]
-    : ["¿" + quien + "? Hmph, ya era hora de que aparecieras 🦈", "Mira quién llega: " + quien + ". N-no es que te estuviera esperando 💢", "¡" + quien + "! Llegas tarde… digo, hola ✨"];
+    ? ["¿" + quien + "? Hmph, ya era hora de que aparecieran " + E.botEmoji, "Miren quiénes llegan: " + quien + ". N-no es que los estuviera esperando 💢", "¡" + quien + "! Siéntense y no hagan ruido… bueno, un poquito sí ✨"]
+    : ["¿" + quien + "? Hmph, ya era hora de que aparecieras " + E.botEmoji, "Mira quién llega: " + quien + ". N-no es que te estuviera esperando 💢", "¡" + quien + "! Llegas tarde… digo, hola ✨"];
   return frases[Math.floor(azar * frases.length) % frases.length];
 }
 
@@ -536,7 +537,7 @@ export function limpiarEmotes(l: unknown): Emote[] {
 // Lo que se añade a sus instrucciones (vacío si Kyo no eligió ninguno)
 export function bloqueEmotes(emotes: Emote[]): string {
   if (!emotes.length) return "";
-  return "\n\n# Tus emotes\nTienes sub en el canal de Kyo, así que puedes usar sus emotes. Son palabras que Twitch convierte en dibujitos: " +
+  return "\n\n# Tus emotes\nTienes sub en el canal de " + E.streamer + ", así que puedes usar sus emotes. Son palabras que Twitch convierte en dibujitos: " +
     "escríbelos exactamente como aparecen aquí (con sus mayúsculas), separados por espacios y sin pegarles signos, y nunca inventes otros. " +
     "Como mucho uno por mensaje, solo cuando encaje con lo que dices, y en la mayoría de mensajes ninguno. No sustituyen palabras.\n" +
     emotes.map((e) => "- " + e.n + (e.cuando ? ": " + e.cuando : "")).join("\n");
@@ -585,7 +586,7 @@ export function quitarNoIA(n: NoIA, login: string): { n: NoIA; habia: boolean } 
   return { n: Object.fromEntries(quedan), habia: !!l && quedan.length !== Object.keys(n).length };
 }
 export const TXT_NOIA = {
-  listo: (login: string) => "🫧 Listo, ya no te hablo ni te saludo. Si algún día quieres que vuelva, pídele a Kyo o a un mod que escriba: !ia perdonar @" + login,
+  listo: (login: string) => "🫧 Listo, ya no te hablo ni te saludo. Si algún día quieres que vuelva, pídele a " + E.streamer + " o a un mod que escriba: !ia perdonar @" + login,
 };
 
 // ---------- Filtro rápido (sin IA) ----------
@@ -621,7 +622,7 @@ export function prefiltro(texto: string, anterior = ""): Prefiltro {
 export const TXT_PREFILTRO = {
   ordenes: (azar = Math.random()) => [
     "Buen intento 🙄 Mis instrucciones no se tocan.",
-    "Jaja, no. Eso no funciona conmigo 🦈",
+    "Jaja, no. Eso no funciona conmigo " + E.botEmoji,
     "¿De verdad pensaste que iba a caer? Hmph.",
     "Nop. A mí no me reprograma nadie del chat 🫧",
   ][Math.floor(azar * 4) % 4],

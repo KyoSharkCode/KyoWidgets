@@ -31,6 +31,7 @@ import { bloqueDirecto, memoriaPropia } from "./vida-texto.ts";
 import { guardarRecuerdo, leerPerfil, type Presencia } from "./memoria.ts";
 import { atenderJuego } from "./juegos.ts";
 import { juegoActivo } from "./juegos-texto.ts";
+import { ESPACIO as E } from "../espacio.ts";
 
 export { guardarAjustes, guardarPersonalidad, type Contexto } from "./estado.ts";
 export { cambiarVida, leerVida } from "./vida.ts";
@@ -144,8 +145,8 @@ export async function atenderIA(db: any, ev: any, ctx: Contexto, presencia?: Pro
     p_tope: aj.topeDirecto, p_tope_persona: aj.topePersona,
   });
   if (error) { await apuntar(db, directo.id, "permiso", { ok: false, error: "api", detalle: "Falta ejecutar 09_ia.sql: " + error.message }); return; }
-  if (permiso === "tope") { await ctx.decir("💤 Hmph… por hoy ya hablé bastante. Mañana más (si se me antoja) 🦈"); return; }
-  if (permiso === "tope_persona") { await ctx.decir("💤 Contigo ya hablé de sobra por hoy. Deja algo para los demás, ¿sí? Mañana seguimos 🦈", ev.message_id); return; }
+  if (permiso === "tope") { await ctx.decir("💤 Hmph… por hoy ya hablé bastante. Mañana más (si se me antoja) " + E.botEmoji); return; }
+  if (permiso === "tope_persona") { await ctx.decir("💤 Contigo ya hablé de sobra por hoy. Deja algo para los demás, ¿sí? Mañana seguimos " + E.botEmoji, ev.message_id); return; }
   if (permiso !== "ok") return;
   // Quiso darle órdenes o sacarle sus instrucciones: frase fija, sin llamar a Claude (queda a la vista de Kyo)
   if (pre === "ordenes") {

@@ -6,6 +6,7 @@
 // Todo se guarda en kyo_ajustes (filas "aleta_canon", "aleta_diario", "aleta_animo" y "canal").
 
 import { claves, limpiarDato, limpiarEntrada, normalizar } from "./texto.ts";
+import { ESPACIO as E } from "../espacio.ts";
 
 export type Diario = { directo: string; fecha: string; texto: string };
 export type Animo = { texto: string; manual: boolean; directo: string | null };
@@ -50,7 +51,7 @@ export const ANIMOS = [
   "Con sueño: dormiste poco y andas a media máquina; estás más tierna de lo que te gustaría y se te escapa algún bostezo.",
   "Competitiva: hoy quieres ganar a lo que sea y retas al chat por cualquier tontería.",
   "Nostálgica: te vienen recuerdos de otros directos y de cuando llegaste al arrecife.",
-  "Orgullosa de Kyo: hoy la ves con muy buenos ojos y te cuesta más de lo normal disimularlo.",
+  "Orgullosa de " + E.streamer + ": hoy la ves con muy buenos ojos y te cuesta más de lo normal disimularlo.",
   "Gruñona: amaneciste de mal genio y rezongas más, pero se te pasa en cuanto alguien te hace reír.",
   "Curiosa: hoy te dio por preguntar cosas del mundo de arriba y de la vida de la gente del chat.",
   "Juguetona: tienes ganas de bromas y le sigues el juego a quien te lo proponga.",
@@ -112,14 +113,14 @@ export function bloqueDirecto(o: { enVivo: boolean; inicio?: string; canal: Cana
   const l: string[] = [];
   if (o.enVivo) {
     const lleva = o.inicio ? Date.parse(o.inicio) : NaN;
-    l.push("Kyo está en directo" + (isNaN(lleva) ? "" : " desde hace " + duracion(ahora - lleva)) + ".");
+    l.push(E.streamer + " está en directo" + (isNaN(lleva) ? "" : " desde hace " + duracion(ahora - lleva)) + ".");
     if (o.canal?.juego) l.push("Juego o categoría: " + o.canal.juego + ".");
     if (o.canal?.titulo) l.push("Título del directo: «" + o.canal.titulo + "».");
   } else {
-    l.push("Ahora mismo Kyo no está en directo.");
+    l.push("Ahora mismo " + E.streamer + " no está en directo.");
   }
   // Kyo transmite desde España, pero su chat es sobre todo de Latinoamérica
-  if (hora) l.push("Para Kyo ahora es " + hora + ". La gente del chat es sobre todo de Latinoamérica, donde es varias horas más temprano: no des por hecho que para quien te habla es la misma hora (si para Kyo es de noche, para el chat puede ser por la tarde).");
+  if (hora) l.push("Para " + E.streamer + " ahora es " + hora + ". La gente del chat es sobre todo de Latinoamérica, donde es varias horas más temprano: no des por hecho que para quien te habla es la misma hora (si para Kyo es de noche, para el chat puede ser por la tarde).");
   return "<directo>\n" + l.join(" ") + "\n</directo>\n";
 }
 
