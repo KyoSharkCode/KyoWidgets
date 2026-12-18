@@ -19,7 +19,7 @@
 (function () {
   if (window.KyoSondeo) return;
 
-  // Dentro de un iframe del combo: OBS avisa solo a la página principal, así que usamos su estado
+  // Dentro de un iframe (las vistas previas del Estudio): quien sabe si se ve es la página principal, así que usamos su estado
   try {
     if (window.top !== window && window.top.KyoSondeo) {
       var arriba = window.top.KyoSondeo, propio = crear(window.KYO || window.top.KYO || {});

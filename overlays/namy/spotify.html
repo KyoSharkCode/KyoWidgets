@@ -128,8 +128,8 @@ html,body{margin:0;background:transparent;overflow:hidden}
   ];
   let k = 0;
   const ejemplo = () => { const s = EJ[k++ % EJ.length]; recibir(Object.assign({ ok: true, playing: true, progress_ms: 30000 + Math.random() * 60000, cover: null }, s)); };
-  // sonando: cada 10 s, o justo cuando debería acabar la canción si es antes; en pausa: cada 20 s
-  function cada() { if (!actual || !playing) return 20000; const queda = (actual.duration_ms || 0) - (base + Date.now() - baseAt); return Math.max(3000, Math.min(10000, queda + 1500)); }
+  // sonando: cada 15 s, o justo cuando debería acabar la canción si es antes; en pausa: cada 30 s
+  function cada() { if (!actual || !playing) return 30000; const queda = (actual.duration_ms || 0) - (base + Date.now() - baseAt); return Math.max(3000, Math.min(15000, queda + 1500)); }
   window.addEventListener('message', e => { if (e.data && e.data.type === 'kyo-test' && e.data.accion === 'cancion') ejemplo(); });
   if (q.get('demo') === '1') { ejemplo(); setInterval(ejemplo, 15000); }
   else if ((window.KYO || {}).SUPABASE_URL) KyoSondeo.bucle(async () => { const d = await KyoSondeo.pedir('spotify-now-playing', null, 4000); if (d) recibir(d); }, cada);
