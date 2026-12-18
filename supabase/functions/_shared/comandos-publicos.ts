@@ -3,10 +3,12 @@
 // La página NUNCA recibe la respuesta del comando (puede llevar enlaces internos o servicios externos):
 // solo el nombre, lo que va detrás, la descripción que escribe Kyo y quién puede usarlo.
 
+import { ESPACIO as E } from "./espacio.ts";
+
 export type Grupo = "links" | "apoyo" | "juegos" | "diversion";
 export const GRUPOS: { id: Grupo; titulo: string }[] = [
   { id: "links", titulo: "🔗 Redes y links" },
-  { id: "apoyo", titulo: "💙 Apoya a Kyo" },
+  { id: "apoyo", titulo: E.apoyoEmoji + " Apoya a " + E.streamer },
   { id: "juegos", titulo: "🎮 Juegos" },
   { id: "diversion", titulo: "🎲 Diversión" },
 ];
@@ -26,17 +28,18 @@ export function limpiarPagina(p: any): Pagina | undefined {
 
 // Los comandos fijos de AletaBot (van siempre primero)
 export const ALETABOT = {
-  id: "aletabot", titulo: "🦈 AletaBot",
-  nota: "La tiburona bot del canal. Nómbrala o etiquétala (@AletaBot) para hablar con ella.",
+  id: E.esAletaBot ? "aletabot" : "bot", titulo: E.botEmoji + " " + E.bot,
+  nota: E.esAletaBot ? "La tiburona bot del canal. Nómbrala o etiquétala (@AletaBot) para hablar con ella."
+    : "El bot del canal. Nómbralo o etiquétalo (@" + E.bot + ") para hablar.",
   items: [
-    { n: "!bola8", arg: "¿pregunta?", desc: "La bola 8 mágica contesta tu pregunta de sí o no (y AletaBot opina)." },
-    { n: "!clip", arg: "", desc: "Crea un clip del momento y AletaBot lo comparte en el chat con tu nombre." },
-    { n: "!misdatos", arg: "", desc: "AletaBot te cuenta lo que recuerda de ti." },
-    { n: "!llamame", arg: "apodo", desc: "Dile a AletaBot cómo quieres que te llame." },
-    { n: "!tratame", arg: "ella · él · neutro", desc: "Cómo prefieres que AletaBot te hable." },
-    { n: "!olvidame", arg: "", desc: "AletaBot borra todo lo que recuerda de ti." },
+    { n: "!bola8", arg: "¿pregunta?", desc: "La bola 8 mágica contesta tu pregunta de sí o no (y " + E.bot + " opina)." },
+    { n: "!clip", arg: "", desc: "Crea un clip del momento y " + E.bot + " lo comparte en el chat con tu nombre." },
+    { n: "!misdatos", arg: "", desc: E.bot + " te cuenta lo que recuerda de ti." },
+    { n: "!llamame", arg: "apodo", desc: "Dile a " + E.bot + " cómo quieres que te llame." },
+    { n: "!tratame", arg: "ella · él · neutro", desc: "Cómo prefieres que " + E.bot + " te hable." },
+    { n: "!olvidame", arg: "", desc: E.bot + " borra todo lo que recuerda de ti." },
     { n: "!recuerdame", arg: "", desc: "Vuelve a recordarte después de un !olvidame." },
-    { n: "!noia", arg: "", desc: "AletaBot deja de hablarte. Para volver, pídeselo a Kyo o a un mod." },
+    { n: "!noia", arg: "", desc: E.bot + " deja de hablarte. Para volver, pídeselo a " + E.streamer + " o a un mod." },
     { n: "!puntos", arg: "", desc: "Tus puntos de los juegos del chat y tu puesto." },
     { n: "!top", arg: "", desc: "Los 5 con más puntos." },
     { n: "!historia", arg: "tu frase", desc: "Añade una frase a la historia del chat (cuando hay una en marcha)." },

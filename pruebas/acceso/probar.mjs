@@ -91,6 +91,19 @@ igual("la puerta no ofrece Google", A.infoAcceso(), { soloGoogle: false, googleL
 env.KYO_ADMIN_EMAILS = "mod@example.com, kyo@example.com";
 igual("varios correos separados por comas", await entra(await sesion(datosDe())), [true, "google", 0]);
 
+console.log("6) Puerta única de Shark Studio (KYO_AUTH_URL)");
+// El proyecto de otro espacio (NamyWidgets) acepta la sesión que da el Auth del proyecto de la puerta (KyoWidgets)
+env.KYO_AUTH_URL = "https://puerta.supabase.co/";
+const dePuerta = (c = {}) => datosDe({ iss: "https://puerta.supabase.co/auth/v1", ...c });
+igual("sesión de la puerta con un correo permitido: entra", await entra(await sesion(dePuerta())), [true, "google", 0]);
+igual("sesión de la puerta con otro correo: no entra", await entra(await sesion(dePuerta({ email: "otra@example.com" }))), [false, "no_permitido", 0]);
+igual("sesión de este mismo proyecto: ya no vale", await entra(await sesion(datosDe())), [false, "sesion", 0]);
+igual("sesión de la puerta firmada con otra clave", await entra(await sesion(dePuerta(), { clave: ajena.privateKey })), [false, "sesion", 0]);
+pedidas.length = 0; A.usarClavesPublicas(null);
+await entra(await sesion(dePuerta()));
+igual("las claves públicas se piden a la puerta", pedidas[0], "https://puerta.supabase.co/auth/v1/.well-known/jwks.json");
+A.usarClavesPublicas([jwk]); env.KYO_AUTH_URL = "";
+
 igual("códigos HTTP", ["clave", "sesion", "google", "no_permitido", "bloqueado", "otro"].map(A.estadoAcceso), [401, 401, 401, 403, 429, 500]);
 
 console.log(mal ? `\n❌ ${mal} pruebas fallaron (${ok} bien)` : `\n✅ Las ${ok} pruebas pasan`);

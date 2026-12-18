@@ -11,6 +11,7 @@
 //   Si volvió después de más de 60 días sin venir, este directo se le trata un nivel más frío
 //   (no se olvida nada: en cuanto vuelve a venir, recupera su nivel).
 
+import { ESPACIO as E } from "../espacio.ts";
 export type Nivel = "desconocido" | "conocido" | "habitual" | "companero";
 export const NIVELES_VINCULO: Nivel[] = ["desconocido", "conocido", "habitual", "companero"];
 export type Vinculo = { nivel: Nivel; puntos: number; cicatriz: boolean; ausencia: 0 | 1 | 2 };
@@ -59,5 +60,5 @@ export const ETIQUETA_VINCULO: Record<Nivel, string> = {
   desconocido: "🌱 recién nos conocemos",
   conocido: "🐟 ya nos conocemos",
   habitual: "🐠 habitual del arrecife",
-  companero: "🦈 de mi círculo cercano",
+  companero: E.botEmoji + " de mi círculo cercano",
 };

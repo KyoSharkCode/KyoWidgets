@@ -12,11 +12,12 @@
 
 import { createClient } from "jsr:@supabase/supabase-js@2";
 import { comprobarClave, estadoAcceso } from "../_shared/acceso.ts";
+import { ESPACIO } from "../_shared/espacio.ts";
 
 // ---------- Ayudantes de Twitch (iguales en las 4 funciones de AletaBot) ----------
 // El Client ID no es secreto. El Client Secret vive en Supabase Secrets (TWITCH_CLIENT_SECRET).
-const CLIENT_ID = "4hlqrvmfb4j2jhz2odxzd92xb7ny1l";
-const CANAL = Deno.env.get("TWITCH_BROADCASTER") || "kyosumivt";
+const CLIENT_ID = ESPACIO.clientId; // la app de Twitch del bot de este espacio (_shared/espacio.ts)
+const CANAL = ESPACIO.canal;
 
 const clientSecret = () => Deno.env.get("TWITCH_CLIENT_SECRET") ?? "";
 

@@ -3,6 +3,7 @@
 // las preguntas del banco (antes de jugar) y los trozos de la historia colectiva.
 
 import { limpiarEntrada, limpiarNombre, normalizar } from "./texto.ts";
+import { ESPACIO as E } from "../espacio.ts";
 
 export type TipoJuego = "trivia" | "adivinanza" | "historia";
 export type Pregunta = { id?: number; pregunta: string; respuestas: string[]; pista: string };
@@ -152,7 +153,7 @@ export function podio(m: Marcador, cuantos = 3): string {
 export const TXT_JUEGO = {
   empieza: (tipo: "trivia" | "adivinanza", total: number, seg: number) =>
     "🎮 ¡" + NOMBRE_JUEGO[tipo] + "! " + total + (total === 1 ? " pregunta" : " preguntas") + ", " + seg + " s cada una. Escribe la respuesta en el chat: " +
-    "el primero que acierte se lleva el punto. Empezamos en " + PREPARACION + " segundos… 🦈",
+    "el primero que acierte se lleva el punto. Empezamos en " + PREPARACION + " segundos… " + E.botEmoji,
   pregunta: (j: Juego, seg: number) => (j.tipo === "adivinanza" ? "🧩" : "❓") + " (" + j.n + "/" + j.total + ") " + j.pregunta + " ⏳ " + seg + " s",
   pista: (p: string) => "💡 Pista: " + p,
   acierto: (nombre: string, respuesta: string, puntos: number) =>
@@ -165,9 +166,9 @@ export const TXT_JUEGO = {
   nada: () => "No hay ningún juego en marcha.",
   ocupado: (j: Juego) => "🎮 Ya hay un juego en marcha (" + NOMBRE_JUEGO[j.tipo] + "). Para pararlo: !juego parar",
   sinPreguntas: (tipo: "trivia" | "adivinanza", categoria: string) =>
-    "🫧 No tengo " + (tipo === "trivia" ? "preguntas" : "adivinanzas") + " aprobadas" + (categoria ? " de «" + categoria + "»" : "") + ". Kyo puede generarlas en el Estudio → 🧠 IA → Juegos.",
+    "🫧 No tengo " + (tipo === "trivia" ? "preguntas" : "adivinanzas") + " aprobadas" + (categoria ? " de «" + categoria + "»" : "") + ". " + E.streamer + " puede generarlas en el Estudio → 🧠 IA → Juegos.",
   apagados: () => "🎮 Los juegos están desactivados ahora mismo.",
-  historiaAyuda: () => "📖 Para empezar una historia: !historia y el tema (por ejemplo: !historia una tiburona que abre una cafetería)",
+  historiaAyuda: () => "📖 Para empezar una historia: !historia y el tema (por ejemplo: !historia " + (E.esAletaBot ? "una tiburona" : "un gato") + " que abre una cafetería)",
   historiaEmpieza: (inicio: string) => "📖 Historia colectiva · " + inicio + " ✍️ Continúala con !historia y tu frase (una por persona). En un rato sigo yo.",
   historiaSigue: (j: Juego, trozo: string) => "📖 (" + j.n + "/" + j.total + ") " + trozo + " ✍️ ¿Y ahora? !historia y tu frase",
   historiaFin: (trozo: string, autores: string[]) => "📖 " + trozo + " — FIN ✨" + (autores.length ? " Gracias a: " + autores.slice(0, 8).map(limpiarNombre).join(", ") : ""),

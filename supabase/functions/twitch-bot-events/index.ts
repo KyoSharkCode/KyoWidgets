@@ -23,11 +23,12 @@ import { createClient } from "jsr:@supabase/supabase-js@2";
 import { atenderIA, comandoBola, comandoIA, comandoJuego, comandoMemoria, eventoDirecto, presenciaIA, type Contexto, type Presencia } from "../_shared/aleta/ia.ts";
 import { CLIP_ESPERA, leerClip, resultadoClip, TXT_CLIP } from "../_shared/aleta/bola8-texto.ts";
 import { limpiarNombre } from "../_shared/aleta/texto.ts";
+import { ESPACIO } from "../_shared/espacio.ts";
 
 // ---------- Ayudantes de Twitch (iguales en las 4 funciones de AletaBot) ----------
 // El Client ID no es secreto. El Client Secret vive en Supabase Secrets (TWITCH_CLIENT_SECRET).
-const CLIENT_ID = "4hlqrvmfb4j2jhz2odxzd92xb7ny1l";
-const CANAL = Deno.env.get("TWITCH_BROADCASTER") || "kyosumivt";
+const CLIENT_ID = ESPACIO.clientId; // la app de Twitch del bot de este espacio (_shared/espacio.ts)
+const CANAL = ESPACIO.canal;
 
 const clientSecret = () => Deno.env.get("TWITCH_CLIENT_SECRET") ?? "";
 
@@ -140,7 +141,7 @@ async function traerTexto(url: string) {
   try {
     const ctl = new AbortController();
     const t = setTimeout(() => ctl.abort(), 6000);
-    const r = await fetch(url, { signal: ctl.signal, headers: { "User-Agent": "AletaBot (KyoWidgets)" } });
+    const r = await fetch(url, { signal: ctl.signal, headers: { "User-Agent": ESPACIO.bot + " (KyoWidgets)" } });
     clearTimeout(t);
     return (await r.text()).trim().replace(/\s+/g, " ").slice(0, 400);
   } catch { return ""; }
@@ -667,8 +668,8 @@ const TXT_PRED = {
     : "🔮 " + p.title + " → " + (p.outcomes || []).map((o: any, i: number) => (i + 1) + ") " + o.title + " " + fmtPts(Number(o.channel_points) || 0)).join(" · ") +
       (p.status === "LOCKED" ? " (apuestas cerradas)" : ""),
   error: (e: string) => ({
-    sin_canal: "🔮 Kyo aún no conectó su canal para las predicciones.",
-    permiso: "🔮 Twitch no dejó hacerlo: Kyo tiene que volver a conectar su canal.",
+    sin_canal: "🔮 " + ESPACIO.streamer + " aún no conectó su canal para las predicciones.",
+    permiso: "🔮 Twitch no dejó hacerlo: " + ESPACIO.streamer + " tiene que volver a conectar su canal.",
     sin_prediccion: "No hay ninguna predicción activa ahora mismo.",
     ya_bloqueada: "🔒 Las apuestas ya estaban cerradas. Ahora: !prediccion gana 1, 2…",
     opcion_mala: "Esa opción no existe: usa !prediccion gana 1, 2…",
