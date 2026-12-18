@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Namy · Predicción</title>
+<meta name="robots" content="noindex">
+<!--
+  Shark Studio · espacio de Namy · Predicción de Twitch (puntos del canal) · Fuente de navegador para OBS de 540×330
+  (multiplícalo por «escala»). Misma lógica que el widget 2027 de Kyo, con el aspecto de Vampiland: marco gótico,
+  barras que se llenan de vino, el reloj que late en magenta los últimos 10 s y la opción ganadora coronada en menta.
+  Lee la función «prediccion» de SU proyecto (config.js de esta carpeta); sin él, solo funciona con demo=1.
+  Parámetros:  lado  izq | der     escala  0.5 … 2     demo=1  ejemplo (responde a los botones de la vista previa)
+-->
+<script src="config.js"></script>
+<script src="../sondeo.js"></script>
+<script src="../escenas/pausa-obs.js"></script>
+<style>
+@font-face{font-family:"Grenze Gotisch";font-weight:700;font-display:block;src:url(../../2027/espacios/namy/fuentes/grenze-gotisch-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:"Pinyon Script";font-weight:400;font-display:block;src:url(../../2027/espacios/namy/fuentes/pinyon-script-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"Nunito";font-weight:700;font-display:block;src:url(../../2027/espacios/namy/fuentes/nunito-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:"Nunito";font-weight:800;font-display:block;src:url(../../2027/espacios/namy/fuentes/nunito-latin-800-normal.woff2) format("woff2")}
+:root{--noche:#16040f;--vino:#2a0a1d;--vino2:#3a0c28;--borde:#6b1745;--magenta:#ff2d7a;--magenta2:#d8125f;--rosa:#ffd3e4;--perla:#fff2f7;--menta:#3ff0c8;--tenue:#c88aa6;--sobre:#2a0618;
+  --gotica:"Grenze Gotisch",Georgia,serif;--script:"Pinyon Script",cursive;--texto:"Nunito",system-ui,sans-serif;--rebote:cubic-bezier(.34,1.56,.64,1)}
+*{box-sizing:border-box}
+html,body{margin:0;background:transparent;overflow:hidden}
+[hidden]{display:none!important}
+#w{position:relative;width:540px;height:330px;font-family:var(--texto);font-weight:700;color:var(--perla)}
+.pega{position:absolute;top:10px;border-radius:44px 44px 18px 18px;background:linear-gradient(180deg,rgba(74,15,49,.95),rgba(42,10,29,.96));border:2px solid var(--magenta2);
+  box-shadow:0 0 0 4px rgba(22,4,15,.92),0 0 26px rgba(255,45,122,.3),inset 0 0 0 1px rgba(255,211,228,.08);transition:transform .55s var(--rebote),opacity .35s ease}
+#w.izq .pega{left:12px} #w.der .pega{right:12px}
+#w.izq .pega.fuera{transform:translateX(-120%);opacity:0} #w.der .pega.fuera{transform:translateX(120%);opacity:0}
+.carta{width:510px;padding:20px 22px 14px;display:grid;gap:10px}
+.carta::before{content:"✦";position:absolute;top:6px;left:50%;transform:translateX(-50%);font-size:16px;line-height:1;color:var(--magenta);text-shadow:0 0 10px var(--magenta);z-index:2}
+.carta.encoge{transform:scale(.6) translateY(-30%);opacity:0}
+#w.izq .carta.encoge{transform-origin:left top} #w.der .carta.encoge{transform-origin:right top}
+.chip{display:inline-flex;align-items:center;font-family:var(--texto);font-weight:800;font-size:14px;letter-spacing:.18em;text-transform:uppercase;color:var(--sobre);background:var(--magenta);padding:4px 12px;border-radius:999px}
+.reloj{margin-left:auto;font-family:var(--texto);font-weight:800;font-size:18px;color:var(--rosa);background:var(--vino2);box-shadow:inset 0 0 0 1px rgba(255,45,122,.4);padding:3px 12px;border-radius:999px;font-variant-numeric:tabular-nums}
+.pie{display:flex;justify-content:space-between;align-items:center;gap:12px;font-family:var(--texto);font-weight:700;font-size:15px;color:var(--rosa)}
+.pie b{color:var(--magenta);font-weight:800} .pie small{color:var(--tenue)}
+.cab{display:flex;align-items:center;gap:10px}
+.cab .murci{width:36px;height:20px;fill:var(--magenta);filter:drop-shadow(0 0 5px rgba(255,45,122,.6));animation:aletea .8s steps(2) infinite}
+@keyframes aletea{50%{transform:scaleY(.78)}}
+.chip.gris{background:var(--rosa)} .chip.oro{background:var(--menta)}
+.chip.salta{animation:salta .5s var(--rebote)}
+@keyframes salta{40%{transform:scale(1.15)}}
+.reloj.poco{background:var(--magenta);color:var(--sobre);animation:parpadea 1s steps(2) infinite}
+@keyframes parpadea{50%{opacity:.55}}
+.titulo{font-family:var(--gotica);font-weight:700;font-size:32px;line-height:1.05;color:var(--perla);text-shadow:0 0 16px rgba(255,45,122,.55),0 2px 0 #000;overflow-wrap:anywhere}
+.titulo.largo{font-size:26px}
+.ops{display:grid;gap:8px;--h:40px}
+.ops.dos{grid-template-columns:1fr 1fr;column-gap:12px}
+.op{position:relative;display:grid;grid-template-columns:28px 1fr auto;gap:8px;align-items:center}
+.num{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-family:var(--texto);font-weight:800;font-size:15px;color:var(--sobre);background:var(--col)}
+.vaso{position:relative;height:var(--h);border-radius:14px 14px 8px 8px;background:rgba(22,4,15,.6);box-shadow:inset 0 0 0 1px rgba(255,45,122,.35);overflow:hidden;min-width:0}
+.agua{position:absolute;inset:0 auto 0 0;width:0;background:var(--col);opacity:.92;transition:width .8s var(--rebote)}
+.agua::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(45deg,transparent 0 12px,rgba(255,255,255,.1) 12px 14px)}
+.etq{position:absolute;left:12px;right:8px;top:50%;transform:translateY(-50%);font-family:var(--texto);font-weight:800;font-size:17px;color:var(--perla);text-shadow:0 1px 0 #000,0 0 6px rgba(0,0,0,.85);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ops.dos .etq{font-size:15px}
+.pct{text-align:right;font-family:var(--texto);font-weight:800;font-size:21px;font-variant-numeric:tabular-nums;line-height:1;min-width:52px}
+.pct small{display:block;font-size:11.5px;font-weight:700;color:var(--tenue);white-space:nowrap}
+.ops.dos .pct{font-size:17px;min-width:40px}
+.ops.dos .pct small{display:none}
+.op.gano .vaso{box-shadow:inset 0 0 0 2px var(--menta),0 0 18px rgba(63,240,200,.45)}
+.op.gano .num{background:var(--menta)}
+.op.gano .etq::after{content:" 👑"}
+.op.pierde{opacity:.42}
+.total{white-space:nowrap;color:var(--perla);background:rgba(255,45,122,.14);border:1px solid rgba(255,45,122,.45);padding:2px 10px;border-radius:999px}
+/* píldora con las apuestas cerradas */
+.mini{display:flex;align-items:center;gap:12px;max-width:510px;padding:10px 20px 10px 12px;border-radius:999px}
+.mini .ic{flex:none;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:var(--vino2);box-shadow:0 0 0 2px var(--magenta)}
+.mini .ic svg{width:20px;height:20px;fill:var(--rosa)}
+.mini .tx{display:grid;min-width:0}
+.mini .t1{font-family:var(--texto);font-weight:800;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mini .t2{font-family:var(--texto);font-weight:700;font-size:13px;color:var(--rosa);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mini .t2 b{color:var(--magenta)}
+.mini.vivo .ic{animation:latido 2s ease-in-out infinite}
+@keyframes latido{50%{box-shadow:0 0 0 2px var(--magenta),0 0 16px rgba(255,45,122,.7)}}
+.chispas{position:absolute;inset:0;pointer-events:none;overflow:visible}
+.chispas i{position:absolute;width:13px;height:13px;clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%);animation:chispa 1.3s ease-out forwards}
+@keyframes chispa{to{transform:translate(var(--dx),var(--dy)) scale(.4);opacity:0}}
+@media (prefers-reduced-motion:reduce){#w *{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="w">
+  <div class="carta pega fuera" id="carta">
+    <div class="cab"><svg class="murci" viewBox="0 0 40 22" aria-hidden="true"><path d="M20 8c-2-5-8-7-12-6 2 2 3 4 2 6-3-1-6 0-8 2 3 1 5 3 5 6 4-3 9-4 13-2 4-2 9-1 13 2 0-3 2-5 5-6-2-2-5-3-8-2-1-2 0-4 2-6-4-1-10 1-12 6z"/></svg><span class="chip" id="chip">Predicción</span><span class="reloj" id="reloj" hidden></span></div>
+    <div class="titulo" id="titulo"></div>
+    <div class="ops" id="ops"></div>
+    <div class="pie"><span id="pie"></span><span class="total" id="total"></span></div>
+  </div>
+  <div class="mini pega fuera" id="mini">
+    <span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10V7a5 5 0 0 1 10 0v3h1a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1zm2 0h6V7a3 3 0 0 0-6 0z"/></svg></span>
+    <span class="tx"><span class="t1" id="miniT"></span><span class="t2" id="miniS"></span></span>
+  </div>
+</div>
+<script>
+(function () {
+  const q = new URLSearchParams(location.search), $ = id => document.getElementById(id), w = $('w');
+  w.classList.add(q.get('lado') === 'der' ? 'der' : 'izq');
+  const escala = Math.min(2, Math.max(0.5, Number(q.get('escala')) || 1)); if (escala !== 1) document.documentElement.style.zoom = escala;
+  const DEMO = q.get('demo') === '1';
+  const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const ENCOGER = 5000, VER_FINAL = 30000, VER_CANCEL = 7000;
+  const COLS = ['#ff2d7a', '#ffd3e4', '#d8125f', '#ff8fbf', '#b0175f', '#ffb3d1', '#e0457f', '#f7c4dc', '#c2185b', '#ffe0ec'];
+  const carta = $('carta'), mini = $('mini');
+  let desfase = 0; const ahora = () => Date.now() + desfase;
+  const pts = n => n >= 1e6 ? (n / 1e6).toFixed(1).replace('.0', '') + 'M' : n >= 1e3 ? (n / 1e3).toFixed(1).replace('.0', '') + 'K' : String(n);
+  const mmss = s => String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
+
+  // ---------- qué se ve: nada, la carta o la píldora ----------
+  let vista = 'nada';
+  function ver(v) {
+    if (v === vista) return;
+    const antes = vista; vista = v;
+    if (v === 'carta') {
+      mini.classList.add('fuera'); mini.classList.remove('vivo');
+      if (antes === 'mini') { carta.classList.add('encoge'); carta.classList.remove('fuera'); void carta.offsetWidth; carta.classList.remove('encoge'); }
+      else { carta.classList.remove('encoge'); carta.classList.remove('fuera'); }
+    } else if (v === 'mini') {
+      carta.classList.add('encoge');
+      setTimeout(() => { if (vista === 'mini') { carta.classList.add('fuera'); carta.classList.remove('encoge'); mini.classList.remove('fuera'); mini.classList.add('vivo'); } }, 550);
+    } else { carta.classList.remove('encoge'); carta.classList.add('fuera'); mini.classList.add('fuera'); mini.classList.remove('vivo'); }
+  }
+
+  // ---------- pintar ----------
+  let pintadoId = null;
+  function pintarOpciones(p) {
+    const n = p.opciones.length, dos = n > 4, filas = dos ? Math.ceil(n / 2) : n;
+    const ops = $('ops'); ops.className = 'ops' + (dos ? ' dos' : '');
+    ops.style.setProperty('--h', (filas <= 2 ? 40 : filas === 3 ? 34 : filas === 4 ? 30 : 26) + 'px');
+    ops.innerHTML = p.opciones.map((o, i) => '<div class="op" style="--col:' + COLS[i % COLS.length] + '"><span class="num">' + (i + 1) + '</span><div class="vaso"><div class="agua"></div><span class="etq">' + esc(o.titulo) + '</span></div><span class="pct">0%<small>0</small></span></div>').join('');
+  }
+  function ponerPuntos(p) {
+    const t = p.total || 0;
+    $('ops').querySelectorAll('.op').forEach((op, i) => {
+      const o = p.opciones[i] || {}, v = o.puntos || 0, pc = t ? Math.round(v / t * 100) : 0;
+      op.querySelector('.agua').style.width = (t && v ? Math.max(4, v / t * 100) : 0) + '%';
+      op.querySelector('.pct').innerHTML = pc + '%<small>' + pts(v) + ' · ' + (o.gente || 0) + '</small>';
+    });
+    $('total').textContent = pts(t) + ' puntos';
+  }
+  function marcar(g) { $('ops').querySelectorAll('.op').forEach((op, i) => { op.classList.toggle('gano', i === g); op.classList.toggle('pierde', g >= 0 && i !== g); }); }
+  function chip(txt, clase) { const c = $('chip'); if (c.textContent === txt) return; c.textContent = txt; c.className = 'chip ' + (clase || ''); void c.offsetWidth; c.classList.add('salta'); }
+  function lider(p) { let m = -1, im = -1; p.opciones.forEach((o, i) => { if ((o.puntos || 0) > m) { m = o.puntos || 0; im = i; } }); return m > 0 ? im : -1; }
+  function chispas() {
+    const capa = document.createElement('div'); capa.className = 'chispas'; carta.appendChild(capa);
+    const cols = ['#ff2d7a', '#3ff0c8', '#ffd3e4', '#fff2f7'];
+    for (let i = 0; i < 30; i++) { const s = document.createElement('i'), a = Math.random() * Math.PI * 2, d = 60 + Math.random() * 170;
+      s.style.cssText = 'left:255px;top:130px;background:' + cols[i % 4] + ';--dx:' + Math.cos(a) * d + 'px;--dy:' + (Math.sin(a) * d - 40) + 'px;animation-delay:' + (Math.random() * .25) + 's'; capa.appendChild(s); }
+    setTimeout(() => capa.remove(), 1800);
+  }
+
+  // ---------- estado ----------
+  let P = null, festejado = null, bloqueoVisto = null, cierre = null;
+  function aplicar(p, ahoraSrv) {
+    if (ahoraSrv) desfase = Date.parse(ahoraSrv) - Date.now();
+    P = p;
+    if (!p || !p.estado || p.estado === 'inactivo' || !p.opciones) { ver('nada'); return; }
+    if (p.id !== pintadoId) { pintadoId = p.id; festejado = null; bloqueoVisto = null; pintarOpciones(p); }
+    const t = p.titulo || 'Predicción';
+    $('titulo').textContent = t; $('titulo').classList.toggle('largo', t.length > 34);
+    ponerPuntos(p);
+    cierre = p.cierra ? Date.parse(p.cierra) : null;
+    const hace = x => ahora() - Date.parse(x), li = lider(p);
+    if (p.estado === 'active') { marcar(-1); chip('Predicción'); $('pie').innerHTML = 'Apuesta tus <b>puntos del canal</b>'; ver('carta'); reloj(); return; }
+    $('reloj').hidden = true;
+    if (p.estado === 'locked') {
+      marcar(-1); chip('Apuestas cerradas', 'gris');
+      $('pie').innerHTML = li >= 0 ? 'Va ganando <b>' + esc(p.opciones[li].titulo) + '</b>' : 'Nadie apostó todavía';
+      $('miniT').textContent = t;
+      $('miniS').innerHTML = 'Apuestas cerradas · ' + (li >= 0 ? 'lidera <b>' + esc(p.opciones[li].titulo) + '</b> ' + Math.round((p.opciones[li].puntos || 0) / (p.total || 1) * 100) + '%' : 'esperando resultado') + ' · ' + pts(p.total || 0);
+      const desde = p.bloqueada ? hace(p.bloqueada) : ENCOGER + 1;
+      if (desde >= ENCOGER) ver('mini');
+      else { ver('carta'); if (bloqueoVisto !== p.id) { bloqueoVisto = p.id; setTimeout(() => { if (P && P.id === p.id && P.estado === 'locked') ver('mini'); }, ENCOGER - desde); } }
+      return;
+    }
+    if (p.estado === 'resolved') {
+      const d = p.terminada ? hace(p.terminada) : 0;
+      if (d > VER_FINAL) { ver('nada'); return; }
+      const g = p.ganadora, o = p.opciones[g] || null;
+      marcar(g); chip('¡Resultado!', 'oro');
+      $('pie').innerHTML = o ? (o.top && o.top.gano ? 'Quien más ganó: <b>' + esc(o.top.nombre) + ' +' + pts(o.top.gano) + '</b>' : 'Ganó <b>' + esc(o.titulo) + '</b>') : '¡Terminó!';
+      ver('carta');
+      if (festejado !== p.id) { festejado = p.id; if (d < 12000) setTimeout(chispas, 500); setTimeout(() => { if (P && P.id === p.id) ver('nada'); }, VER_FINAL - Math.max(0, d)); }
+      return;
+    }
+    if (p.estado === 'canceled') {
+      const d = p.terminada ? hace(p.terminada) : 0;
+      if (d > VER_CANCEL) { ver('nada'); return; }
+      marcar(-1); chip('Cancelada', 'gris');
+      $('ops').querySelectorAll('.op').forEach(op => op.classList.add('pierde'));
+      $('pie').innerHTML = 'Puntos devueltos';
+      ver('carta');
+      if (festejado !== p.id) { festejado = p.id; setTimeout(() => { if (P && P.id === p.id) ver('nada'); }, VER_CANCEL - Math.max(0, d)); }
+      return;
+    }
+    ver('nada');
+  }
+  function reloj() {
+    const r = $('reloj');
+    if (!P || P.estado !== 'active' || !cierre) { r.hidden = true; return; }
+    const s = Math.max(0, Math.round((cierre - ahora()) / 1000));
+    r.hidden = false; r.textContent = mmss(s); r.classList.toggle('poco', s <= 10);
+  }
+  setInterval(reloj, 500);
+
+  // ---------- datos ----------
+  if (DEMO) {
+    const t = () => new Date().toISOString();
+    let d = null, n = 0;
+    const nueva = (ops) => { n++; d = { estado: 'active', id: 'demo' + n, titulo: '¿La reina sobrevive a este jefe?', opciones: (ops || ['Sí, con estilo 🦇', 'No, se duerme antes']).map(x => ({ titulo: x, puntos: 0, gente: 0, top: null })), ganadora: -1, ventana: 120, creada: t(), cierra: new Date(Date.now() + 120000).toISOString(), bloqueada: null, terminada: null, total: 0, gente: 0 }; aplicar(d, t()); };
+    const apuestas = k => { if (!d || d.estado !== 'active') return; for (let i = 0; i < k; i++) { const o = d.opciones[Math.random() < .62 ? 0 : Math.floor(Math.random() * d.opciones.length)]; const v = [50, 100, 250, 500, 1000, 2500][Math.floor(Math.random() * 6)]; o.puntos += v; o.gente++; if (!o.top || v > o.top.uso) o.top = { nombre: ['colmillito_22', 'rosa_gotica', 'murcielaguito', 'vampira_fan', 'copa_de_vino'][Math.floor(Math.random() * 5)], uso: v, gano: 0 }; } d.total = d.opciones.reduce((a, o) => a + o.puntos, 0); d.gente = d.opciones.reduce((a, o) => a + o.gente, 0); aplicar(d, t()); };
+    const bloquear = () => { if (!d || d.estado !== 'active') { nueva(); apuestas(12); } d.estado = 'locked'; d.bloqueada = t(); aplicar(d, t()); };
+    const resolver = () => { if (!d || (d.estado !== 'active' && d.estado !== 'locked')) { nueva(); apuestas(12); } d.estado = 'resolved'; d.ganadora = 0; d.terminada = t(); const o = d.opciones[0]; if (o.top) o.top.gano = Math.round(o.top.uso * (d.total / Math.max(1, o.puntos))); aplicar(d, t()); };
+    const cancelar = () => { if (!d || (d.estado !== 'active' && d.estado !== 'locked')) { nueva(); apuestas(6); } d.estado = 'canceled'; d.terminada = t(); aplicar(d, t()); };
+    nueva(); apuestas(8);
+    setInterval(() => { if (d && d.estado === 'active' && d.gente < 60) apuestas(2); }, 1200);
+    window.addEventListener('message', e => {
+      if (!e.data || e.data.type !== 'kyo-test') return;
+      const a = e.data.accion;
+      if (a === 'abrir') { nueva(); apuestas(4); }
+      else if (a === 'muchas') { nueva(['Cero muertes', '1–2 muertes', '3–5 muertes', '6–10 muertes', 'Más de 10', 'Se rinde y va por vino']); apuestas(14); }
+      else if (a === 'apuestas') { if (!d || d.estado !== 'active') nueva(); apuestas(10); }
+      else if (a === 'bloquear') bloquear(); else if (a === 'resolver') resolver(); else if (a === 'cancelar') cancelar();
+    });
+    return;
+  }
+  const K = window.KYO || {};
+  if (!K.SUPABASE_URL || /TU-PROYECTO/.test(K.SUPABASE_URL)) return;
+  // rápido solo mientras hay una predicción abierta o cerrada; en reposo basta con mirar de vez en cuando
+  const enMarcha = () => !!(P && (P.estado === 'active' || P.estado === 'locked'));
+  const cada = () => enMarcha() ? 3000 : 15000;
+  KyoSondeo.bucle(async () => { const d = await KyoSondeo.pedir('prediccion', null, cada() * 0.8); if (d) aplicar(d.prediccion, d.ahora); }, cada);
+})();
+</script>
+</body>
+</html>
