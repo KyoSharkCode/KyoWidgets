@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Shark Studio · Entrar (vista previa)</title>
+<meta name="robots" content="noindex">
+<!-- Vista previa de la puerta única de Shark Studio: una sola página de entrada para los dos espacios.
+     Con Google se sabe quién entra y se abre SU espacio (Kyo → su arrecife, Namy → Vampiland).
+     No está conectada: los botones de abajo simulan cada caso. Logos © KyoSumi y © Namy. -->
+<link rel="icon" type="image/svg+xml" href="marca/logo/kyosumi-isotipo-color.svg">
+<link rel="stylesheet" href="../fonts/escenas.css">
+<style>
+@font-face{font-family:"Grenze Gotisch";font-weight:700;font-display:swap;src:url(espacios/namy/fuentes/grenze-gotisch-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:"Pinyon Script";font-weight:400;font-display:swap;src:url(espacios/namy/fuentes/pinyon-script-latin-400-normal.woff2) format("woff2")}
+:root{
+  --abisal:#0A1030;--abisal2:#111a47;--indigo:#2B2F7A;--aleta:#3A7BD5;--bioluz:#6FE3F0;--espuma:#C9E6F2;--perla:#F5F3FB;--coral:#FF6F61;--coralp:#FFB4A8;
+  --noche:#16040f;--vino:#2a0a1d;--vino2:#3a0c28;--magenta:#ff2d7a;--magenta2:#d8125f;--rosa:#ffd3e4;--menta:#3ff0c8;
+  --rebote:cubic-bezier(.34,1.56,.64,1);
+  --corte:56%;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0;height:100%;background:#0b0718;color:var(--perla);font-family:"M PLUS Rounded 1c",system-ui,sans-serif;overflow:hidden}
+
+/* ---------- las dos mitades ---------- */
+.mundo{position:fixed;inset:0;overflow:hidden;transition:clip-path 1.1s cubic-bezier(.7,0,.2,1)}
+.arrecife{clip-path:polygon(0 0,calc(var(--corte) + 6%) 0,calc(var(--corte) - 6%) 100%,0 100%);
+  background:radial-gradient(800px 500px at 30% 30%,rgba(58,123,213,.35),transparent 70%),linear-gradient(180deg,#16246a 0%,#0d1748 55%,#0A1030 100%)}
+.vampiland{clip-path:polygon(calc(var(--corte) + 6%) 0,100% 0,100% 100%,calc(var(--corte) - 6%) 100%);
+  background:radial-gradient(800px 520px at 75% 40%,rgba(255,45,122,.26),transparent 70%),linear-gradient(180deg,#12030c 0%,#1f0616 45%,#2a0a1d 80%,#33091f 100%)}
+/* al entrar, la mitad de quien entra llena la pantalla */
+body.kyo .arrecife{clip-path:polygon(0 0,100% 0,100% 100%,0 100%);z-index:2}
+body.kyo .vampiland{clip-path:polygon(100% 0,100% 0,100% 100%,100% 100%)}
+body.namy .vampiland{clip-path:polygon(0 0,100% 0,100% 100%,0 100%);z-index:2}
+body.namy .arrecife{clip-path:polygon(0 0,0 0,0 100%,0 100%)}
+.costura{position:fixed;inset:0;pointer-events:none;z-index:3;transition:opacity .4s}
+body.kyo .costura,body.namy .costura{opacity:0}
+
+.rejilla{position:absolute;inset:0;background:linear-gradient(rgba(111,227,240,.05) 1px,transparent 1px) 0 0/48px 48px,linear-gradient(90deg,rgba(111,227,240,.05) 1px,transparent 1px) 0 0/48px 48px;-webkit-mask-image:linear-gradient(180deg,#000,transparent 75%);mask-image:linear-gradient(180deg,#000,transparent 75%)}
+.rombos{position:absolute;inset:0;background:repeating-linear-gradient(45deg,rgba(255,45,122,.05) 0 1px,transparent 1px 40px),repeating-linear-gradient(-45deg,rgba(255,45,122,.05) 0 1px,transparent 1px 40px);-webkit-mask-image:linear-gradient(180deg,#000,transparent 80%);mask-image:linear-gradient(180deg,#000,transparent 80%)}
+.burbuja{position:absolute;bottom:-30px;border-radius:50%;border:2.5px solid rgba(201,230,242,.6);background:radial-gradient(circle at 32% 30%,rgba(255,255,255,.55) 0 16%,transparent 20%);animation:sube linear infinite}
+.destello{position:absolute;bottom:-20px;background:var(--rosa);clip-path:polygon(50% 0,60% 40%,100% 50%,60% 60%,50% 100%,40% 60%,0 50%,40% 40%);filter:drop-shadow(0 0 6px var(--magenta));animation:sube linear infinite}
+@keyframes sube{0%{transform:translateY(0);opacity:0}10%{opacity:.85}100%{transform:translateY(-105vh) rotate(120deg);opacity:0}}
+canvas.corales{position:absolute;left:0;bottom:0;opacity:.7}
+.mundo .logo{position:absolute;height:auto;animation:flota 5s ease-in-out infinite}
+.arrecife .logo{left:clamp(20px,5vw,80px);top:clamp(20px,5vh,60px);width:clamp(140px,15vw,230px);filter:drop-shadow(0 8px 0 rgba(10,16,48,.9))}
+.vampiland .logo{right:clamp(20px,5vw,80px);top:clamp(24px,6vh,70px);width:clamp(180px,19vw,300px);filter:drop-shadow(0 0 22px rgba(255,45,122,.5))}
+@keyframes flota{50%{transform:translateY(-8px)}}
+.aleta-agua{position:absolute;left:0;right:0;bottom:120px;height:70px;overflow:hidden}
+.aleta-agua .ola{position:absolute;left:0;bottom:0;width:200%;height:40px;animation:ola 7s linear infinite}
+.aleta-agua .aleta{position:absolute;bottom:18px;width:56px;animation:nada 14s linear infinite}
+@keyframes ola{to{transform:translateX(-50%)}}
+@keyframes nada{from{left:62%}to{left:-12%}}
+svg.guirnalda{position:absolute;left:0;top:0;width:100%;height:160px;filter:drop-shadow(0 0 8px rgba(255,45,122,.5))}
+.murci{position:absolute;width:58px;animation:revolotea 6s ease-in-out infinite}
+.murci svg{width:100%;animation:aletea .32s steps(2) infinite}
+@keyframes aletea{50%{transform:scaleY(.6)}}
+@keyframes revolotea{50%{transform:translate(-30px,-18px)}}
+svg.encaje{position:absolute;left:0;bottom:0;width:100%;height:120px}
+
+/* mensaje de bienvenida de cada mundo (al entrar) */
+.hola{position:absolute;inset:0;display:grid;place-items:center;align-content:center;gap:10px;text-align:center;opacity:0;transition:opacity .5s .7s;pointer-events:none;padding:20px}
+body.kyo .arrecife .hola,body.namy .vampiland .hola{opacity:1}
+.arrecife .hola b{font-family:"Cherry Bomb One",sans-serif;font-weight:400;font-size:clamp(40px,7vw,88px);line-height:1;-webkit-text-stroke:10px var(--abisal);paint-order:stroke fill;text-shadow:0 8px 0 var(--abisal)}
+.arrecife .hola b span{color:var(--coral)}
+.arrecife .hola small{font-family:"Chakra Petch",monospace;font-weight:700;font-size:15px;letter-spacing:.18em;text-transform:uppercase;color:var(--abisal);background:var(--bioluz);padding:6px 16px;border-radius:999px}
+.vampiland .hola b{font-family:"Grenze Gotisch",serif;font-weight:700;font-size:clamp(44px,7.5vw,96px);line-height:1;text-shadow:0 0 30px rgba(255,45,122,.7),0 5px 0 #000}
+.vampiland .hola b span{color:var(--magenta)}
+.vampiland .hola small{font-family:"Pinyon Script",cursive;font-size:clamp(28px,3.4vw,40px);color:var(--rosa)}
+.cargando{width:min(280px,70vw);height:10px;border-radius:999px;overflow:hidden;margin-top:12px}
+.arrecife .cargando{background:var(--abisal);box-shadow:0 0 0 3px var(--perla),0 0 0 6px var(--abisal)}
+.vampiland .cargando{background:var(--noche);box-shadow:inset 0 0 0 1px rgba(255,45,122,.5)}
+.cargando i{display:block;height:100%;width:0}
+.arrecife .cargando i{background:linear-gradient(90deg,var(--bioluz),var(--aleta))}
+.vampiland .cargando i{background:linear-gradient(90deg,var(--magenta2),var(--magenta))}
+body.kyo .arrecife .cargando i,body.namy .vampiland .cargando i{animation:llena 2.4s 1s ease-in-out forwards}
+@keyframes llena{to{width:100%}}
+
+/* ---------- la puerta ---------- */
+.puerta{position:fixed;left:50%;top:50%;z-index:5;width:min(440px,calc(100vw - 32px));transform:translate(-50%,-50%);display:grid;gap:16px;justify-items:center;text-align:center;
+  padding:34px 30px 26px;border-radius:30px;background:linear-gradient(160deg,rgba(17,26,71,.96) 0%,rgba(28,14,52,.97) 50%,rgba(42,10,29,.96) 100%);
+  box-shadow:0 0 0 4px var(--perla),0 0 0 9px #0b0718,0 10px 0 9px #0b0718,0 30px 80px rgba(0,0,0,.5);
+  animation:aparece .7s var(--rebote) both;transition:transform .6s cubic-bezier(.7,0,.2,1),opacity .4s}
+@keyframes aparece{from{transform:translate(-50%,-42%) scale(.85);opacity:0}}
+body.kyo .puerta,body.namy .puerta{transform:translate(-50%,-50%) scale(.6);opacity:0;pointer-events:none}
+.puerta.tiembla{animation:tiembla .45s ease}
+@keyframes tiembla{20%,60%{transform:translate(calc(-50% - 10px),-50%)}40%,80%{transform:translate(calc(-50% + 10px),-50%)}}
+/* las dos marcas, juntas arriba */
+.sellos{display:flex;align-items:center;gap:14px}
+.sello{width:74px;height:74px;border-radius:22px;display:grid;place-items:center;padding:10px}
+.sello img{max-width:100%;max-height:100%;height:auto}
+.sello.k{background:radial-gradient(circle at 50% 40%,#1d2a6e,#0c1440 75%);box-shadow:0 0 0 3px var(--bioluz),0 0 18px rgba(111,227,240,.35);transform:rotate(-4deg)}
+.sello.n{background:radial-gradient(circle at 50% 40%,#4a0f31,#16040f 75%);box-shadow:0 0 0 3px var(--magenta),0 0 18px rgba(255,45,122,.4);transform:rotate(4deg)}
+.sellos .y{font-family:"Chakra Petch",monospace;font-weight:700;font-size:16px;color:#b9a9d6}
+.etiqueta{font-family:"Chakra Petch",monospace;font-weight:700;font-size:12.5px;letter-spacing:.2em;text-transform:uppercase;color:#d9cdf2}
+.puerta h1{margin:-6px 0 0;font-family:"Cherry Bomb One",sans-serif;font-weight:400;font-size:44px;line-height:1;-webkit-text-stroke:8px #0b0718;paint-order:stroke fill;text-shadow:0 6px 0 #0b0718}
+.puerta h1 .k{color:var(--bioluz)} .puerta h1 .n{color:var(--magenta)}
+.puerta p{margin:0;color:#d9d2ee;font-size:15px;line-height:1.5;max-width:34ch}
+.google{display:inline-flex;align-items:center;justify-content:center;gap:10px;width:100%;border:0;cursor:pointer;font:700 17px "Fredoka",sans-serif;color:#0b0718;background:var(--perla);
+  padding:14px 22px;border-radius:999px;box-shadow:0 0 0 3px #0b0718,0 6px 0 3px #0b0718;transition:transform .15s var(--rebote)}
+.google:hover{transform:translateY(-2px)}
+.google:active{transform:translateY(3px);box-shadow:0 0 0 3px #0b0718,0 3px 0 3px #0b0718}
+.google:disabled{cursor:progress;opacity:.85}
+.google .giro{width:18px;height:18px;border-radius:50%;border:3px solid rgba(11,7,24,.25);border-top-color:#0b0718;animation:gira .8s linear infinite}
+@keyframes gira{to{transform:rotate(360deg)}}
+.error{min-height:1.4em;font-weight:700;color:var(--coralp);font-size:14.5px}
+.pie{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;font-size:12.5px;color:#a99cc8}
+.pie span{padding:3px 10px;border-radius:999px;border:1px solid rgba(217,205,242,.2)}
+
+/* barra de la vista previa */
+.demo{position:fixed;left:0;right:0;margin:0 auto;width:max-content;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:9;display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center;max-width:calc(100vw - 24px);
+  padding:8px 10px;border-radius:18px;background:rgba(11,7,24,.88);border:1px dashed rgba(217,205,242,.35);font:600 12px "Chakra Petch",monospace;letter-spacing:.08em;color:#c9bde6;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.demo b{text-transform:uppercase;letter-spacing:.16em;padding:0 6px}
+.demo button{font:700 12.5px "Fredoka",sans-serif;letter-spacing:0;border:1px solid rgba(217,205,242,.3);background:transparent;color:var(--perla);border-radius:999px;padding:6px 12px;cursor:pointer}
+.demo button:hover{background:rgba(217,205,242,.12)}
+
+/* celular: las mitades van arriba (arrecife) y abajo (Vampiland) */
+@media (max-width:700px){
+  .arrecife{clip-path:polygon(0 0,100% 0,100% 44%,0 54%)}
+  .vampiland{clip-path:polygon(0 54%,100% 44%,100% 100%,0 100%)}
+  body.kyo .vampiland{clip-path:polygon(0 100%,100% 100%,100% 100%,0 100%)}
+  body.namy .arrecife{clip-path:polygon(0 0,100% 0,100% 0,0 0)}
+  .arrecife .logo{width:120px;left:16px;top:14px}
+  .vampiland .logo{width:150px;right:16px;top:auto;bottom:120px}
+  .aleta-agua{bottom:auto;top:30%}
+  .costura{display:none}
+  svg.encaje{height:44px}
+  svg.guirnalda{height:90px}
+  .puerta{top:47%;gap:12px;padding:22px 18px 16px}
+  .puerta h1{font-size:34px}
+  .puerta p{font-size:14px}
+  .sello{width:54px;height:54px;border-radius:18px}
+  .pie{display:none}
+  .demo{width:auto;left:8px;right:8px;flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;bottom:calc(8px + env(safe-area-inset-bottom,0px));scrollbar-width:none}
+  .demo::-webkit-scrollbar{display:none}
+  .demo b{display:none}
+  .demo button{white-space:nowrap}
+  .vampiland .logo{bottom:auto;top:calc(54% + 10px);right:auto;left:16px;width:140px;opacity:0}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="mundo arrecife" aria-hidden="true">
+  <div class="rejilla"></div>
+  <div id="burbujas"></div>
+  <img class="logo" src="marca/logo/kyosumi-isologo-decorado.svg" alt="" width="1000" height="837">
+  <div class="aleta-agua">
+    <svg class="ola" viewBox="0 0 880 40" preserveAspectRatio="none"><defs><linearGradient id="agua" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6FE3F0"/><stop offset="1" stop-color="#3A7BD5"/></linearGradient></defs><path d="M0 16 Q55 4 110 16 T220 16 T330 16 T440 16 T550 16 T660 16 T770 16 T880 16 V40 H0Z" fill="url(#agua)" stroke="#0A1030" stroke-width="6"/><path d="M0 16 Q55 4 110 16 T220 16 T330 16 T440 16 T550 16 T660 16 T770 16 T880 16" fill="none" stroke="#F5F3FB" stroke-width="3"/></svg>
+    <svg class="aleta" viewBox="0 0 40 34"><path d="M2 33C6 16 16 4 36 1c-6 9-7 20-3 32z" fill="#2B2F7A" stroke="#0A1030" stroke-width="5" stroke-linejoin="round"/><path d="M2 33C6 16 16 4 36 1c-6 9-7 20-3 32z" fill="#3A7BD5" stroke="#F5F3FB" stroke-width="2" stroke-linejoin="round"/></svg>
+  </div>
+  <canvas class="corales"></canvas>
+  <div class="hola"><b>¡Hola, <span>Kyo</span>!</b><small>Abriendo tu arrecife</small><div class="cargando"><i></i></div></div>
+</div>
+
+<div class="mundo vampiland" aria-hidden="true">
+  <div class="rombos"></div>
+  <div id="destellos"></div>
+  <svg class="guirnalda" id="guirnalda" viewBox="0 0 1440 160" preserveAspectRatio="none"></svg>
+  <img class="logo" src="espacios/namy/namy-logo.webp" alt="" width="900" height="365">
+  <div class="murci" style="right:24%;top:32%"><svg viewBox="0 0 40 24"><path d="M20 8c-2-5-8-7-12-6 2 2 3 4 2 6-3-1-6 0-8 2 3 1 5 3 5 6 4-3 9-4 13-2 4-2 9-1 13 2 0-3 2-5 5-6-2-2-5-3-8-2-1-2 0-4 2-6-4-1-10 1-12 6z" fill="#16040f" stroke="#ff2d7a" stroke-width="1.4" stroke-linejoin="round"/><path d="M17 3.5l1.2 3M23 3.5l-1.2 3" stroke="#ff2d7a" stroke-width="1.4" stroke-linecap="round"/><circle cx="18" cy="10" r="1.5" fill="#fff2f7"/><circle cx="22" cy="10" r="1.5" fill="#fff2f7"/></svg></div>
+  <div class="murci" style="right:9%;top:58%;width:42px;animation-delay:-3s"><svg viewBox="0 0 40 24"><path d="M20 8c-2-5-8-7-12-6 2 2 3 4 2 6-3-1-6 0-8 2 3 1 5 3 5 6 4-3 9-4 13-2 4-2 9-1 13 2 0-3 2-5 5-6-2-2-5-3-8-2-1-2 0-4 2-6-4-1-10 1-12 6z" fill="#16040f" stroke="#ff2d7a" stroke-width="1.4" stroke-linejoin="round"/><circle cx="18" cy="10" r="1.5" fill="#fff2f7"/><circle cx="22" cy="10" r="1.5" fill="#fff2f7"/></svg></div>
+  <svg class="encaje" id="encaje" viewBox="0 0 1440 120" preserveAspectRatio="none"></svg>
+  <div class="hola"><b>Bienvenida, <span>Namy</span></b><small>La reina ha despertado…</small><div class="cargando"><i></i></div></div>
+</div>
+<svg class="costura" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M62 0 L50 100" stroke="#F5F3FB" stroke-width=".5" vector-effect="non-scaling-stroke" style="stroke-width:5px"/><path d="M62 0 L50 100" stroke="#0b0718" vector-effect="non-scaling-stroke" style="stroke-width:2px"/></svg>
+
+<main class="puerta" id="puerta">
+  <div class="sellos" aria-hidden="true">
+    <span class="sello k"><img src="marca/logo/kyosumi-isotipo-color.svg" alt="" width="512" height="369"></span>
+    <span class="y">×</span>
+    <span class="sello n"><img src="espacios/namy/namy-isotipo.webp" alt="" width="512" height="388"></span>
+  </div>
+  <span class="etiqueta">Entrar a tu espacio</span>
+  <h1><span class="k">Shark</span> <span class="n">Studio</span></h1>
+  <p>Entra con tu cuenta de Google y se abrirá tu espacio: tu bot, tu IA, tus widgets y tus escenas.</p>
+  <button class="google" type="button" id="google">Entrar con Google</button>
+  <div class="error" id="error" role="alert"></div>
+  <div class="pie"><span>🦈 KyoSumi</span><span>🦇 Namy</span></div>
+</main>
+
+<div class="demo" role="group" aria-label="Simular la entrada (vista previa)">
+  <b>Vista previa · simular</b>
+  <button type="button" data-sim="kyo">Entra Kyo</button>
+  <button type="button" data-sim="namy">Entra Namy</button>
+  <button type="button" data-sim="no">Cuenta sin acceso</button>
+  <button type="button" data-sim="red">Sin conexión</button>
+  <button type="button" data-sim="reset">Volver a la puerta</button>
+</div>
+
+<script>
+(function () {
+  const $ = s => document.querySelector(s);
+  function semilla(s) { return () => { s = (s * 9301 + 49297) % 233280; return s / 233280; }; }
+  const r = semilla(4);
+  // burbujas (arrecife) y destellos (Vampiland) que suben
+  let h = '';
+  for (let i = 0; i < 12; i++) { const t = 8 + Math.round(r() * 16); h += '<i class="burbuja" style="left:' + (r() * 60).toFixed(1) + '%;width:' + t + 'px;height:' + t + 'px;animation-duration:' + (10 + r() * 10).toFixed(1) + 's;animation-delay:-' + (r() * 14).toFixed(1) + 's"></i>'; }
+  $('#burbujas').innerHTML = h; h = '';
+  for (let i = 0; i < 12; i++) { const t = 10 + Math.round(r() * 14); h += '<i class="destello" style="left:' + (45 + r() * 53).toFixed(1) + '%;width:' + t + 'px;height:' + t + 'px;animation-duration:' + (11 + r() * 10).toFixed(1) + 's;animation-delay:-' + (r() * 14).toFixed(1) + 's"></i>'; }
+  $('#destellos').innerHTML = h;
+  // guirnalda de perlas y encaje (Vampiland)
+  let g = '', x = 560, n = 0;
+  while (x < 1440) { const w = 220 + Math.round(r() * 80), c = 50 + Math.round(r() * 40); g += '<path d="M' + x + ' 0 Q' + (x + w / 2) + ' ' + c * 2 + ' ' + (x + w) + ' 0" fill="none" stroke="#fff2f7" stroke-width="6" stroke-linecap="round" stroke-dasharray="0 15"/>'; x += w; n++;
+    g += n % 2 ? '<g transform="translate(' + x + ' 12)"><path d="M-3 0h6v12h10v6H3v22h-6V18h-10v-6h10z" fill="#fff2f7"/></g>' : '<g transform="translate(' + x + ' 22)"><path d="M0-12 9 2 0 16-9 2z" fill="#3ff0c8"/></g>'; }
+  $('#guirnalda').innerHTML = g;
+  let a = '', p = ''; for (let i = 0; i < 1440; i += 72) { a += 'a36 36 0 0 1 72 0'; p += '<circle cx="' + i + '" cy="46" r="5" fill="#fff2f7"/>'; }
+  $('#encaje').innerHTML = '<path d="M0 120V46' + a + 'V120Z" fill="#16040f"/><path d="M0 46' + a + '" fill="none" stroke="#ff2d7a" stroke-width="4"/>' + p;
+  // corales de píxel (arrecife), creciendo desde abajo
+  const cv = $('canvas.corales');
+  function corales() {
+    const W = Math.round(innerWidth * .7), H = 150, P = 12, rr = semilla(7);
+    cv.width = W; cv.height = H; cv.style.width = W + 'px'; cv.style.height = H + 'px';
+    const c = cv.getContext('2d'), cols = ['#2B2F7A', '#3A7BD5', '#1b2466', '#FFB4A8']; c.clearRect(0, 0, W, H);
+    c.fillStyle = '#0A1030'; for (let i = 0; i < W; i += P) c.fillRect(i, H - P * (1 + Math.floor(rr() * 2)), P, H);
+    for (let i = 30; i < W; i += 60 + Math.floor(rr() * 70)) {
+      const col = cols[Math.floor(rr() * cols.length)], L = 3 + Math.floor(rr() * 6), x0 = i - i % P; let tip = 0; c.fillStyle = col;
+      for (let k = 0; k < L; k++) { const y = H - P - k * P; c.fillRect(x0, y, P, P); tip = y - P; if (k > 0 && rr() < .45) { const d = rr() < .5 ? -1 : 1; c.fillRect(x0 + d * P, y - P, P, P); } }
+      c.fillStyle = col === '#FFB4A8' ? '#F5F3FB' : '#6FE3F0'; c.fillRect(x0, tip, P, P);
+    }
+  }
+  corales(); addEventListener('resize', corales);
+
+  // ---------- simulación ----------
+  const btn = $('#google'), err = $('#error'), puerta = $('#puerta');
+  const ERR = { no: 'Esa cuenta de Google no tiene un espacio en Shark Studio.', red: 'No se pudo conectar. Revisa tu internet e inténtalo otra vez.' };
+  let siguiente = 'kyo';
+  function reset() { document.body.className = ''; err.textContent = ''; btn.disabled = false; btn.textContent = 'Entrar con Google'; }
+  function simular(que) {
+    reset();
+    btn.disabled = true; btn.innerHTML = '<span class="giro" aria-hidden="true"></span>Comprobando tu cuenta…';
+    setTimeout(() => {
+      if (que === 'kyo' || que === 'namy') { document.body.className = que; return; }
+      btn.disabled = false; btn.textContent = 'Entrar con Google'; err.textContent = ERR[que];
+      puerta.classList.remove('tiembla'); void puerta.offsetWidth; puerta.classList.add('tiembla');
+    }, 1100);
+  }
+  btn.addEventListener('click', () => simular(siguiente));
+  document.querySelectorAll('[data-sim]').forEach(b => b.addEventListener('click', () => {
+    const s = b.dataset.sim; if (s === 'reset') return reset();
+    if (s === 'kyo' || s === 'namy') siguiente = s;
+    simular(s);
+  }));
+  puerta.addEventListener('animationend', e => { if (e.animationName === 'tiembla') puerta.classList.remove('tiembla'); });
+})();
+</script>
+</body>
+</html>
