@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Namy · Regresando</title>
+<!-- Shark Studio · espacio de Namy · Escena de OBS «Regresando» · 1920×1080. Fuente de navegador de ese tamaño.
+     El chat va en otra fuente de navegador (overlays/chat.html?tema=namy) de 520×770, colocada en x=62, y=176.
+     ?guias=1 marca los huecos y ?demo=1 pone el chat de ejemplo dentro (solo para la vista previa).
+     La ventana de la derecha (880×495, en x=900, y=200) es para un video, clips o lo que quiera mostrar mientras vuelve.
+-->
+<link rel="stylesheet" href="escena.css">
+<script src="../pausa-obs.js"></script>
+</head>
+<body>
+<style>
+.frase{position:absolute;left:880px;top:50px;width:920px;text-align:center;font-family:var(--script);font-size:72px;line-height:1.3;color:var(--rosa);text-shadow:0 0 22px rgba(255,45,122,.6)}
+.marco.ventana::before{content:"✦";position:absolute;top:2px;left:50%;transform:translateX(-50%);font-size:24px;color:var(--magenta);text-shadow:0 0 12px var(--magenta)}
+</style>
+<div class="stage cielo" id="escena">
+  <div class="capa fondo"></div>
+  <div class="marco" style="left:52px;top:96px;width:540px;height:860px"><div class="rombos-chat"></div><div class="cab"><b>Chat</b></div><i data-cresta></i><i class="esq a" data-gema></i><i class="esq b" data-gema></i></div>
+  <div class="hueco chat" style="left:62px;top:176px;width:520px;height:770px">Chat<br>520 × 770</div>
+  <div class="frase">Su reina regresa en un momento</div>
+  <div class="marco ventana" style="--arco:46px;left:880px;top:170px;width:920px;height:545px"><i class="esq a" data-gema></i><i class="esq b" data-gema></i></div>
+  <div class="hueco ventana" style="left:900px;top:200px;width:880px;height:495px">Ventana<br>880 × 495</div>
+  <div class="hud fila" style="left:980px;top:770px;width:720px"><div class="l">Vuelve en</div><div class="n">05:00</div><div class="b"><i></i></div></div>
+</div>
+<script src="escena.js"></script>
+<script>
+escenaNamy(document.getElementById('escena'), {
+  cielo: true, murcis: 4,
+  mariposas: [[820, 760, 38], [1840, 760, 34], [700, 60, 32]],
+  cruces: [[660, 120], [760, 60]],
+  min: 5, ya: '¡Ya volvió!'
+});
+chatDemoNamy();
+</script>
+</body>
+</html>

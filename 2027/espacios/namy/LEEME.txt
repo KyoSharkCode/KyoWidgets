@@ -22,3 +22,14 @@ Widgets de OBS (overlays/namy/)
   config.js         el Supabase de SU proyecto (NamyWidgets). Está vacío a propósito: sin él
                     los widgets solo funcionan con &demo=1 y nunca leen los datos de Kyo.
 Su chat es el mismo de Kyo con el tema de Namy: overlays/chat.html?tema=namy
+
+Escenas de OBS (overlays/escenas/namy/), 1920×1080
+-------------------------------------------------
+  comenzando.html     antes de empezar: cuenta atrás de 5 min y frases que rotan
+  ya-regreso.html     BRB: cuenta atrás y el ataúd dormilón
+  regresando.html     «Su reina regresa en un momento»: chat, ventana de 880×495 (x=900, y=200) y cuenta atrás
+  just-chatting.html  chat a la izquierda; a la derecha el sitio de su modelo con el castillo de fondo
+  pantalla.html       va ENCIMA de la captura del juego: centro transparente, adornos en las esquinas
+El chat de las escenas es overlays/chat.html?tema=namy de 520×770 en x=62, y=176.
+?guias=1 marca los huecos y ?demo=1 pone el chat de ejemplo (solo vista previa).
+Todo el arte es propio de la marca (castillo, luna, murciélagos…); no usa el arte de su artista.

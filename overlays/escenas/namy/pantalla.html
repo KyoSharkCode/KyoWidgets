@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Namy · Pantalla</title>
+<!-- Shark Studio · espacio de Namy · Escena de OBS «Pantalla» · 1920×1080. Fuente de navegador de ese tamaño.
+     Va ENCIMA de la captura del juego o de la pantalla: el centro es transparente y solo lleva adornos en las esquinas.
+     La esquina de abajo a la derecha queda libre para su modelo. ?guias=1 marca la zona del juego (solo vista previa).
+-->
+<link rel="stylesheet" href="escena.css">
+<script src="../pausa-obs.js"></script>
+</head>
+<body>
+<style>
+.esquina{position:absolute;width:560px;height:260px;filter:drop-shadow(0 0 18px rgba(255,45,122,.45))}
+.esquina.ai{left:0;top:0} .esquina.ad{right:0;top:0;transform:scaleX(-1)} .esquina.bi{left:0;bottom:0;width:330px;height:153px;transform:scaleY(-1)}
+.murci-fijo{position:absolute;width:86px;animation:posa 4s ease-in-out infinite}
+.murci-fijo svg{width:100%;animation:aletea .5s steps(2) infinite}
+</style>
+<div class="stage" id="escena">
+  <div class="hueco" style="left:0;top:0;width:1920px;height:1080px">Captura del juego o de la pantalla<br>(debajo de esta fuente)</div>
+  <svg class="esquina ai" viewBox="0 0 560 260" aria-hidden="true">
+    <defs><linearGradient id="cuña1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3a0c28"/><stop offset="1" stop-color="#16040f"/></linearGradient></defs>
+    <path d="M0 0H360C300 14 270 40 214 52 140 68 84 84 58 150 46 182 30 214 0 260Z" fill="url(#cuña1)" stroke="#ff2d7a" stroke-width="4" stroke-linejoin="round"/>
+    <path d="M0 0H300C250 12 226 30 180 40 120 52 70 70 48 120 38 144 24 168 0 200" fill="none" stroke="rgba(255,211,228,.35)" stroke-width="3" stroke-dasharray="1 12" stroke-linecap="round"/>
+    <g transform="translate(250 64)"><path d="M10 0 20 16 10 32 0 16z" fill="#3ff0c8"/><path d="M10 0 20 16H10z" fill="#9ffbe4"/></g>
+    <g transform="translate(296 44) scale(.75)"><path d="M10 0 20 16 10 32 0 16z" fill="#3ff0c8"/><path d="M10 0 20 16H10z" fill="#9ffbe4"/></g>
+    <g transform="translate(30 210) scale(.8)"><path d="M10 0 20 16 10 32 0 16z" fill="#3ff0c8"/><path d="M10 0 20 16H10z" fill="#9ffbe4"/></g>
+  </svg>
+  <svg class="esquina ad" viewBox="0 0 560 260" aria-hidden="true">
+    <defs><linearGradient id="cuña2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3a0c28"/><stop offset="1" stop-color="#16040f"/></linearGradient></defs>
+    <path d="M0 0H360C300 14 270 40 214 52 140 68 84 84 58 150 46 182 30 214 0 260Z" fill="url(#cuña2)" stroke="#ff2d7a" stroke-width="4" stroke-linejoin="round"/>
+    <path d="M0 0H300C250 12 226 30 180 40 120 52 70 70 48 120 38 144 24 168 0 200" fill="none" stroke="rgba(255,211,228,.35)" stroke-width="3" stroke-dasharray="1 12" stroke-linecap="round"/>
+    <g transform="translate(250 64)"><path d="M10 0 20 16 10 32 0 16z" fill="#3ff0c8"/><path d="M10 0 20 16H10z" fill="#9ffbe4"/></g>
+    <g transform="translate(296 44) scale(.75)"><path d="M10 0 20 16 10 32 0 16z" fill="#3ff0c8"/><path d="M10 0 20 16H10z" fill="#9ffbe4"/></g>
+    <g transform="translate(30 210) scale(.8)"><path d="M10 0 20 16 10 32 0 16z" fill="#3ff0c8"/><path d="M10 0 20 16H10z" fill="#9ffbe4"/></g>
+  </svg>
+  <svg class="esquina bi" viewBox="0 0 560 260" aria-hidden="true">
+    <defs><linearGradient id="cuña3" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3a0c28"/><stop offset="1" stop-color="#16040f"/></linearGradient></defs>
+    <path d="M0 0H360C300 14 270 40 214 52 140 68 84 84 58 150 46 182 30 214 0 260Z" fill="url(#cuña3)" stroke="#ff2d7a" stroke-width="4" stroke-linejoin="round"/>
+    <path d="M0 0H300C250 12 226 30 180 40 120 52 70 70 48 120 38 144 24 168 0 200" fill="none" stroke="rgba(255,211,228,.35)" stroke-width="3" stroke-dasharray="1 12" stroke-linecap="round"/>
+    <g transform="translate(250 64)"><path d="M10 0 20 16 10 32 0 16z" fill="#3ff0c8"/><path d="M10 0 20 16H10z" fill="#9ffbe4"/></g>
+    <g transform="translate(296 44) scale(.75)"><path d="M10 0 20 16 10 32 0 16z" fill="#3ff0c8"/><path d="M10 0 20 16H10z" fill="#9ffbe4"/></g>
+    <g transform="translate(30 210) scale(.8)"><path d="M10 0 20 16 10 32 0 16z" fill="#3ff0c8"/><path d="M10 0 20 16H10z" fill="#9ffbe4"/></g>
+  </svg>
+  <img class="logo" src="../../../2027/espacios/namy/namy-logo.webp" alt="Namy" width="900" height="365" style="width:250px;left:26px;top:14px">
+  <div class="murci-fijo" style="right:230px;top:58px"><i data-murci></i></div>
+</div>
+<script src="escena.js"></script>
+<script>
+escenaNamy(document.getElementById('escena'), {
+  mariposas: [[440, 120, 36], [1450, 140, 32], [250, 960, 32]],
+  cruces: [[1700, 70], [1780, 120]]
+});
+</script>
+</body>
+</html>
