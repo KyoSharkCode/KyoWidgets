@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Namy · Música</title>
+<meta name="robots" content="noindex">
+<!--
+  Shark Studio · espacio de Namy · Música (Spotify) · Fuente de navegador para OBS de 660×220 (multiplícalo por «escala»).
+  La canción en un marco gótico: la portada dentro de un espejo con arco y una gema, el título en letra gótica,
+  la barra de la canción como una fila de corazoncitos y un vitral que es el ecualizador.
+  Lee la canción de la función «spotify-now-playing» de SU proyecto (config.js de esta carpeta); sin él, solo funciona con demo=1.
+  Parámetros:
+    modo       siempre | cambio                  segundos  cuánto se ve al cambiar de canción (modo cambio, 12)
+    etiqueta   texto de arriba ("Sonando en Vampiland")   escala    0.5 … 2
+    demo=1     canciones de ejemplo (vista previa)
+-->
+<script src="config.js"></script>
+<script src="../sondeo.js"></script>
+<style>
+@font-face{font-family:"Grenze Gotisch";font-weight:700;font-display:block;src:url(../../2027/espacios/namy/fuentes/grenze-gotisch-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:"Pinyon Script";font-weight:400;font-display:block;src:url(../../2027/espacios/namy/fuentes/pinyon-script-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"Nunito";font-weight:700;font-display:block;src:url(../../2027/espacios/namy/fuentes/nunito-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:"Nunito";font-weight:800;font-display:block;src:url(../../2027/espacios/namy/fuentes/nunito-latin-800-normal.woff2) format("woff2")}
+:root{--noche:#16040f;--vino:#2a0a1d;--vino2:#3a0c28;--borde:#6b1745;--magenta:#ff2d7a;--magenta2:#d8125f;--rosa:#ffd3e4;--perla:#fff2f7;--menta:#3ff0c8;--tenue:#c88aa6;--sobre:#2a0618;
+  --gotica:"Grenze Gotisch",Georgia,serif;--script:"Pinyon Script",cursive;--texto:"Nunito",system-ui,sans-serif;--rebote:cubic-bezier(.34,1.56,.64,1)}
+*{box-sizing:border-box}
+html,body{margin:0;background:transparent;overflow:hidden}
+[hidden]{display:none!important}
+#w{position:relative;width:660px;height:220px;font-family:var(--texto);font-weight:700;color:var(--perla);transition:transform .55s var(--rebote),opacity .4s ease}
+#w.oculto{transform:translateY(30px) scale(.85);opacity:0}
+#w.entra{animation:entra .6s var(--rebote) both}
+@keyframes entra{from{transform:translateY(30px) scale(.85);opacity:0}}
+.tarjeta{position:absolute;left:14px;top:16px;width:632px;height:188px;border-radius:44px 44px 18px 18px;background:linear-gradient(180deg,rgba(74,15,49,.95),rgba(42,10,29,.96));border:2px solid var(--magenta2);
+  box-shadow:0 0 0 4px rgba(22,4,15,.92),0 0 26px rgba(255,45,122,.3),inset 0 0 0 1px rgba(255,211,228,.08)}
+.tarjeta::before{content:"✦";position:absolute;top:6px;left:50%;transform:translateX(-50%);font-size:16px;line-height:1;color:var(--magenta);text-shadow:0 0 10px var(--magenta);z-index:2}
+.colg{position:absolute;right:120px;top:0;width:110px;height:60px;pointer-events:none;opacity:.8}
+.espejo{position:absolute;left:30px;top:26px;width:124px;height:140px;border-radius:62px 62px 14px 14px;padding:5px;background:linear-gradient(180deg,var(--magenta),var(--magenta2));box-shadow:0 0 0 3px #16040f,0 0 18px rgba(255,45,122,.45)}
+.portada{width:100%;height:100%;border-radius:57px 57px 10px 10px;background:radial-gradient(circle at 50% 35%,#7a0d3c,#2a0a1d 70%) center/cover;overflow:hidden}
+.portada.con{background-size:cover}
+.gema{position:absolute;left:50%;bottom:-11px;width:16px;height:24px;transform:translateX(-50%);filter:drop-shadow(0 0 6px var(--menta))}
+.txt{position:absolute;left:180px;top:40px;width:330px;display:grid;gap:3px}
+.lbl{display:flex;align-items:center;gap:8px;font-family:var(--texto);font-weight:800;font-size:12.5px;letter-spacing:.2em;color:var(--rosa);text-transform:uppercase}
+.lbl::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--menta);box-shadow:0 0 8px var(--menta)}
+#w:not(.sonando) .lbl::before{background:var(--borde);box-shadow:none}
+.marco{overflow:hidden;padding:2px 0}
+.t{display:inline-block;font-family:var(--gotica);font-weight:700;font-size:34px;line-height:1.05;color:var(--perla);text-shadow:0 0 14px rgba(255,45,122,.55),0 2px 0 #000;white-space:nowrap}
+.t.largo{animation:desliza var(--tt,10s) ease-in-out infinite alternate}
+@keyframes desliza{0%,15%{transform:translateX(0)}85%,100%{transform:translateX(var(--d,0))}}
+.a{font-family:var(--script);font-size:26px;line-height:1.15;color:var(--rosa);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.px{display:flex;align-items:center;gap:10px;margin-top:6px}
+.cuad{display:flex;gap:4px}
+.cuad i{width:11px;height:10px;background:rgba(255,211,228,.18);clip-path:path("M5.5 10 0.8 5.3A2.8 2.8 0 0 1 5.5 1.4a2.8 2.8 0 0 1 4.7 3.9z")}
+.cuad i.on{background:var(--magenta);filter:drop-shadow(0 0 3px var(--magenta))}
+.tm{font-family:var(--texto);font-weight:800;font-size:13.5px;color:var(--rosa);font-variant-numeric:tabular-nums;white-space:nowrap}
+/* vitral: el ecualizador dentro de una ventana gótica */
+.vitral{position:absolute;right:30px;top:30px;width:78px;height:132px;border-radius:39px 39px 8px 8px;background:rgba(22,4,15,.7);box-shadow:inset 0 0 0 2px var(--magenta2),0 0 14px rgba(255,45,122,.3);display:grid;align-content:end;justify-items:center;padding:0 10px 12px;overflow:hidden}
+.barras{display:flex;align-items:flex-end;gap:4px;height:70px}
+.barras b{width:6px;height:30%;border-radius:3px 3px 1px 1px;background:linear-gradient(180deg,var(--rosa),var(--magenta))}
+.barras b:nth-child(4n){background:linear-gradient(180deg,#b8fff0,var(--menta))}
+#w.sonando .barras b{animation:eq 1s ease-in-out infinite}
+.num{display:none}
+.mariposa{position:absolute;width:18px;height:18px;fill:var(--magenta);filter:drop-shadow(0 0 5px var(--magenta));opacity:.8;animation:flota 6s ease-in-out infinite}
+@keyframes flota{50%{transform:translate(6px,-8px) rotate(8deg)}}
+@keyframes eq{0%,100%{height:25%}50%{height:100%}}
+@media (prefers-reduced-motion:reduce){#w *{animation:none!important}}
+</style>
+<script src="../escenas/pausa-obs.js"></script>
+</head>
+<body>
+<div id="w" class="oculto"></div>
+<script>
+(function () {
+  const q = new URLSearchParams(location.search), w = document.getElementById('w');
+  const modo = q.get('modo') === 'cambio' ? 'cambio' : 'siempre';
+  const seg = Math.max(3, Number(q.get('segundos')) || 12);
+  const etiqueta = q.get('etiqueta') || 'Sonando en Vampiland';
+  const esc = Math.min(2, Math.max(0.5, Number(q.get('escala')) || 1));
+  if (esc !== 1) document.documentElement.style.zoom = esc;
+
+  w.innerHTML =
+    '<div class="tarjeta"></div>' +
+    '<svg class="colg" viewBox="0 0 110 60" aria-hidden="true"><g fill="none" stroke="#fff2f7" stroke-width="2" stroke-dasharray="1 6" stroke-linecap="round"><path d="M20 0v34"/><path d="M80 0v22"/></g><g fill="#fff2f7"><path d="M18.5 34h3v5h5v3h-5v10h-3V42h-5v-3h5z"/><path d="M78.5 22h3v5h5v3h-5v10h-3V30h-5v-3h5z"/></g></svg>' +
+    '<div class="espejo"><div class="portada" data-portada></div><svg class="gema" viewBox="0 0 20 32" aria-hidden="true"><path d="M10 0 20 16 10 32 0 16z" fill="#3ff0c8"/><path d="M10 0 20 16H10z" fill="#9ffbe4"/><path d="M10 32 0 16h10z" fill="#1f9e84"/></svg></div>' +
+    '<svg class="mariposa" style="left:146px;top:12px;width:28px;height:28px" viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="7.5" cy="8.5" rx="5.5" ry="6" transform="rotate(-25 7.5 8.5)"/><ellipse cx="16.5" cy="8.5" rx="5.5" ry="6" transform="rotate(25 16.5 8.5)"/><ellipse cx="8.6" cy="16.6" rx="3.4" ry="4.2" transform="rotate(25 8.6 16.6)"/><ellipse cx="15.4" cy="16.6" rx="3.4" ry="4.2" transform="rotate(-25 15.4 16.6)"/><rect x="11.2" y="5.5" width="1.6" height="14" rx=".8" fill="#2a0618"/></svg>' +
+    '<svg class="mariposa" style="left:508px;top:156px;width:20px;height:20px;animation-delay:-3s" viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="7.5" cy="8.5" rx="5.5" ry="6" transform="rotate(-25 7.5 8.5)"/><ellipse cx="16.5" cy="8.5" rx="5.5" ry="6" transform="rotate(25 16.5 8.5)"/><ellipse cx="8.6" cy="16.6" rx="3.4" ry="4.2" transform="rotate(25 8.6 16.6)"/><ellipse cx="15.4" cy="16.6" rx="3.4" ry="4.2" transform="rotate(-25 15.4 16.6)"/><rect x="11.2" y="5.5" width="1.6" height="14" rx=".8" fill="#2a0618"/></svg>' +
+    '<div class="txt"><div class="lbl" data-etq></div><div class="marco"><span class="t" data-t></span></div><div class="a" data-a></div>' +
+    '<div class="px"><div class="cuad" data-q>' + '<i></i>'.repeat(14) + '</div><div class="tm" data-tm>0:00 / 0:00</div></div></div>' +
+    '<div class="vitral"><div class="barras">' + [0, .3, .6, .15, .45, .8, .25].map(d => '<b style="animation-delay:-' + d + 's"></b>').join('') + '</div><div class="num" data-num>Nº 0001</div></div>';
+
+  const $ = s => w.querySelector('[data-' + s + ']');
+  const cuad = [...w.querySelectorAll('[data-q] i')];
+  let actual = null, base = 0, baseAt = 0, playing = false, ocultarT = null, numero = 1;
+  const fmt = ms => { const s = Math.max(0, Math.floor(ms / 1000)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+  function mostrar(v) { clearTimeout(ocultarT); w.classList.remove('oculto'); if (v === 'cambio') ocultarT = setTimeout(() => w.classList.add('oculto'), seg * 1000); }
+  function ocultarW() { clearTimeout(ocultarT); w.classList.add('oculto'); }
+
+  function pintarCancion(d) {
+    const t = $('t'); t.textContent = d.title || ''; $('a').textContent = d.artist || '';
+    const p = $('portada'); p.style.backgroundImage = d.cover ? 'url("' + d.cover + '")' : ''; p.classList.toggle('con', !!d.cover);
+    $('num').textContent = 'Nº ' + String(numero++).padStart(4, '0');
+    t.classList.remove('largo');
+    requestAnimationFrame(() => { const hueco = t.parentElement.clientWidth, ancho = t.scrollWidth;
+      if (ancho > hueco) { t.style.setProperty('--d', (hueco - ancho) + 'px'); t.style.setProperty('--tt', Math.max(8, (ancho - hueco) / 25 + 6) + 's'); t.classList.add('largo'); } });
+    w.classList.remove('entra'); void w.offsetWidth; w.classList.add('entra');
+  }
+  function recibir(d) {
+    if (!d || !d.ok) { if (d && d.error) console.warn('Namy música:', d.error); ocultarW(); return; }
+    if (!d.title) { ocultarW(); return; }
+    const cambio = !actual || actual.id !== d.id || actual.title !== d.title;
+    playing = !!d.playing; w.classList.toggle('sonando', playing);
+    $('etq').textContent = playing ? etiqueta : 'En pausa';
+    base = d.progress_ms || 0; baseAt = Date.now(); actual = d;
+    if (cambio) { pintarCancion(d); mostrar(modo); }
+    else if (modo === 'siempre' && playing) mostrar('siempre');
+    if (!playing && modo === 'siempre') { clearTimeout(ocultarT); ocultarT = setTimeout(ocultarW, 4000); }
+  }
+  setInterval(() => {
+    if (!actual) return;
+    const dur = actual.duration_ms || 1, p = Math.min(dur, base + (playing ? Date.now() - baseAt : 0)), on = Math.round(p / dur * cuad.length);
+    $('tm').textContent = fmt(p) + ' / ' + fmt(dur);
+    cuad.forEach((c, i) => c.classList.toggle('on', i < on));
+  }, 250);
+
+  const EJ = [
+    { id: 'a', title: 'Vals de medianoche', artist: 'Artista de ejemplo', duration_ms: 214000 },
+    { id: 'b', title: 'Un título de canción bastante largo para ver cómo se desliza', artist: 'Otra artista', duration_ms: 187000 },
+    { id: 'c', title: 'Copa de vino', artist: 'Banda de prueba', duration_ms: 241000 }
+  ];
+  let k = 0;
+  const ejemplo = () => { const s = EJ[k++ % EJ.length]; recibir(Object.assign({ ok: true, playing: true, progress_ms: 30000 + Math.random() * 60000, cover: null }, s)); };
+  // sonando: cada 10 s, o justo cuando debería acabar la canción si es antes; en pausa: cada 20 s
+  function cada() { if (!actual || !playing) return 20000; const queda = (actual.duration_ms || 0) - (base + Date.now() - baseAt); return Math.max(3000, Math.min(10000, queda + 1500)); }
+  window.addEventListener('message', e => { if (e.data && e.data.type === 'kyo-test' && e.data.accion === 'cancion') ejemplo(); });
+  if (q.get('demo') === '1') { ejemplo(); setInterval(ejemplo, 15000); }
+  else if ((window.KYO || {}).SUPABASE_URL) KyoSondeo.bucle(async () => { const d = await KyoSondeo.pedir('spotify-now-playing', null, 4000); if (d) recibir(d); }, cada);
+})();
+</script>
+</body>
+</html>
