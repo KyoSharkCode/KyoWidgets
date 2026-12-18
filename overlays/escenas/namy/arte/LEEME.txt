@@ -1,0 +1,7 @@
+Arte de Namy para sus escenas (© Namy). Solo se usa el que ella entregue.
+
+  comenzando.png   su personaje para «Comenzando» (PNG con fondo transparente, unos 1000 px de alto)
+  ya-regreso.png   su personaje para «Ya regreso» (PNG transparente, unos 900 px de alto)
+
+Va a la derecha, delante del rosetón. Si el archivo no está, la escena funciona igual:
+en «Comenzando» se ve solo el rosetón y en «Ya regreso» sale el ataúd dormilón.

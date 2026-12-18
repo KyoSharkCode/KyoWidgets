@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Namy · Pantalla</title>
+<!-- Shark Studio · espacio de Namy · Escena de OBS «Pantalla» · 1920×1080. Fuente de navegador de ese tamaño.
+     Va ENCIMA de la captura del juego o de la pantalla: el centro es transparente. Lleva un marco fino,
+     medio rosetón en tres esquinas, la guirnalda de perlas arriba y el logo; la esquina de abajo a la
+     derecha queda libre para su modelo. ?guias=1 marca la zona del juego (solo vista previa).
+-->
+<link rel="stylesheet" href="escena.css">
+<script src="../pausa-obs.js"></script>
+<style>
+.borde{position:absolute;inset:0;border:4px solid var(--magenta2);box-shadow:inset 0 0 0 1px rgba(255,211,228,.25),inset 0 0 30px rgba(255,45,122,.4)}
+.borde .esq{position:absolute;width:26px;height:40px;filter:drop-shadow(0 0 8px var(--menta))}
+.murci-fijo{position:absolute;width:80px;animation:posa 4s ease-in-out infinite}
+.murci-fijo svg{width:100%;animation:aletea .5s steps(2) infinite}
+.roseton{opacity:.7}
+</style>
+</head>
+<body>
+<div class="stage" id="escena">
+  <div class="hueco" style="left:0;top:0;width:1920px;height:1080px">Captura del juego o de la pantalla<br>(debajo de esta fuente)</div>
+  <div class="capa fondo"></div>
+  <div class="borde"><i class="esq" data-gema style="left:10px;top:50%;margin-top:-20px"></i><i class="esq" data-gema style="right:10px;top:50%;margin-top:-20px"></i><i class="esq" data-gema style="left:50%;bottom:10px;margin-left:-13px"></i></div>
+  <img class="logo" src="../../../2027/espacios/namy/namy-logo.webp" alt="Namy" width="900" height="365" style="width:250px;left:30px;top:30px">
+  <div class="murci-fijo" style="right:70px;top:70px"><i data-murci></i></div>
+</div>
+<script src="escena.js"></script>
+<script>
+escenaNamy(document.getElementById('escena'), {
+  rosetones: [{ x: 0, y: 0, d: 620 }, { x: 1920, y: 0, d: 620 }, { x: 0, y: 1080, d: 440 }],
+  guirnalda: .35, semilla: 3,
+  mariposas: [[330, 150, 30], [1700, 170, 28], [150, 930, 26]]
+});
+</script>
+</body>
+</html>

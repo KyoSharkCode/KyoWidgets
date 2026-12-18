@@ -1,0 +1,104 @@
+/* Escenas de OBS de Namy · estilos comunes. El fondo es de ambiente, no un paisaje: degradado vino con luz
+   magenta, retícula de rombos, un rosetón gótico de vitral como halo, niebla, destellos que suben, encaje de
+   perlas abajo y guirnaldas de perlas arriba. Encima, su arte (si está en arte/), murciélagos y mariposas.
+   Cada escena es un .stage de 1920×1080. */
+@font-face{font-family:"Grenze Gotisch";font-weight:700;font-display:block;src:url(../../../2027/espacios/namy/fuentes/grenze-gotisch-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:"Pinyon Script";font-weight:400;font-display:block;src:url(../../../2027/espacios/namy/fuentes/pinyon-script-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"Nunito";font-weight:700;font-display:block;src:url(../../../2027/espacios/namy/fuentes/nunito-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:"Nunito";font-weight:800;font-display:block;src:url(../../../2027/espacios/namy/fuentes/nunito-latin-800-normal.woff2) format("woff2")}
+:root{
+  --noche:#16040f; --vino:#2a0a1d; --vino2:#3a0c28; --borde:#6b1745; --magenta:#ff2d7a; --magenta2:#d8125f;
+  --rosa:#ffd3e4; --perla:#fff2f7; --menta:#3ff0c8; --tenue:#c88aa6; --sobre:#2a0618;
+  --gotica:"Grenze Gotisch",Georgia,serif; --script:"Pinyon Script",cursive; --texto:"Nunito",system-ui,sans-serif;
+  --rebote:cubic-bezier(.34,1.56,.64,1);
+}
+html,body{margin:0;background:transparent;overflow:hidden}
+*{box-sizing:border-box}
+.stage{position:relative;width:1920px;height:1080px;overflow:hidden;color:var(--perla);font-family:var(--texto)}
+.stage.cielo{background:linear-gradient(180deg,#12030c 0%,#1f0616 40%,#2a0a1d 75%,#33091f 100%)}
+.capa{position:absolute;inset:0;pointer-events:none}
+
+/* retícula de rombos de su banner, muy tenue */
+.rombos{position:absolute;inset:0;background:repeating-linear-gradient(45deg,rgba(255,45,122,.05) 0 1px,transparent 1px 46px),repeating-linear-gradient(-45deg,rgba(255,45,122,.05) 0 1px,transparent 1px 46px);-webkit-mask-image:linear-gradient(180deg,#000 0,transparent 70%);mask-image:linear-gradient(180deg,#000 0,transparent 70%)}
+.estrella{position:absolute;width:var(--s);height:var(--s);background:var(--perla);clip-path:polygon(50% 0,60% 40%,100% 50%,60% 60%,50% 100%,40% 60%,0 50%,40% 40%);animation:titila var(--d) ease-in-out var(--del) infinite}
+.estrella.p{border-radius:50%;clip-path:none}
+/* luz principal (como el brillo del agua en las escenas de Kyo): la pone cada escena con --lx/--ly */
+.luz{position:absolute;inset:0;background:radial-gradient(1100px 760px at var(--lx,70%) var(--ly,45%),rgba(255,45,122,.30),rgba(216,18,95,.12) 40%,transparent 70%),radial-gradient(700px 420px at 12% 100%,rgba(63,240,200,.07),transparent 70%)}
+.rayos{position:absolute;inset:-10% 10% 30% 30%;background:conic-gradient(from 195deg at 60% 0%,transparent 0 8deg,rgba(255,211,228,.07) 12deg,transparent 20deg,rgba(255,211,228,.05) 28deg,transparent 38deg,rgba(255,211,228,.04) 46deg,transparent 56deg);filter:blur(8px)}
+.roseton{position:absolute;opacity:.5;-webkit-mask-image:radial-gradient(circle,#000 30%,rgba(0,0,0,.55) 55%,transparent 72%);mask-image:radial-gradient(circle,#000 30%,rgba(0,0,0,.55) 55%,transparent 72%)}
+.roseton svg{display:block;width:100%;height:100%;overflow:visible}
+.roseton .gira{animation:gira 140s linear infinite}
+.roseton .gira-al-reves{animation:gira 90s linear infinite reverse}
+.niebla{position:absolute;border-radius:50%;filter:blur(50px);background:rgba(255,45,122,.16);animation:deriva 26s ease-in-out infinite alternate}
+.niebla.n1{width:900px;height:220px;left:-100px;bottom:40px}
+.niebla.n2{width:1000px;height:240px;left:700px;bottom:10px;background:rgba(255,211,228,.10);animation-duration:34s;animation-delay:-10s}
+.niebla.n3{width:700px;height:200px;left:1400px;bottom:70px;animation-duration:30s;animation-delay:-18s}
+.sube{position:absolute;width:var(--s);height:var(--s);background:var(--rosa);opacity:0;clip-path:polygon(50% 0,60% 40%,100% 50%,60% 60%,50% 100%,40% 60%,0 50%,40% 40%);filter:drop-shadow(0 0 6px var(--magenta));animation:subir var(--d) linear var(--del) infinite}
+.sube.cor{background:none;clip-path:none;width:auto;height:auto;font-size:var(--s);line-height:1;color:var(--magenta)}
+.sube.cor::before{content:"♥"}
+svg.encaje{position:absolute;left:0;bottom:0;width:1920px;height:150px;filter:drop-shadow(0 -6px 20px rgba(255,45,122,.3))}
+svg.guirnalda{position:absolute;left:0;top:0;width:1920px;height:220px;overflow:visible;filter:drop-shadow(0 0 8px rgba(255,45,122,.5))}
+/* el arte de Namy (personaje): como el render de Kyo, abajo y respirando */
+.pj{position:absolute;bottom:0;height:auto;transform-origin:50% 100%;animation:respira 6s ease-in-out infinite;filter:drop-shadow(0 0 40px rgba(255,45,122,.35))}
+
+/* bichitos */
+.murci{position:absolute;left:0;top:0;width:var(--w);height:auto;animation:vuela var(--d) linear var(--del) infinite;offset-rotate:0deg}
+.murci svg{display:block;width:100%;height:auto;animation:aletea .32s steps(2) infinite;transform-origin:50% 40%}
+.mariposa{position:absolute;width:var(--s);height:var(--s);fill:var(--magenta);filter:drop-shadow(0 0 7px var(--magenta));opacity:.85;animation:flota var(--d) ease-in-out var(--del) infinite}
+svg.cruz{position:absolute;top:0;z-index:1;overflow:visible;transform-origin:50% 0;animation:mece 6s ease-in-out var(--del,0s) infinite}
+
+.logo{position:absolute;height:auto;filter:drop-shadow(0 0 24px rgba(255,45,122,.45));animation:posa 6s ease-in-out infinite}
+
+/* escenas de espera: texto, contador */
+.txt{position:absolute;display:grid;gap:18px;justify-items:start}
+.redes{display:flex;align-items:center;gap:16px;font-family:var(--texto);font-weight:800;font-size:22px;letter-spacing:.2em;color:var(--rosa);text-transform:uppercase}
+.usr{font-weight:800;font-size:26px;letter-spacing:.02em;text-transform:none;color:var(--sobre);background:var(--magenta);padding:6px 22px;border-radius:999px;box-shadow:0 0 0 4px var(--noche),0 0 24px rgba(255,45,122,.55)}
+.tit{margin:0;display:grid;font-family:var(--gotica);font-weight:700;font-size:150px;line-height:.95;color:var(--perla);text-shadow:0 0 34px rgba(255,45,122,.7),0 6px 0 var(--noche)}
+.tit .c{font-family:var(--script);font-weight:400;font-size:76px;line-height:1.25;color:var(--rosa);text-shadow:0 0 20px rgba(255,45,122,.55);padding-left:10px}
+.subt{margin:0;display:flex;align-items:center;gap:14px;font-family:var(--texto);font-weight:700;font-size:32px;color:var(--rosa)}
+.subt .gema{width:22px;height:34px;flex:none;filter:drop-shadow(0 0 8px var(--menta))}
+.subt .linea{transition:opacity .4s ease,transform .4s ease}
+.subt .linea.fuera{opacity:0;transform:translateY(8px)}
+.hud{position:relative;width:470px;padding:30px 32px 26px;border-radius:120px 120px 22px 22px;background:linear-gradient(180deg,rgba(74,15,49,.92),rgba(42,10,29,.94));border:3px solid var(--magenta2);box-shadow:0 0 0 6px rgba(22,4,15,.9),0 0 34px rgba(255,45,122,.35);text-align:center;margin-top:8px}
+.hud::before{content:"✦";position:absolute;top:8px;left:50%;transform:translateX(-50%);font-size:22px;color:var(--magenta);text-shadow:0 0 12px var(--magenta)}
+.hud .l{font-weight:800;font-size:19px;letter-spacing:.24em;color:var(--rosa);text-transform:uppercase;margin-top:10px}
+.hud .n{font-family:var(--gotica);font-weight:700;font-size:110px;line-height:1;color:var(--perla);text-shadow:0 0 22px rgba(255,45,122,.6);font-variant-numeric:tabular-nums;min-height:110px;display:flex;align-items:center;justify-content:center}
+.hud .n.ya{font-size:62px;white-space:nowrap;animation:pop .6s var(--rebote) both}
+.hud .b{height:14px;border-radius:7px;background:var(--noche);box-shadow:inset 0 0 0 2px rgba(255,45,122,.35);overflow:hidden;margin-top:12px}
+.hud .b i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--magenta2),var(--magenta) 70%,var(--menta));transition:width 1s linear}
+/* contador en una fila (para escenas con más cosas) */
+.hud.fila{width:auto;display:grid;grid-template-columns:auto auto 1fr;align-items:center;gap:22px;padding:16px 30px;border-radius:60px}
+.hud.fila::before{display:none}
+.hud.fila .l{margin:0}
+.hud.fila .n{font-size:64px;min-height:0}
+.hud.fila .n.ya{font-size:44px}
+.hud.fila .b{margin:0;min-width:200px}
+
+/* marcos góticos (chat y ventana): arco arriba, gemas menta en las esquinas, murciélago con gema de cresta */
+.marco{position:absolute;border-radius:var(--arco,110px) var(--arco,110px) 26px 26px;background:rgba(22,4,15,.84);border:3px solid var(--magenta2);box-shadow:0 0 0 7px rgba(22,4,15,.92),0 0 40px rgba(255,45,122,.35),inset 0 0 0 1px rgba(255,211,228,.08)}
+.marco.claro{background:transparent}
+.marco .cab{position:absolute;left:0;right:0;top:0;height:80px;display:flex;align-items:flex-end;justify-content:center;padding-bottom:10px;border-bottom:2px solid rgba(255,45,122,.25)}
+.marco .cab b{font-family:var(--gotica);font-weight:700;font-size:42px;line-height:1;color:var(--perla);text-shadow:0 0 16px rgba(255,45,122,.6)}
+.marco .esq{position:absolute;width:26px;height:40px;filter:drop-shadow(0 0 8px var(--menta))}
+.marco .esq.a{left:-14px;bottom:-20px} .marco .esq.b{right:-14px;bottom:-20px}
+.marco .cresta{position:absolute;left:50%;top:-58px;width:170px;margin-left:-85px;height:auto;filter:drop-shadow(0 0 14px rgba(255,45,122,.6));animation:posa 5s ease-in-out infinite}
+.marco .rombos-chat{position:absolute;left:0;right:0;top:82px;bottom:0;border-radius:0 0 24px 24px;opacity:.7;background:repeating-linear-gradient(45deg,rgba(255,45,122,.05) 0 1px,transparent 1px 30px),repeating-linear-gradient(-45deg,rgba(255,45,122,.05) 0 1px,transparent 1px 30px)}
+
+/* guías de los huecos (chat, juego, ventana): solo con ?guias=1 (vista previa) */
+.hueco{position:absolute;border:3px dashed rgba(255,242,247,.35);border-radius:18px;display:none;place-items:center;text-align:center;font-weight:800;font-size:22px;letter-spacing:.14em;color:rgba(255,242,247,.6);text-transform:uppercase}
+.guias .hueco{display:grid}
+
+@keyframes gira{to{transform:rotate(360deg)}}
+@keyframes deriva{to{transform:translateX(160px)}}
+@keyframes subir{0%{transform:translateY(0) rotate(0);opacity:0}12%{opacity:.85}100%{transform:translateY(-780px) rotate(160deg);opacity:0}}
+@keyframes respira{50%{transform:scale(1.012) translateY(-4px)}}
+@keyframes titila{0%,100%{opacity:.25;transform:scale(.7)}50%{opacity:1;transform:scale(1)}}
+@keyframes luz{0%,100%{opacity:1}45%{opacity:.55}50%{opacity:.9}}
+@keyframes latido{50%{filter:drop-shadow(0 0 22px var(--magenta))}}
+@keyframes vuela{from{offset-distance:0%}to{offset-distance:100%}}
+@keyframes aletea{50%{transform:scaleY(.6)}}
+@keyframes flota{0%,100%{transform:translate(0,0) rotate(-6deg)}50%{transform:translate(14px,-22px) rotate(8deg)}}
+@keyframes mece{0%,100%{transform:rotate(-2.5deg)}50%{transform:rotate(2.5deg)}}
+@keyframes posa{50%{transform:translateY(-10px)}}
+@keyframes pop{from{transform:translateY(12px) scale(.8);opacity:0}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){.stage *{animation:none!important}}

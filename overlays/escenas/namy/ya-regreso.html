@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Namy · Ya regreso</title>
+<!-- Shark Studio · espacio de Namy · Escena de OBS «Ya regreso» · 1920×1080. Fuente de navegador de ese tamaño.
+     Cuenta atrás de 5 minutos y frases que rotan. A la derecha, su arte (arte/ya-regreso.png) delante del rosetón;
+     si no está, sale el ataúd dormilón.
+-->
+<link rel="stylesheet" href="escena.css">
+<script src="../pausa-obs.js"></script>
+</head>
+<body>
+<style>
+.ataud{position:absolute;left:1260px;top:300px;width:320px;display:none;height:auto;transform-origin:50% 100%;animation:ronca 4s ease-in-out infinite;filter:drop-shadow(0 0 30px rgba(255,45,122,.35))}
+.zzz{position:absolute;display:none;font-family:var(--gotica);font-weight:700;color:var(--rosa);text-shadow:0 0 14px var(--magenta)}
+.zzz b{position:absolute;left:0;top:0;font-size:70px;opacity:0;animation:zzz 4.5s ease-out infinite}
+.zzz b:nth-child(2){font-size:52px;animation-delay:1.5s} .zzz b:nth-child(3){font-size:38px;animation-delay:3s}
+.sin-arte .ataud,.sin-arte .zzz{display:block}
+@keyframes ronca{50%{transform:scale(1.015,1.025)}}
+@keyframes zzz{0%{transform:translate(0,40px) rotate(-10deg);opacity:0}20%{opacity:1}100%{transform:translate(90px,-150px) rotate(12deg);opacity:0}}
+</style>
+<div class="stage cielo" id="escena">
+  <div class="capa fondo" style="--lx:72%;--ly:48%"></div>
+  <img class="pj" data-arte src="arte/ya-regreso.png" alt="" style="height:900px;left:1420px;margin-left:-400px">
+  <img class="logo" src="../../../2027/espacios/namy/namy-logo.webp" alt="Namy" width="900" height="365" style="width:380px;left:110px;top:70px">
+  <svg class="ataud" viewBox="0 0 320 600" aria-hidden="true">
+    <defs><linearGradient id="madera" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4a0f31"/><stop offset="1" stop-color="#2a0a1d"/></linearGradient></defs>
+    <path d="M100 6H220L300 130 236 594H84L20 130Z" fill="url(#madera)" stroke="#ff2d7a" stroke-width="6" stroke-linejoin="round"/>
+    <path d="M110 34H210L270 134 214 566H106L50 134Z" fill="none" stroke="rgba(255,211,228,.3)" stroke-width="3" stroke-dasharray="2 12" stroke-linecap="round"/>
+    <path d="M160 178c-18-30-62-20-62 12 0 30 40 52 62 74 22-22 62-44 62-74 0-32-44-42-62-12z" fill="#ff2d7a"/>
+    <path d="M160 196 174 218 160 240 146 218z" fill="#3ff0c8"/><path d="M160 196 174 218H160z" fill="#9ffbe4"/>
+    <rect x="96" y="330" width="128" height="60" rx="14" fill="#16040f" stroke="#d8125f" stroke-width="3"/>
+    <text x="160" y="372" text-anchor="middle" font-family="Grenze Gotisch, serif" font-weight="700" font-size="38" fill="#ffd3e4">Namy</text>
+    <circle cx="70" cy="140" r="7" fill="#fff2f7"/><circle cx="250" cy="140" r="7" fill="#fff2f7"/><circle cx="104" cy="540" r="7" fill="#fff2f7"/><circle cx="216" cy="540" r="7" fill="#fff2f7"/>
+  </svg>
+  <div class="zzz" style="left:1520px;top:220px"><b>Z</b><b>z</b><b>z</b></div>
+  <div class="txt" style="left:120px;top:290px;width:860px">
+    <div class="redes"><span class="usr">@namy_38</span><span>Twitch</span></div>
+    <h1 class="tit"><span>¡Ya regreso!</span><span class="c">no te vayas, vampirito…</span></h1>
+    <p class="subt"><i data-gema></i><span class="linea">Fui por un juguito de tomate…</span></p>
+    <div class="hud"><div class="l">Vuelvo en</div><div class="n">05:00</div><div class="b"><i></i></div></div>
+  </div>
+</div>
+<script src="escena.js"></script>
+<script>
+escenaNamy(document.getElementById('escena'), {
+  ambiente: true, roseton: { x: 1420, y: 500, d: 880 }, semilla: 4, murcis: 3,
+  mariposas: [[930, 640, 40], [1000, 300, 30], [1850, 700, 34]],
+  min: 5, ya: '¡Ya volví!',
+  lineas: ['Fui por un juguito de tomate…', 'Alimentando a los murciélagos…', 'Retocando el delineado…', 'Buscando mis gafas…', 'No te vayas, ¡ya vuelvo!']
+});
+</script>
+</body>
+</html>
