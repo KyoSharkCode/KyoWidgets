@@ -49,10 +49,12 @@
     ['Perla', '#F5F3FB', 'Texto principal y borde pegatina'], ['Coral', '#FF6F61', 'Lo importante (5% como máximo)'], ['Coral Pastel', '#FFB4A8', 'Coral suave'],
     ['Menta Byte', '#5EF2B8', 'Datos de juego, progreso y mods'], ['Oro Premio', '#F4C542', 'VIP, metas cumplidas y combos']
   ];
-  const VISTAS = ['inicio', 'aletabot', 'ia', 'contadores', 'meta', 'perfiles', 'videos', 'escenas', 'widgets', 'animaciones', 'marca'];
+  const VISTAS = ['inicio', 'aletabot', 'ia', 'contadores', 'meta', 'perfiles', 'videos', 'escenas', 'widgets', 'anuncios', 'animaciones', 'musicas', 'prensa', 'marca'];
   // Las herramientas de "En directo" son las mismas piezas del Estudio 2026 (bot.js, ia.js…): se cargan al abrirlas
-  const V = '2027.15';
-  const MODULOS = { aletabot: ['../bot.js', 'kyoBot', 'botApp'], ia: ['../ia.js', 'kyoIA', 'iaApp'], contadores: ['../contadores.js', 'kyoContadores', 'ctApp'], meta: ['../meta.js', 'kyoMeta', 'mtApp'] };
+  const V = '2027.16';
+  const MODULOS = { aletabot: ['../bot.js', 'kyoBot', 'botApp'], ia: ['../ia.js', 'kyoIA', 'iaApp'], contadores: ['../contadores.js', 'kyoContadores', 'ctApp'], meta: ['../meta.js', 'kyoMeta', 'mtApp'],
+    // herramientas del Estudio 2026 que se usan igual en 2027 (el 4.º dato es la función que las abre, si no es «abrir»)
+    anuncios: ['../overlays.js', 'kyoOverlays', 'anunciosApp', 'abrirAnuncios'], musicas: ['../animaciones.js', 'kyoAnim', 'musicaApp', 'abrirMusica'], prensa: ['../prensa.js', 'kyoPrensa', 'prensaApp'] };
   // Enlaces de OBS de Contadores y Meta: los widgets 2027 (en 2026 los arma su propia vista previa)
   window.kyoWidgetUrl = (id, extra) => {
     const base = new URL('../overlays/', location.href);
@@ -168,9 +170,9 @@
   }
   function abrir(v) {
     if (MODULOS[v]) {
-      const [archivo, api, caja] = MODULOS[v];
+      const [archivo, api, caja, metodo] = MODULOS[v];
       import(archivo + '?v=' + V)
-        .then(() => window[api].abrir())
+        .then(() => window[api][metodo || 'abrir']())
         .catch((e) => { console.error(e); const c = document.getElementById(caja); if (c) c.innerHTML = '<p class="nota">No se pudo cargar esta herramienta. Recarga la página.</p>'; });
       return;
     }
@@ -181,14 +183,14 @@
       if (window.kyoMiniaturas) window.kyoMiniaturas.abrir($('#miniaturas'));
       const caja = $('#herrVideos');
       // el motor de animaciones del Estudio: monta aquí solo las tarjetas 2027 (intro y outro)
-      import('../animaciones.js')
+      import('../animaciones.js?v=' + V)
         .then(() => window.kyoAnim.montar(caja, ['intro-2027', 'outro-2027']))
         .catch((e) => { console.error(e); caja.innerHTML = '<p class="nota">No se pudo cargar la herramienta de animaciones. Recarga la página.</p>'; });
     }
     if (v === 'animaciones') {
       const caja = $('#herrAnim');
       // las animaciones y anuncios 2027 del Stage 5
-      import('../animaciones.js')
+      import('../animaciones.js?v=' + V)
         .then(() => window.kyoAnim.montar(caja, ['sigueme-2027', 'suscribete-barra-2027', 'barra-codigo-2027', 'pegatina-codigo-2027', 'merch-2027', 'anuncio-cuenta-2027', 'anuncio-directo-2027', 'anuncio-hoy-2027']))
         .catch((e) => { console.error(e); caja.innerHTML = '<p class="nota">No se pudo cargar la herramienta de animaciones. Recarga la página.</p>'; });
     }

@@ -2,6 +2,7 @@
 // 1) Las escenas de OBS (overlays/escenas/<tema>/<escena>.html) con su enlace para copiar.
 // 2) Editor de anuncios rotativos de "Ya regreso" y "Terminando": se guardan en Supabase
 //    (función "anuncios") y las escenas los leen solas cada 30 s, sin cambiar el enlace en OBS.
+// Shark Studio (2027) monta solo el editor de anuncios, con la vista previa de sus escenas: kyoOverlays.abrirAnuncios(caja).
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -11,6 +12,9 @@ const FN = n => (K.SUPABASE_URL || '') + '/functions/v1/' + n;
 const HDR = { apikey: K.SUPABASE_ANON_KEY || '', Authorization: 'Bearer ' + (K.SUPABASE_ANON_KEY || '') };
 const aviso = (t, ms = 3200) => { const el = $('#toast'); if (!el) return; el.textContent = t; el.classList.add('on'); clearTimeout(aviso.t); aviso.t = setTimeout(() => el.classList.remove('on'), ms); };
 const BORRADOR = 'kyo_anuncios_borrador';
+// Las rutas salen de dónde está este archivo (la raíz), así funciona igual desde el Estudio y desde /2027/
+const RAIZ = new URL('.', import.meta.url);
+const enRaiz = r => new URL(r, RAIZ).href;
 
 const TEMAS = [['marea', '🌊 Marea Nocturna'], ['octubre', '🎃 Octubre de terror'], ['navidad', '🎄 Navidad']];
 const ESCENAS = [['comenzando', 'Comenzando'], ['just-chatting', 'Just Chatting'], ['screen', 'Pantalla'], ['ya-regreso', 'Ya regreso'], ['terminando', 'Terminando']];
@@ -43,14 +47,17 @@ const DEF = () => ({ anuncios: [nuevo('merch'), Object.assign(nuevo('cuenta'), {
 const conObjetivo = d => ({ anuncios: d.anuncios.map(a => a.tipo === 'cuenta' && a.fecha ? Object.assign({}, a, { objetivo: new Date(a.fecha + 'T' + (a.hora || '00:00') + ':00').toISOString() }) : a) });
 
 let abierto = false;
-function abrir() {
-  if (abierto) return; abierto = true;
-  const app = $('#overlaysApp');
-  let datos = null, sinFuncion = false, guardado = '', prevTema = 'marea', prevEsc = 'ya-regreso', prevFmt = '';
-  const url = (tema, e, v) => new URL('overlays/escenas/' + tema + '/' + e + (v ? '-vertical' : '') + '.html', location.href).href;
+// o.app: dónde montar (por defecto #overlaysApp); o.soloAnuncios: sin las tarjetas de escenas;
+// o.temas: los estilos de la vista previa de los anuncios (por defecto los de 2026)
+function abrir(o = {}) {
+  if (abierto && !o.app) return; if (!o.app) abierto = true;
+  const app = o.app || $('#overlaysApp');
+  const TEMAS_PREV = o.temas || TEMAS, ESCENAS_VER = o.soloAnuncios ? [] : ESCENAS;
+  let datos = null, sinFuncion = false, guardado = '', prevTema = TEMAS_PREV[0][0], prevEsc = 'ya-regreso', prevFmt = '';
+  const url = (tema, e, v) => enRaiz('overlays/escenas/' + tema + '/' + e + (v ? '-vertical' : '') + '.html');
 
   app.innerHTML =
-    ESCENAS.map(([e, en]) =>
+    ESCENAS_VER.map(([e, en]) =>
       '<form class="card ovesc" data-e="' + e + '" onsubmit="return false"><div class="ovesc-cab"><h2>' + ICO_ESC[e] + ' ' + en + (CON_ANUNCIOS.includes(e) ? ' <span class="ovtag">📣 con anuncios</span>' : '') + '</h2><p class="nota">' + DESC_ESC[e] + '</p></div>' +
       '<div class="ovesc-cuerpo"><div class="ovesc-ctl">' +
       '<div class="f"><span>Estilo</span><div class="chips">' + TEMAS.map(([t, tn]) => '<label><input type="radio" name="tema" value="' + t + '"' + (t === sel(e).tema ? ' checked' : '') + '>' + tn + '</label>').join('') + '</div></div>' +
@@ -66,7 +73,7 @@ function abrir() {
     '<div class="ovedit"><div class="ovcol"><div id="ovLista" class="ovads"></div>' +
     '<div class="acciones"><select id="ovTipoNuevo" aria-label="Tipo de anuncio nuevo">' + TIPOS.map(([v, l]) => '<option value="' + v + '">' + l + '</option>').join('') + '</select><button class="btn" type="button" id="ovAnadir">＋ Añadir anuncio</button></div></div>' +
     '<div class="ovcol ovprev"><div class="f"><span>Vista previa</span>' +
-    '<div class="chips" id="ovPrevTema">' + TEMAS.map(([t, tn]) => '<label><input type="radio" name="ovpt" value="' + t + '"' + (t === prevTema ? ' checked' : '') + '>' + tn.split(' ')[0] + ' ' + tn.split(' ').slice(1).join(' ') + '</label>').join('') + '</div>' +
+    '<div class="chips" id="ovPrevTema">' + TEMAS_PREV.map(([t, tn]) => '<label><input type="radio" name="ovpt" value="' + t + '"' + (t === prevTema ? ' checked' : '') + '>' + tn.split(' ')[0] + ' ' + tn.split(' ').slice(1).join(' ') + '</label>').join('') + '</div>' +
     '<div class="chips" id="ovPrevEsc"><label><input type="radio" name="ovpe" value="ya-regreso" checked>Ya regreso</label><label><input type="radio" name="ovpe" value="terminando">Terminando</label></div></div>' +
     '<div class="ovmarco"><iframe id="ovFrame" title="Vista previa de la escena" scrolling="no"></iframe></div>' +
     '<div class="acciones"><button class="btn pri" type="button" id="ovGuardar">💾 Guardar (en vivo)</button><button class="btn" type="button" id="ovDeshacer">↺ Descartar cambios</button></div></div></div></div>';
@@ -84,7 +91,7 @@ function abrir() {
       const u = url(t, e, v);
       $('[data-url]', f).value = u; $('[data-abrir]', f).href = u;
       $('[data-tam]', f).textContent = 'En OBS: Fuente de navegador de ' + (v ? '1080 × 1920' : '1920 × 1080') + '.';
-      const src = 'overlays/escenas/' + t + '/' + e + (v ? '-vertical' : '') + '.html?preview=1';
+      const src = enRaiz('overlays/escenas/' + t + '/' + e + (v ? '-vertical' : '') + '.html?preview=1');
       if (fr.getAttribute('src') !== src) { fr.src = src; fr.onload = () => { encajar(fr, v); if (CON_ANUNCIOS.includes(e) && datos) fr.contentWindow.postMessage({ tipo: 'kyo-anuncios', datos: conObjetivo(datos) }, '*'); }; }
       encajar(fr, v);
       selGuardada[e] = { tema: t, fmt: v ? 'v' : 'h' }; try { localStorage.setItem(SEL, JSON.stringify(selGuardada)); } catch (er) {}
@@ -137,7 +144,7 @@ function abrir() {
   // Vista previa: la escena real dentro de un iframe, con los anuncios aún sin guardar
   function cargarPrevia() {
     const t = $('input[name=ovpt]:checked', app).value, e = $('input[name=ovpe]:checked', app).value;
-    frame.src = 'overlays/escenas/' + t + '/' + e + '.html?preview=1';
+    frame.src = enRaiz('overlays/escenas/' + t + '/' + e + '.html?preview=1');
     frame.onload = () => { escalar(); enviarPrevia(); };
   }
   const enviarPrevia = () => { const d = { tipo: 'kyo-anuncios', datos: conObjetivo(datos) }; try { frame.contentWindow.postMessage(d, '*'); } catch (e) {} marcos.forEach(m => { if (CON_ANUNCIOS.includes(m.e)) try { m.fr.contentWindow.postMessage(d, '*'); } catch (e) {} }); };
@@ -188,4 +195,10 @@ function abrir() {
     if (!ok) { sinFuncion = true; estado.className = 'ovestado mal'; estado.innerHTML = '⚠️ No encuentro la función <b>anuncios</b> en Supabase. Puedes preparar los anuncios y verlos en la vista previa; se guardarán cuando esté creada.'; }
   })();
 }
-window.kyoOverlays = { abrir };
+// Solo el editor de anuncios, con la vista previa de las escenas 2027 (Shark Studio)
+let anunciosAbierto = false;
+function abrirAnuncios(caja) {
+  if (anunciosAbierto) return; anunciosAbierto = true;
+  abrir({ app: caja || $('#anunciosApp'), soloAnuncios: true, temas: [['2027', '🦈 Temporada 2027'], ['marea', '🌊 Marea Nocturna']] });
+}
+window.kyoOverlays = { abrir, abrirAnuncios };
