@@ -29,7 +29,7 @@ Escenas de OBS (overlays/escenas/namy/), 1920×1080
   ya-regreso.html     BRB: cuenta atrás y su arte (o el ataúd dormilón si no hay arte)
   regresando.html     «Su reina regresa en un momento»: chat, ventana de 880×495 (x=900, y=200) y cuenta atrás
   just-chatting.html  chat a la izquierda; a la derecha el sitio de su modelo con el rosetón detrás
-  pantalla.html       va ENCIMA de la captura del juego: centro transparente, adornos en las esquinas
+  pantalla.html       va ENCIMA de la captura del juego: centro transparente, marco fino, rosetones en las esquinas y guirnalda
 El chat de las escenas es overlays/chat.html?tema=namy de 520×770 en x=62, y=176.
 ?guias=1 marca los huecos y ?demo=1 pone el chat de ejemplo (solo vista previa).
 Fondo de ambiente (luz magenta, rosetón gótico, niebla, destellos, encaje y guirnaldas de perlas).

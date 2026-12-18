@@ -3,6 +3,7 @@
 //   o.ambiente   true: fondo de ambiente en .fondo (degradado vino con luz magenta, rombos, niebla, destellos que suben,
 //                encaje de perlas abajo y guirnaldas de perlas arriba)
 //   o.roseton    { x, y, d }: rosetón gótico de vitral (centro y diámetro), el halo detrás del personaje o del chat
+//   o.rosetones  [{ x, y, d }, …]: rosetones sueltos (para la Pantalla, que no lleva fondo)
 //   o.semilla    cambia el reparto de las guirnaldas;  o.guirnalda  su profundidad (1 = normal, 0.4 = poco colgantes)
 //   o.murcis     cuántos murciélagos cruzan volando
 //   o.mariposas  [[x, y, tamaño], …]
@@ -117,6 +118,8 @@
     var bichos = '', fondo = stage.querySelector('.fondo');
     // fondo de ambiente: luz, rombos, rosetón, niebla, destellos, encaje abajo y guirnaldas arriba
     if (o.ambiente && fondo) fondo.insertAdjacentHTML('beforeend', ambiente(o));
+    // sin fondo (la Pantalla, encima del juego): solo rosetones en las esquinas y la guirnalda de arriba
+    if (!o.ambiente && fondo) fondo.insertAdjacentHTML('beforeend', (o.rosetones || []).map(roseton).join('') + (o.guirnalda ? guirnalda(semilla(o.semilla || 2), o.guirnalda) : ''));
     if (o.murcis) bichos += murcis(o.murcis);
     if (o.mariposas) bichos += o.mariposas.map(function (m, i) { return '<svg class="mariposa" viewBox="0 0 24 24" style="left:' + m[0] + 'px;top:' + m[1] + 'px;--s:' + (m[2] || 34) + 'px;--d:' + (6 + i % 3) + 's;--del:-' + (i * 1.9).toFixed(1) + 's" aria-hidden="true">' + MARIPOSA + '</svg>'; }).join('');
     if (o.cruces) bichos += cruces(o.cruces);
