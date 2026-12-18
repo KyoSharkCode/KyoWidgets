@@ -4,15 +4,17 @@
 <meta charset="utf-8">
 <title>Namy · Comenzando</title>
 <!-- Shark Studio · espacio de Namy · Escena de OBS «Comenzando» · 1920×1080. Fuente de navegador de ese tamaño.
-     Cuenta atrás de 5 minutos y frases que rotan. Su modelo no sale: es la escena de antes de empezar.
+     Cuenta atrás de 5 minutos y frases que rotan. A la derecha, su arte (arte/comenzando.png) delante del rosetón;
+     si no está, se ve solo el rosetón.
 -->
 <link rel="stylesheet" href="escena.css">
 <script src="../pausa-obs.js"></script>
 </head>
 <body>
 <div class="stage cielo" id="escena">
-  <div class="capa fondo"><div class="luna" style="left:1420px;top:70px"></div></div>
-  <img class="logo" src="../../../2027/espacios/namy/namy-logo.webp" alt="Namy" width="900" height="365" style="width:380px;left:110px;top:56px">
+  <div class="capa fondo" style="--lx:72%;--ly:48%"></div>
+  <img class="pj" data-arte src="arte/comenzando.png" alt="" style="height:1000px;left:1420px;margin-left:-450px">
+  <img class="logo" src="../../../2027/espacios/namy/namy-logo.webp" alt="Namy" width="900" height="365" style="width:380px;left:110px;top:70px">
   <div class="txt" style="left:120px;top:290px;width:860px">
     <div class="redes"><span class="usr">@namy_38</span><span>Twitch</span></div>
     <h1 class="tit"><span>¡Comenzando!</span><span class="c">la reina está despertando…</span></h1>
@@ -23,9 +25,8 @@
 <script src="escena.js"></script>
 <script>
 escenaNamy(document.getElementById('escena'), {
-  cielo: true, castillo: { x: 1150, w: 640 }, murcis: 6,
-  mariposas: [[1000, 560, 42], [1090, 430, 32], [1840, 620, 36]],
-  cruces: [[1060, 110], [1150, 50], [1880, 140]],
+  ambiente: true, roseton: { x: 1420, y: 500, d: 880 }, murcis: 3,
+  mariposas: [[930, 640, 40], [1000, 300, 30], [1850, 700, 34]],
   min: 5, ya: '¡Ya empezamos!',
   lineas: ['Abriendo puertas de Vampiland…', 'Despertando a los murciélagos…', 'Sirviendo las copas…', 'Peinando los moñitos…', 'Llamando a la corte…']
 });

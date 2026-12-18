@@ -1,6 +1,7 @@
-/* Escenas de OBS de Namy · estilos comunes (Vampiland de noche: cielo con estrellas y luna,
-   montañas góticas, castillo con ventanas encendidas, murciélagos tiernos, mariposas que brillan
-   y cruces colgantes con perlas). Cada escena es un .stage de 1920×1080. */
+/* Escenas de OBS de Namy · estilos comunes. El fondo es de ambiente, no un paisaje: degradado vino con luz
+   magenta, retícula de rombos, un rosetón gótico de vitral como halo, niebla, destellos que suben, encaje de
+   perlas abajo y guirnaldas de perlas arriba. Encima, su arte (si está en arte/), murciélagos y mariposas.
+   Cada escena es un .stage de 1920×1080. */
 @font-face{font-family:"Grenze Gotisch";font-weight:700;font-display:block;src:url(../../../2027/espacios/namy/fuentes/grenze-gotisch-latin-700-normal.woff2) format("woff2")}
 @font-face{font-family:"Pinyon Script";font-weight:400;font-display:block;src:url(../../../2027/espacios/namy/fuentes/pinyon-script-latin-400-normal.woff2) format("woff2")}
 @font-face{font-family:"Nunito";font-weight:700;font-display:block;src:url(../../../2027/espacios/namy/fuentes/nunito-latin-700-normal.woff2) format("woff2")}
@@ -14,30 +15,37 @@
 html,body{margin:0;background:transparent;overflow:hidden}
 *{box-sizing:border-box}
 .stage{position:relative;width:1920px;height:1080px;overflow:hidden;color:var(--perla);font-family:var(--texto)}
-.stage.cielo{background:radial-gradient(1200px 520px at 62% 100%,rgba(255,45,122,.28),transparent 70%),linear-gradient(180deg,#0e0209 0%,#1d0614 38%,#2a0a1d 70%,#3a0c28 100%)}
+.stage.cielo{background:linear-gradient(180deg,#12030c 0%,#1f0616 40%,#2a0a1d 75%,#33091f 100%)}
 .capa{position:absolute;inset:0;pointer-events:none}
 
 /* retícula de rombos de su banner, muy tenue */
 .rombos{position:absolute;inset:0;background:repeating-linear-gradient(45deg,rgba(255,45,122,.05) 0 1px,transparent 1px 46px),repeating-linear-gradient(-45deg,rgba(255,45,122,.05) 0 1px,transparent 1px 46px);-webkit-mask-image:linear-gradient(180deg,#000 0,transparent 70%);mask-image:linear-gradient(180deg,#000 0,transparent 70%)}
 .estrella{position:absolute;width:var(--s);height:var(--s);background:var(--perla);clip-path:polygon(50% 0,60% 40%,100% 50%,60% 60%,50% 100%,40% 60%,0 50%,40% 40%);animation:titila var(--d) ease-in-out var(--del) infinite}
 .estrella.p{border-radius:50%;clip-path:none}
-.luna{position:absolute;width:300px;height:300px;border-radius:50%;background:radial-gradient(circle at 38% 36%,#fff7fb 0,#ffe3ee 55%,#f7bfd6 100%);box-shadow:0 0 60px 18px rgba(255,211,228,.35),0 0 180px 60px rgba(255,45,122,.18)}
-.luna::before,.luna::after{content:"";position:absolute;border-radius:50%;background:rgba(216,18,95,.12)}
-.luna::before{width:60px;height:60px;left:70px;top:150px}
-.luna::after{width:34px;height:34px;left:180px;top:80px}
-
-/* paisaje: montañas del fondo, castillo y colina del frente (svg en escena.js) */
-svg.paisaje{position:absolute;left:0;bottom:0;width:1920px;height:520px}
-svg.castillo{position:absolute;bottom:150px;height:auto;filter:drop-shadow(0 0 30px rgba(255,45,122,.25))}
-svg.castillo .ven{animation:luz 4s ease-in-out infinite}
-svg.castillo .ven:nth-of-type(3n){animation-delay:-1.3s} svg.castillo .ven:nth-of-type(3n+1){animation-delay:-2.6s}
-svg.castillo .puerta{animation:latido 3s ease-in-out infinite}
+/* luz principal (como el brillo del agua en las escenas de Kyo): la pone cada escena con --lx/--ly */
+.luz{position:absolute;inset:0;background:radial-gradient(1100px 760px at var(--lx,70%) var(--ly,45%),rgba(255,45,122,.30),rgba(216,18,95,.12) 40%,transparent 70%),radial-gradient(700px 420px at 12% 100%,rgba(63,240,200,.07),transparent 70%)}
+.rayos{position:absolute;inset:-10% 10% 30% 30%;background:conic-gradient(from 195deg at 60% 0%,transparent 0 8deg,rgba(255,211,228,.07) 12deg,transparent 20deg,rgba(255,211,228,.05) 28deg,transparent 38deg,rgba(255,211,228,.04) 46deg,transparent 56deg);filter:blur(8px)}
+.roseton{position:absolute;opacity:.5;-webkit-mask-image:radial-gradient(circle,#000 30%,rgba(0,0,0,.55) 55%,transparent 72%);mask-image:radial-gradient(circle,#000 30%,rgba(0,0,0,.55) 55%,transparent 72%)}
+.roseton svg{display:block;width:100%;height:100%;overflow:visible}
+.roseton .gira{animation:gira 140s linear infinite}
+.roseton .gira-al-reves{animation:gira 90s linear infinite reverse}
+.niebla{position:absolute;border-radius:50%;filter:blur(50px);background:rgba(255,45,122,.16);animation:deriva 26s ease-in-out infinite alternate}
+.niebla.n1{width:900px;height:220px;left:-100px;bottom:40px}
+.niebla.n2{width:1000px;height:240px;left:700px;bottom:10px;background:rgba(255,211,228,.10);animation-duration:34s;animation-delay:-10s}
+.niebla.n3{width:700px;height:200px;left:1400px;bottom:70px;animation-duration:30s;animation-delay:-18s}
+.sube{position:absolute;width:var(--s);height:var(--s);background:var(--rosa);opacity:0;clip-path:polygon(50% 0,60% 40%,100% 50%,60% 60%,50% 100%,40% 60%,0 50%,40% 40%);filter:drop-shadow(0 0 6px var(--magenta));animation:subir var(--d) linear var(--del) infinite}
+.sube.cor{background:none;clip-path:none;width:auto;height:auto;font-size:var(--s);line-height:1;color:var(--magenta)}
+.sube.cor::before{content:"♥"}
+svg.encaje{position:absolute;left:0;bottom:0;width:1920px;height:150px;filter:drop-shadow(0 -6px 20px rgba(255,45,122,.3))}
+svg.guirnalda{position:absolute;left:0;top:0;width:1920px;height:220px;overflow:visible;filter:drop-shadow(0 0 8px rgba(255,45,122,.5))}
+/* el arte de Namy (personaje): como el render de Kyo, abajo y respirando */
+.pj{position:absolute;bottom:0;height:auto;transform-origin:50% 100%;animation:respira 6s ease-in-out infinite;filter:drop-shadow(0 0 40px rgba(255,45,122,.35))}
 
 /* bichitos */
 .murci{position:absolute;left:0;top:0;width:var(--w);height:auto;animation:vuela var(--d) linear var(--del) infinite;offset-rotate:0deg}
 .murci svg{display:block;width:100%;height:auto;animation:aletea .32s steps(2) infinite;transform-origin:50% 40%}
 .mariposa{position:absolute;width:var(--s);height:var(--s);fill:var(--magenta);filter:drop-shadow(0 0 7px var(--magenta));opacity:.85;animation:flota var(--d) ease-in-out var(--del) infinite}
-svg.cruz{position:absolute;top:0;overflow:visible;transform-origin:50% 0;animation:mece 6s ease-in-out var(--del,0s) infinite}
+svg.cruz{position:absolute;top:0;z-index:1;overflow:visible;transform-origin:50% 0;animation:mece 6s ease-in-out var(--del,0s) infinite}
 
 .logo{position:absolute;height:auto;filter:drop-shadow(0 0 24px rgba(255,45,122,.45));animation:posa 6s ease-in-out infinite}
 
@@ -80,6 +88,10 @@ svg.cruz{position:absolute;top:0;overflow:visible;transform-origin:50% 0;animati
 .hueco{position:absolute;border:3px dashed rgba(255,242,247,.35);border-radius:18px;display:none;place-items:center;text-align:center;font-weight:800;font-size:22px;letter-spacing:.14em;color:rgba(255,242,247,.6);text-transform:uppercase}
 .guias .hueco{display:grid}
 
+@keyframes gira{to{transform:rotate(360deg)}}
+@keyframes deriva{to{transform:translateX(160px)}}
+@keyframes subir{0%{transform:translateY(0) rotate(0);opacity:0}12%{opacity:.85}100%{transform:translateY(-780px) rotate(160deg);opacity:0}}
+@keyframes respira{50%{transform:scale(1.012) translateY(-4px)}}
 @keyframes titila{0%,100%{opacity:.25;transform:scale(.7)}50%{opacity:1;transform:scale(1)}}
 @keyframes luz{0%,100%{opacity:1}45%{opacity:.55}50%{opacity:.9}}
 @keyframes latido{50%{filter:drop-shadow(0 0 22px var(--magenta))}}

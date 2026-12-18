@@ -1,10 +1,13 @@
 // Escenas de OBS de Namy · comportamiento común
 // escenaNamy(stage, o):
-//   o.cielo      true: estrellas, retícula de rombos, montañas y colina del frente (dentro de .fondo)
-//   o.castillo   { x, w }: castillo con ventanas encendidas (x = borde izquierdo, w = ancho)
+//   o.ambiente   true: fondo de ambiente en .fondo (degradado vino con luz magenta, rombos, niebla, destellos que suben,
+//                encaje de perlas abajo y guirnaldas de perlas arriba)
+//   o.roseton    { x, y, d }: rosetón gótico de vitral (centro y diámetro), el halo detrás del personaje o del chat
+//   o.semilla    cambia el reparto de las guirnaldas;  o.guirnalda  su profundidad (1 = normal, 0.4 = poco colgantes)
 //   o.murcis     cuántos murciélagos cruzan volando
 //   o.mariposas  [[x, y, tamaño], …]
 //   o.cruces     [[x, largo], …]: cruces que cuelgan de arriba con un hilo de perlas
+//   El arte de Namy (si está en arte/) se muestra con <img class="pj" data-arte>; si falta, se quita solo.
 //   o.min, o.ya, o.lineas: cuenta atrás (en .hud) y frases que rotan bajo el título (en .subt .linea)
 // Mientras OBS no muestra la escena (pausa-obs.js), la cuenta y las frases se detienen.
 (function () {
@@ -18,47 +21,75 @@
   // murciélago grande con una gema en el pecho: cresta de los marcos
   window.NAMY_CRESTA = '<svg class="cresta" viewBox="0 0 170 80" aria-hidden="true"><path d="M85 22c-8-16-32-24-50-20 8 7 12 14 9 22-12-4-26-1-40 8 14 3 24 10 26 22 16-12 36-15 55-7 19-8 39-5 55 7 2-12 12-19 26-22-14-9-28-12-40-8-3-8 1-15 9-22-18-4-42 4-50 20z" fill="#2a0a1d" stroke="#ff2d7a" stroke-width="3" stroke-linejoin="round"/><path d="M76 8l4 12M94 8l-4 12" stroke="#ff2d7a" stroke-width="3" stroke-linecap="round"/><path d="M85 24 97 42 85 62 73 42z" fill="#3ff0c8" stroke="#16040f" stroke-width="2.5"/><path d="M85 24 97 42H85z" fill="#9ffbe4"/><circle cx="35" cy="30" r="2.5" fill="#ff2d7a"/><circle cx="135" cy="30" r="2.5" fill="#ff2d7a"/></svg>';
 
-  function montes(r, base, alto, var_, paso) {
-    var d = 'M0 520 L0 ' + (520 - base), x = 0;
-    while (x < 1920) {
-      var p = paso * (.7 + r() * .6);
-      d += ' L' + Math.round(x + p / 2) + ' ' + Math.round(520 - base - alto - r() * var_) + ' L' + Math.round(x + p) + ' ' + Math.round(520 - base + r() * 20);
-      x += p;
+  // rosetón gótico de vitral: el halo de la escena (detrás del personaje, del chat o de la ventana)
+  function roseton(k) {
+    var p = '', i, a;
+    for (i = 0; i < 16; i++) {
+      a = i * 22.5;
+      p += '<g transform="rotate(' + a + ')"><path d="M-44 430V270Q-44 182 0 158Q44 182 44 270V430Z" fill="url(#vidrio' + (i % 2) + ')" stroke="rgba(255,45,122,.8)" stroke-width="3"/>' +
+           '<circle cy="300" r="15" fill="none" stroke="rgba(255,211,228,.45)" stroke-width="2.5"/></g>';
+      if (i % 2 === 0) p += '<g transform="rotate(' + (a + 11.25) + ') translate(0 448)"><path d="M0-16 10 0 0 16-10 0z" fill="#3ff0c8"/><path d="M0-16 10 0H0z" fill="#9ffbe4"/></g>';
     }
-    return d + ' L1920 520 Z';
+    var inner = '';
+    for (i = 0; i < 8; i++) inner += '<circle transform="rotate(' + (i * 45) + ') translate(0 88)" r="46" fill="rgba(255,45,122,.08)" stroke="rgba(255,211,228,.5)" stroke-width="3"/>';
+    return '<div class="roseton" style="left:' + (k.x - k.d / 2) + 'px;top:' + (k.y - k.d / 2) + 'px;width:' + k.d + 'px;height:' + k.d + 'px"><svg viewBox="-500 -500 1000 1000" aria-hidden="true">' +
+      '<defs><radialGradient id="vidrio0" r="1"><stop offset=".3" stop-color="rgba(255,45,122,.2)"/><stop offset="1" stop-color="rgba(58,12,40,.05)"/></radialGradient>' +
+      '<radialGradient id="vidrio1" r="1"><stop offset=".3" stop-color="rgba(216,18,95,.12)"/><stop offset="1" stop-color="rgba(42,10,29,.03)"/></radialGradient>' +
+      '<radialGradient id="nucleo"><stop offset="0" stop-color="rgba(255,211,228,.55)"/><stop offset="1" stop-color="rgba(255,45,122,.1)"/></radialGradient></defs>' +
+      '<circle r="486" fill="none" stroke="#d8125f" stroke-width="5"/>' +
+      '<circle r="468" fill="none" stroke="#fff2f7" stroke-width="9" stroke-linecap="round" stroke-dasharray="0 22" opacity=".8"/>' +
+      '<g class="gira">' + p + '</g>' +
+      '<circle r="150" fill="url(#nucleo)" stroke="#ff2d7a" stroke-width="6"/>' +
+      '<g class="gira-al-reves">' + inner + '</g>' +
+      '<path d="M0-62 14-14 62 0 14 14 0 62-14 14-62 0-14-14z" fill="#fff2f7"/>' +
+      '</svg></div>';
   }
-  function paisaje(stage, o) {
+  // guirnaldas de perlas en curva colgando de arriba, con una cruz o una gema en cada unión
+  function guirnalda(r, prof) {
+    var h = '', x = -60, n = 0, w;
+    while (x < 1960) {
+      w = 300 + Math.round(r() * 140);
+      var c = Math.round((70 + r() * 50) * (prof || 1));
+      h += '<path d="M' + x + ' 0 Q' + (x + w / 2) + ' ' + (c * 2) + ' ' + (x + w) + ' 0" fill="none" stroke="#fff2f7" stroke-width="7" stroke-linecap="round" stroke-dasharray="0 17" opacity=".85"/>';
+      h += '<path d="M' + (x + 30) + ' 0 Q' + (x + w / 2) + ' ' + (c * 1.3) + ' ' + (x + w - 30) + ' 0" fill="none" stroke="#ff2d7a" stroke-width="4" stroke-linecap="round" stroke-dasharray="0 14" opacity=".7"/>';
+      x += w; n++;
+      h += n % 2 ? '<g transform="translate(' + x + ' 14)"><path d="M-3 0h6v14h12v6H3v26h-6V20h-12v-6h12z" fill="#fff2f7"/><circle cy="17" r="3.5" fill="#ff2d7a"/></g>'
+                 : '<g transform="translate(' + x + ' 26)"><path d="M0-14 10 2 0 18-10 2z" fill="#3ff0c8"/><path d="M0-14 10 2H0z" fill="#9ffbe4"/></g>';
+    }
+    return '<svg class="guirnalda" viewBox="0 0 1920 220" aria-hidden="true">' + h + '</svg>';
+  }
+  // encaje de abajo: dos filas de ondas con perlas, como el borde de un vestido gótico
+  function encaje() {
+    var a = '', b = '', p = '', x;
+    for (x = 0; x < 1920; x += 80) a += 'a40 40 0 0 1 80 0';
+    for (x = -40; x < 1960; x += 120) b += '<path d="M' + x + ' 92a60 60 0 0 1 120 0" fill="none" stroke="rgba(255,211,228,.4)" stroke-width="3" stroke-dasharray="2 9" stroke-linecap="round"/>';
+    for (x = 0; x <= 1920; x += 80) p += '<circle cx="' + x + '" cy="56" r="6" fill="#fff2f7"/>';
+    return '<svg class="encaje" viewBox="0 0 1920 150" preserveAspectRatio="none" aria-hidden="true">' +
+      '<defs><linearGradient id="tela" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a0c28"/><stop offset="1" stop-color="#16040f"/></linearGradient></defs>' + b +
+      '<path d="M0 150V56' + a + 'V150Z" fill="url(#tela)"/><path d="M0 56' + a + '" fill="none" stroke="#ff2d7a" stroke-width="4"/>' +
+      '<path d="M0 92H1920" stroke="#d8125f" stroke-width="2" stroke-dasharray="1 10" stroke-linecap="round"/>' + p + '</svg>';
+  }
+  // destellos y corazoncitos que suben despacio (como las burbujas de las escenas de Kyo)
+  function destellos(r, n) {
+    var h = '';
+    for (var i = 0; i < n; i++) {
+      var s = 10 + Math.round(r() * 18), cor = r() < .3;
+      h += '<i class="sube' + (cor ? ' cor' : '') + '" style="--s:' + s + 'px;left:' + Math.round(r() * 1880) + 'px;top:' + (820 + Math.round(r() * 200)) + 'px;--d:' + (9 + r() * 9).toFixed(1) + 's;--del:-' + (r() * 14).toFixed(1) + 's"></i>';
+    }
+    return h;
+  }
+  function ambiente(o) {
     var r = semilla(5);
-    var atras = '<svg class="paisaje" viewBox="0 0 1920 520" preserveAspectRatio="none" aria-hidden="true">' +
-      '<path d="' + montes(r, 170, 150, 140, 230) + '" fill="#3a0c28" stroke="rgba(255,45,122,.4)" stroke-width="2.5" stroke-linejoin="round"/>' +
-      '<path d="' + montes(r, 110, 70, 70, 170) + '" fill="#26081a" stroke="rgba(255,45,122,.22)" stroke-width="2" stroke-linejoin="round"/></svg>';
-    var frente = '<svg class="paisaje" viewBox="0 0 1920 520" preserveAspectRatio="none" aria-hidden="true">' +
-      '<path d="M0 520 L0 400 C 260 360, 520 420, 820 392 S 1380 350, 1620 380 S 1860 372, 1920 366 L1920 520 Z" fill="#16040f"/>' +
-      '<path d="M0 400 C 260 360, 520 420, 820 392 S 1380 350, 1620 380 S 1860 372, 1920 366" fill="none" stroke="rgba(255,45,122,.35)" stroke-width="2.5"/></svg>';
-    return atras + (o.castillo ? castillo(o.castillo) : '') + frente;
-  }
-  function castillo(k) {
-    var v = function (x, y, w, h, col) { return '<path class="ven" d="M' + x + ' ' + (y + h) + 'V' + (y + w / 2) + 'a' + w / 2 + ' ' + w / 2 + ' 0 0 1 ' + w + ' 0V' + (y + h) + 'z" fill="' + col + '"/>'; };
-    var techo = function (x1, y, x2, pico) { return '<path d="M' + (x1 - 8) + ' ' + y + 'L' + ((x1 + x2) / 2) + ' ' + pico + 'L' + (x2 + 8) + ' ' + y + 'z" fill="url(#techo)"/><path d="M' + ((x1 + x2) / 2) + ' ' + pico + 'v-22" stroke="#ff2d7a" stroke-width="3"/><circle cx="' + ((x1 + x2) / 2) + '" cy="' + (pico - 26) + '" r="5" fill="#3ff0c8"/>'; };
-    return '<svg class="castillo" viewBox="0 -40 600 560" style="left:' + k.x + 'px;width:' + k.w + 'px" aria-hidden="true">' +
-      '<defs><linearGradient id="techo" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff2d7a"/><stop offset="1" stop-color="#8f0b3f"/></linearGradient></defs>' +
-      '<g fill="#16040f" stroke="rgba(255,45,122,.55)" stroke-width="2">' +
-      '<rect x="40" y="290" width="62" height="230"/><rect x="498" y="300" width="62" height="220"/>' +
-      '<rect x="110" y="160" width="84" height="360"/><rect x="406" y="130" width="94" height="390"/>' +
-      '<rect x="194" y="220" width="212" height="300"/></g>' +
-      // almenas del cuerpo central
-      '<path d="M194 220v-18h24v18h22v-18h24v18h22v-18h24v18h22v-18h24v18h22v-18h28v18" fill="#16040f" stroke="rgba(255,45,122,.55)" stroke-width="2"/>' +
-      techo(40, 290, 102, 200) + techo(498, 300, 560, 214) + techo(110, 160, 194, 40) + techo(406, 130, 500, -10) + techo(246, 202, 354, 90) +
-      v(132, 210, 18, 34, '#ffd3e4') + v(158, 260, 18, 34, '#3ff0c8') + v(132, 330, 18, 34, '#ff2d7a') + v(438, 180, 20, 36, '#3ff0c8') + v(468, 250, 20, 36, '#ffd3e4') +
-      v(438, 330, 20, 36, '#ff2d7a') + v(226, 262, 22, 40, '#ffd3e4') + v(352, 262, 22, 40, '#3ff0c8') + v(289, 250, 22, 40, '#ff2d7a') + v(62, 340, 16, 28, '#ffd3e4') + v(520, 350, 16, 28, '#3ff0c8') +
-      '<path class="puerta" d="M262 520V440a38 38 0 0 1 76 0V520z" fill="#ff2d7a"/><path d="M300 404V520" stroke="#16040f" stroke-width="4"/>' +
-      '</svg>';
+    return '<div class="luz"></div><div class="rayos"></div><div class="rombos"></div>' + estrellas(null, 34) +
+      (o.roseton ? roseton(o.roseton) : '') +
+      '<div class="niebla n1"></div><div class="niebla n2"></div><div class="niebla n3"></div>' +
+      destellos(r, 22) + encaje() + guirnalda(semilla(o.semilla || 2), o.guirnalda);
   }
   function estrellas(stage, n) {
     var r = semilla(3), h = '';
     for (var i = 0; i < n; i++) {
       var p = r() < .55, s = p ? 3 + Math.round(r() * 3) : 10 + Math.round(r() * 14);
-      h += '<i class="estrella' + (p ? ' p' : '') + '" style="--s:' + s + 'px;--d:' + (2.5 + r() * 4).toFixed(1) + 's;--del:-' + (r() * 5).toFixed(1) + 's;left:' + Math.round(r() * 1900) + 'px;top:' + Math.round(r() * 560) + 'px"></i>';
+      h += '<i class="estrella' + (p ? ' p' : '') + '" style="--s:' + s + 'px;--d:' + (2.5 + r() * 4).toFixed(1) + 's;--del:-' + (r() * 5).toFixed(1) + 's;left:' + Math.round(r() * 1900) + 'px;top:' + Math.round(140 + r() * 520) + 'px"></i>';
     }
     return h;
   }
@@ -84,11 +115,8 @@
   window.escenaNamy = function (stage, o) {
     o = o || {};
     var bichos = '', fondo = stage.querySelector('.fondo');
-    // fondo: lo que haya en .fondo (la luna) queda entre las estrellas y las montañas
-    if (o.cielo && fondo) {
-      fondo.insertAdjacentHTML('afterbegin', '<div class="rombos"></div>' + estrellas(stage, 70));
-      fondo.insertAdjacentHTML('beforeend', paisaje(stage, o));
-    }
+    // fondo de ambiente: luz, rombos, rosetón, niebla, destellos, encaje abajo y guirnaldas arriba
+    if (o.ambiente && fondo) fondo.insertAdjacentHTML('beforeend', ambiente(o));
     if (o.murcis) bichos += murcis(o.murcis);
     if (o.mariposas) bichos += o.mariposas.map(function (m, i) { return '<svg class="mariposa" viewBox="0 0 24 24" style="left:' + m[0] + 'px;top:' + m[1] + 'px;--s:' + (m[2] || 34) + 'px;--d:' + (6 + i % 3) + 's;--del:-' + (i * 1.9).toFixed(1) + 's" aria-hidden="true">' + MARIPOSA + '</svg>'; }).join('');
     if (o.cruces) bichos += cruces(o.cruces);
@@ -103,6 +131,10 @@
         e.replaceWith(n);
       });
     };
+    stage.querySelectorAll('img[data-arte]').forEach(function (im) {
+      var sin = function () { im.remove(); stage.classList.add('sin-arte'); };
+      if (im.complete && !im.naturalWidth) sin(); else im.addEventListener('error', sin);
+    });
     pon('[data-gema]', window.NAMY_GEMA); pon('[data-murci]', MURCI); pon('[data-cresta]', window.NAMY_CRESTA);
 
     var n = stage.querySelector('.hud .n'), barra = stage.querySelector('.hud .b i');

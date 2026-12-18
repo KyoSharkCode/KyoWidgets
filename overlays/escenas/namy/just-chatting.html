@@ -6,14 +6,14 @@
 <!-- Shark Studio · espacio de Namy · Escena de OBS «Just Chatting» · 1920×1080. Fuente de navegador de ese tamaño.
      El chat va en otra fuente de navegador (overlays/chat.html?tema=namy) de 520×770, colocada en x=62, y=176.
      ?guias=1 marca los huecos y ?demo=1 pone el chat de ejemplo dentro (solo para la vista previa).
-     A la derecha queda el sitio para su modelo, con el castillo de fondo.
+     A la derecha queda el sitio para su modelo, con el rosetón detrás como halo.
 -->
 <link rel="stylesheet" href="escena.css">
 <script src="../pausa-obs.js"></script>
 </head>
 <body>
 <div class="stage cielo" id="escena">
-  <div class="capa fondo"><div class="luna" style="left:1060px;top:80px;width:260px;height:260px"></div></div>
+  <div class="capa fondo" style="--lx:68%;--ly:55%"></div>
   <div class="marco" style="left:52px;top:96px;width:540px;height:860px"><div class="rombos-chat"></div><div class="cab"><b>Chat</b></div><i data-cresta></i><i class="esq a" data-gema></i><i class="esq b" data-gema></i></div>
   <div class="hueco chat" style="left:62px;top:176px;width:520px;height:770px">Chat<br>520 × 770</div>
   <img class="logo" src="../../../2027/espacios/namy/namy-logo.webp" alt="Namy" width="900" height="365" style="width:330px;right:56px;top:44px">
@@ -21,9 +21,8 @@
 <script src="escena.js"></script>
 <script>
 escenaNamy(document.getElementById('escena'), {
-  cielo: true, castillo: { x: 1240, w: 560 }, murcis: 5,
-  mariposas: [[700, 620, 42], [860, 420, 32], [1820, 640, 36]],
-  cruces: [[700, 130], [800, 70], [920, 170]]
+  ambiente: true, roseton: { x: 1290, y: 560, d: 900 }, semilla: 9, murcis: 3,
+  mariposas: [[720, 640, 40], [780, 330, 30], [1840, 620, 34]]
 });
 chatDemoNamy();
 </script>
