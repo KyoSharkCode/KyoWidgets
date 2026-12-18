@@ -34,7 +34,7 @@ body.kyo .arrecife{clip-path:polygon(0 0,100% 0,100% 100%,0 100%);z-index:2}
 body.kyo .vampiland{clip-path:polygon(100% 0,100% 0,100% 100%,100% 100%)}
 body.namy .vampiland{clip-path:polygon(0 0,100% 0,100% 100%,0 100%);z-index:2}
 body.namy .arrecife{clip-path:polygon(0 0,0 0,0 100%,0 100%)}
-.costura{position:fixed;inset:0;pointer-events:none;z-index:3;transition:opacity .4s}
+.costura{position:fixed;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:3;transition:opacity .4s}
 body.kyo .costura,body.namy .costura{opacity:0}
 
 .rejilla{position:absolute;inset:0;background:linear-gradient(rgba(111,227,240,.05) 1px,transparent 1px) 0 0/48px 48px,linear-gradient(90deg,rgba(111,227,240,.05) 1px,transparent 1px) 0 0/48px 48px;-webkit-mask-image:linear-gradient(180deg,#000,transparent 75%);mask-image:linear-gradient(180deg,#000,transparent 75%)}
@@ -49,7 +49,7 @@ canvas.corales{position:absolute;left:0;bottom:0;opacity:.7}
 @keyframes flota{50%{transform:translateY(-8px)}}
 .aleta-agua{position:absolute;left:0;right:0;bottom:120px;height:70px;overflow:hidden}
 .aleta-agua .ola{position:absolute;left:0;bottom:0;width:200%;height:40px;animation:ola 7s linear infinite}
-.aleta-agua .aleta{position:absolute;bottom:18px;width:56px;animation:nada 14s linear infinite}
+.aleta-agua .aleta{position:absolute;bottom:14px;width:56px;animation:nada 14s linear infinite}
 @keyframes ola{to{transform:translateX(-50%)}}
 @keyframes nada{from{left:62%}to{left:-12%}}
 svg.guirnalda{position:absolute;left:0;top:0;width:100%;height:160px;filter:drop-shadow(0 0 8px rgba(255,45,122,.5))}
@@ -147,8 +147,9 @@ body.kyo .puerta,body.namy .puerta{transform:translate(-50%,-50%) scale(.6);opac
   <div id="burbujas"></div>
   <img class="logo" src="marca/logo/kyosumi-isologo-decorado.svg" alt="" width="1000" height="837">
   <div class="aleta-agua">
-    <svg class="ola" viewBox="0 0 880 40" preserveAspectRatio="none"><defs><linearGradient id="agua" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6FE3F0"/><stop offset="1" stop-color="#3A7BD5"/></linearGradient></defs><path d="M0 16 Q55 4 110 16 T220 16 T330 16 T440 16 T550 16 T660 16 T770 16 T880 16 V40 H0Z" fill="url(#agua)" stroke="#0A1030" stroke-width="6"/><path d="M0 16 Q55 4 110 16 T220 16 T330 16 T440 16 T550 16 T660 16 T770 16 T880 16" fill="none" stroke="#F5F3FB" stroke-width="3"/></svg>
+    <!-- la aleta va antes que el agua: su base queda escondida bajo la ola -->
     <svg class="aleta" viewBox="0 0 40 34"><path d="M2 33C6 16 16 4 36 1c-6 9-7 20-3 32z" fill="#2B2F7A" stroke="#0A1030" stroke-width="5" stroke-linejoin="round"/><path d="M2 33C6 16 16 4 36 1c-6 9-7 20-3 32z" fill="#3A7BD5" stroke="#F5F3FB" stroke-width="2" stroke-linejoin="round"/></svg>
+    <svg class="ola" viewBox="0 0 880 40" preserveAspectRatio="none"><defs><linearGradient id="agua" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6FE3F0"/><stop offset="1" stop-color="#3A7BD5"/></linearGradient></defs><path d="M0 16 Q55 4 110 16 T220 16 T330 16 T440 16 T550 16 T660 16 T770 16 T880 16 V40 H0Z" fill="url(#agua)" stroke="#0A1030" stroke-width="6"/><path d="M0 16 Q55 4 110 16 T220 16 T330 16 T440 16 T550 16 T660 16 T770 16 T880 16" fill="none" stroke="#F5F3FB" stroke-width="3"/></svg>
   </div>
   <canvas class="corales"></canvas>
   <div class="hola"><b>¡Hola, <span>Kyo</span>!</b><small>Abriendo tu arrecife</small><div class="cargando"><i></i></div></div>
