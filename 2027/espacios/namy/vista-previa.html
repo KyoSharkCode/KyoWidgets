@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Namy · Shark Studio (vista previa)</title>
 <meta name="robots" content="noindex">
-<!-- Diseño aprobado del espacio de Namy en Shark Studio (vista previa estática con datos de ejemplo).
-     Aún no está conectado: se usará como base del tema de su espacio. Logos © Namy; fuentes con licencia OFL (fuentes/). -->
+<!-- Espacio de Namy en Shark Studio. Widgets y Escenas ya funcionan (vista previa en vivo y URL para OBS);
+     el resto (Inicio con datos de ejemplo, su bot, IA, sorteo, predicción, conexiones) llega al conectar su proyecto de Supabase. Logos © Namy; fuentes con licencia OFL (fuentes/). -->
 <style>
 @font-face{font-family:"Grenze Gotisch";font-weight:700;font-display:swap;src:url(fuentes/grenze-gotisch-latin-700-normal.woff2) format("woff2")}
 @font-face{font-family:"Pinyon Script";font-weight:400;font-display:swap;src:url(fuentes/pinyon-script-latin-400-normal.woff2) format("woff2")}
@@ -50,7 +50,7 @@ body{margin:0;min-height:100vh;color:var(--n-perla);font-family:var(--n-texto);f
 .espacio b{display:flex;align-items:center;gap:8px}
 .espacio a{color:var(--n-menta);font-size:13px;font-weight:700;text-decoration:none}
 /* ---------- contenido ---------- */
-main{position:relative;padding:34px 34px 60px;max-width:1180px;width:100%}
+main{position:relative;padding:34px 34px 60px;max-width:1180px;width:100%;min-width:0}
 .colgantes{position:absolute;top:0;left:0;right:0;height:120px;pointer-events:none;opacity:.85}
 .vhead{position:relative;display:grid;gap:4px;margin-bottom:26px}
 .eyebrow{font:800 12px var(--n-texto);letter-spacing:.22em;text-transform:uppercase;color:var(--n-menta)}
@@ -74,6 +74,7 @@ h1 span{color:var(--n-magenta)}
 .sub{color:#e8bfd0;font-size:13.5px}
 .fila{display:grid;grid-template-columns:1.1fr .9fr;gap:22px}
 .btn-n{display:inline-flex;align-items:center;gap:8px;border:0;cursor:pointer;font:800 14px var(--n-texto);padding:10px 18px;border-radius:999px;color:#2a0618;background:var(--n-magenta);box-shadow:0 0 0 2px #2a0618,0 4px 0 2px #2a0618}
+.btn-n{text-decoration:none}
 .btn-n.sec{background:transparent;color:var(--n-rosa);box-shadow:inset 0 0 0 2px rgba(255,45,122,.6)}
 .acciones{display:flex;flex-wrap:wrap;gap:10px}
 .lista{display:grid;gap:10px;margin:0;padding:0;list-style:none}
@@ -94,6 +95,30 @@ h1 span{color:var(--n-magenta)}
   .tiles,.fila{grid-template-columns:1fr}
   .script{font-size:24px}
 }
+/* ---------- Widgets y Escenas: tarjetas con vista previa en vivo ---------- */
+.nav a .pronto{margin-left:auto;font:800 9.5px var(--n-texto);letter-spacing:.14em;text-transform:uppercase;color:var(--n-tenue);border:1px solid rgba(200,138,166,.4);padding:1px 7px;border-radius:999px}
+.aviso{display:flex;gap:10px;align-items:flex-start;margin:0 0 22px;padding:12px 16px;border-radius:16px;background:rgba(63,240,200,.07);border:1px solid rgba(63,240,200,.3);color:#e8bfd0;font-size:14px}
+.aviso b{color:var(--n-menta)}
+.rejilla{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(330px,100%),1fr));gap:26px}
+.rejilla.anchas{grid-template-columns:repeat(auto-fill,minmax(min(420px,100%),1fr))}
+.pieza{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;align-content:start;min-width:0}
+.pieza h2{display:flex;align-items:center;gap:10px;margin:0}
+.pieza h2 small{margin-left:auto;white-space:nowrap;font:800 11px var(--n-texto);letter-spacing:.12em;color:var(--n-tenue)}
+.pieza .desc{margin:0;color:#e8bfd0;font-size:13.5px}
+.pv{position:relative;overflow:hidden;border-radius:16px;background:
+  repeating-linear-gradient(45deg,rgba(255,45,122,.05) 0 1px,transparent 1px 18px),
+  radial-gradient(circle at 50% 40%,#3a0c28,#16040f 75%);box-shadow:inset 0 0 0 1px rgba(255,45,122,.3)}
+/* color-scheme normal: si no, Chrome pinta de blanco el fondo del iframe dentro de una página oscura */
+.pv iframe{position:absolute;left:0;top:0;border:0;transform-origin:0 0;pointer-events:none;background:transparent;color-scheme:normal}
+.pv .carga{position:absolute;inset:0;display:grid;place-items:center;font:400 22px var(--n-script);color:var(--n-tenue)}
+.pruebas{display:flex;flex-wrap:wrap;gap:6px}
+.pruebas button{border:0;cursor:pointer;font:800 12px var(--n-texto);padding:6px 12px;border-radius:999px;color:var(--n-rosa);background:rgba(255,45,122,.12);box-shadow:inset 0 0 0 1px rgba(255,45,122,.45)}
+.pruebas button:hover{background:rgba(255,45,122,.24);color:var(--n-perla)}
+.url{display:flex;gap:8px;align-items:center}
+.url code{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:8px 12px;border-radius:12px;background:rgba(22,4,15,.75);border:1px solid rgba(255,45,122,.22);font:12.5px ui-monospace,monospace;color:#f0c6d8}
+.estado{display:inline-flex;align-items:center;gap:6px;font:800 11px var(--n-texto);letter-spacing:.1em;text-transform:uppercase;color:var(--n-tenue)}
+.estado .punto{width:9px;height:9px}
+@media (max-width:860px){.rejilla,.rejilla.anchas{grid-template-columns:1fr}.url{flex-wrap:wrap}.url code{flex-basis:100%}}
 .toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,140%);opacity:0;visibility:hidden;padding:11px 18px;border-radius:999px;background:#3a0c28;color:var(--n-perla);font-weight:700;box-shadow:0 0 0 2px var(--n-magenta);transition:.3s}
 .toast.on{transform:translate(-50%,0);opacity:1;visibility:visible}
 </style>
@@ -110,14 +135,15 @@ h1 span{color:var(--n-magenta)}
     <nav class="nav" aria-label="Secciones del espacio de Namy">
       <a href="#inicio" data-v="inicio"><i>🏰</i>Inicio</a>
       <span class="navgrupo">En directo</span>
-      <a href="#inicio" data-v="bot"><i>🦇</i>Su bot</a>
-      <a href="#ia" data-v="ia"><i>🧠</i>IA</a>
-      <a href="#inicio" data-v="sorteo"><i>🎁</i>Sorteo y encuesta</a>
-      <a href="#inicio" data-v="pred"><i>🔮</i>Predicción</a>
+      <a href="#bot" data-v="bot" data-pronto><i>🦇</i>Su bot<span class="pronto">Pronto</span></a>
+      <a href="#ia" data-v="ia" data-pronto><i>🧠</i>IA<span class="pronto">Pronto</span></a>
+      <a href="#sorteo" data-v="sorteo" data-pronto><i>🎁</i>Sorteo y encuesta<span class="pronto">Pronto</span></a>
+      <a href="#pred" data-v="pred" data-pronto><i>🔮</i>Predicción<span class="pronto">Pronto</span></a>
       <span class="navgrupo">Para OBS</span>
-      <a href="#inicio" data-v="widgets"><i>🪟</i>Widgets</a>
+      <a href="#widgets" data-v="widgets"><i>🪟</i>Widgets</a>
+      <a href="#escenas" data-v="escenas"><i>🎬</i>Escenas</a>
       <span class="navgrupo">Ajustes</span>
-      <a href="#inicio" data-v="conexiones"><i>🔌</i>Conexiones</a>
+      <a href="#conexiones" data-v="conexiones" data-pronto><i>🔌</i>Conexiones<span class="pronto">Pronto</span></a>
     </nav>
     <!-- El enlace para cambiar de espacio solo lo ve quien administra varios espacios (Kyo); Namy solo ve el suyo -->
     <div class="espacio"><small>Espacio</small><b>🦇 Namy</b></div>
@@ -131,8 +157,8 @@ h1 span{color:var(--n-magenta)}
       </g>
       <g fill="#fff2f7"><path d="M698 58h4v6h6v4h-6v12h-4V68h-6v-4h6z"/><path d="M798 84h4v6h6v4h-6v12h-4V94h-6v-4h6z"/></g>
     </svg>
-    <svg class="mariposa" style="top:150px;right:60px" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12C9 4 3 4 3 8c0 3 3 4 6 4-3 1-5 3-4 5 2 3 6-1 7-5 1 4 5 8 7 5 1-2-1-4-4-5 3 0 6-1 6-4 0-4-6-4-9 4z"/></svg>
-    <svg class="mariposa" style="top:300px;right:22%;animation-delay:-3s;width:16px;height:16px" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12C9 4 3 4 3 8c0 3 3 4 6 4-3 1-5 3-4 5 2 3 6-1 7-5 1 4 5 8 7 5 1-2-1-4-4-5 3 0 6-1 6-4 0-4-6-4-9 4z"/></svg>
+    <svg class="mariposa" style="top:150px;right:60px" viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="7.5" cy="8.5" rx="5.5" ry="6" transform="rotate(-25 7.5 8.5)"/><ellipse cx="16.5" cy="8.5" rx="5.5" ry="6" transform="rotate(25 16.5 8.5)"/><ellipse cx="8.6" cy="16.6" rx="3.4" ry="4.2" transform="rotate(25 8.6 16.6)"/><ellipse cx="15.4" cy="16.6" rx="3.4" ry="4.2" transform="rotate(-25 15.4 16.6)"/><rect x="11.2" y="5.5" width="1.6" height="14" rx=".8" fill="#2a0618"/></svg>
+    <svg class="mariposa" style="top:300px;right:22%;animation-delay:-3s;width:16px;height:16px" viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="7.5" cy="8.5" rx="5.5" ry="6" transform="rotate(-25 7.5 8.5)"/><ellipse cx="16.5" cy="8.5" rx="5.5" ry="6" transform="rotate(25 16.5 8.5)"/><ellipse cx="8.6" cy="16.6" rx="3.4" ry="4.2" transform="rotate(25 8.6 16.6)"/><ellipse cx="15.4" cy="16.6" rx="3.4" ry="4.2" transform="rotate(-25 15.4 16.6)"/><rect x="11.2" y="5.5" width="1.6" height="14" rx=".8" fill="#2a0618"/></svg>
 
     <section data-vista="inicio">
       <header class="vhead">
@@ -155,17 +181,131 @@ h1 span{color:var(--n-magenta)}
         <section class="marco">
           <h2>Para OBS</h2>
           <ul class="lista">
-            <li>💬 <b>Chat<small>Tus burbujas con tus colores</small></b><button class="btn-n sec" type="button">Copiar</button></li>
-            <li>🎁 <b>Sorteo y encuesta</b><button class="btn-n sec" type="button">Copiar</button></li>
-            <li>🔮 <b>Predicción</b><button class="btn-n sec" type="button">Copiar</button></li>
-            <li>🎵 <b>Spotify</b><button class="btn-n sec" type="button">Copiar</button></li>
+            <li>💬 <b>Chat<small>Tus burbujas con tus colores</small></b><button class="btn-n sec" type="button" data-copiar="chat">Copiar</button></li>
+            <li>🎁 <b>Sorteo y encuesta</b><button class="btn-n sec" type="button" data-copiar="sorteo">Copiar</button></li>
+            <li>🔮 <b>Predicción</b><button class="btn-n sec" type="button" data-copiar="prediccion">Copiar</button></li>
+            <li>🎵 <b>Música</b><button class="btn-n sec" type="button" data-copiar="spotify">Copiar</button></li>
           </ul>
+          <div class="acciones" style="margin-top:14px"><a class="btn-n" href="#widgets">🪟 Ver widgets</a><a class="btn-n sec" href="#escenas">🎬 Ver escenas</a></div>
         </section>
       </div>
     </section>
 
+    <section data-vista="widgets" hidden>
+      <header class="vhead">
+        <span class="eyebrow">Para OBS</span>
+        <h1>Tus <span>widgets</span></h1>
+        <span class="script">Las piezas pequeñas que van encima de tus escenas</span>
+        <p>Copia la URL y pégala en OBS como «Fuente de navegador» con el tamaño que pone cada tarjeta. Con los botones de prueba ves cómo reacciona cada uno.</p>
+      </header>
+      <p class="aviso">✦ <span>El <b>chat</b> ya funciona en directo. El sorteo, la encuesta, la predicción y la música funcionarán con datos reales cuando conectemos tu proyecto; hasta entonces, en OBS se quedan vacíos y aquí los ves en modo de prueba.</span></p>
+      <div class="rejilla" id="listaWidgets"></div>
+    </section>
+
+    <section data-vista="escenas" hidden>
+      <header class="vhead">
+        <span class="eyebrow">Para OBS</span>
+        <h1>Tus <span>escenas</span></h1>
+        <span class="script">Vampiland a pantalla completa</span>
+        <p>Cada escena es una «Fuente de navegador» de 1920 × 1080. El chat va aparte, encima, en el hueco que indica cada tarjeta.</p>
+      </header>
+      <p class="aviso">✦ <span>Las escenas <b>ya funcionan</b> en OBS. Cuando nos pases tu personaje en PNG transparente, saldrás en «Comenzando» y en «Ya regreso».</span></p>
+      <div class="rejilla anchas" id="listaEscenas"></div>
+    </section>
+
   </main>
 </div>
-<script>document.querySelectorAll('.nav a').forEach(a => a.toggleAttribute('aria-current', a.dataset.v === 'inicio'));</script>
+<script>
+(function () {
+  const $ = s => document.querySelector(s);
+  const base = (ruta, q) => new URL('../../../' + ruta + (q ? '?' + q : ''), location.href).href;
+  const toast = t => { const e = $('#toast'); e.textContent = t; e.classList.add('on'); clearTimeout(e._t); e._t = setTimeout(() => e.classList.remove('on'), 2200); };
+
+  // lo que va en OBS (sin demo) y lo que se ve aquí (con demo)
+  const WIDGETS = [
+    { id: 'chat', ic: '💬', nombre: 'Chat', w: 520, h: 770, ruta: 'overlays/chat.html', q: 'tema=namy&canal=namy_38', vivo: true,
+      desc: 'Tu chat de Twitch con burbujas de Vampiland. Tú sales con la corona de reina.' },
+    { id: 'sorteo', ic: '🎁', nombre: 'Sorteo y encuesta', w: 540, h: 340, ruta: 'overlays/namy/sorteo.html', q: '',
+      desc: 'La corte entra al sorteo, baja el telón y la ganadora sale coronada. La encuesta se llena de vino.',
+      pruebas: [['participantes', 'Entran'], ['ganador', 'Ganadora'], ['encuesta', 'Encuesta'], ['votos', 'Votos'], ['cerrarEnc', 'Cerrar encuesta']] },
+    { id: 'prediccion', ic: '🔮', nombre: 'Predicción', w: 540, h: 330, ruta: 'overlays/namy/prediccion.html', q: '',
+      desc: 'La predicción de Twitch con barras de vino; la opción ganadora, en menta y con corona.',
+      pruebas: [['abrir', 'Nueva'], ['muchas', 'Seis opciones'], ['apuestas', 'Apuestas'], ['bloquear', 'Cerrar'], ['resolver', 'Resultado']] },
+    { id: 'spotify', ic: '🎵', nombre: 'Música', w: 660, h: 220, ruta: 'overlays/namy/spotify.html', q: '',
+      desc: 'La canción que suena, en un espejo gótico con su gema y un vitral de ecualizador.',
+      pruebas: [['cancion', 'Otra canción']] },
+  ];
+  const ESCENAS = [
+    { id: 'comenzando', ic: '🌙', nombre: 'Comenzando', ruta: 'overlays/escenas/namy/comenzando.html', desc: 'Cuenta atrás de 5 minutos: «la reina está despertando…»' },
+    { id: 'ya-regreso', ic: '⏳', nombre: 'Ya regreso', ruta: 'overlays/escenas/namy/ya-regreso.html', desc: 'Para cuando te vas un momento. Cuenta atrás y el ataúd dormilón.' },
+    { id: 'regresando', ic: '🍷', nombre: 'Regresando', ruta: 'overlays/escenas/namy/regresando.html', chat: true,
+      desc: '«Su reina regresa en un momento». Chat y una ventana de 880 × 495 (x 900, y 200) para un video o clips.' },
+    { id: 'just-chatting', ic: '💬', nombre: 'Just Chatting', ruta: 'overlays/escenas/namy/just-chatting.html', chat: true,
+      desc: 'Chat a la izquierda y tu sitio a la derecha, con el rosetón detrás.' },
+    { id: 'pantalla', ic: '🎮', nombre: 'Pantalla', ruta: 'overlays/escenas/namy/pantalla.html',
+      desc: 'Va ENCIMA de la captura del juego: el centro es transparente.' },
+  ];
+  const urlObs = p => base(p.ruta, p.q);
+  const urlDemo = p => base(p.ruta, [p.q, 'demo=1'].filter(Boolean).join('&'));
+
+  async function copiar(texto, que) {
+    try { await navigator.clipboard.writeText(texto); toast('URL de ' + que + ' copiada ✦'); }
+    catch (e) { window.prompt('Copia la URL:', texto); }
+  }
+  const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+
+  function tarjeta(p, W, H, extra) {
+    return '<article class="marco pieza" data-id="' + p.id + '">' +
+      '<h2>' + p.ic + ' ' + esc(p.nombre) + '<small>' + W + ' × ' + H + '</small></h2>' +
+      '<p class="desc">' + esc(p.desc) + '</p>' +
+      '<div class="pv" data-w="' + W + '" data-h="' + H + '" style="aspect-ratio:' + W + '/' + H + '"><span class="carga">Abriendo…</span></div>' +
+      (extra || '') +
+      '<div class="url"><code title="' + esc(urlObs(p)) + '">' + esc(urlObs(p)) + '</code><button class="btn-n" type="button" data-copia="' + p.id + '">Copiar</button></div>' +
+      '</article>';
+  }
+  $('#listaWidgets').innerHTML = WIDGETS.map(p => tarjeta(p, p.w, p.h,
+    (p.vivo ? '<span class="estado"><i class="punto"></i>Funciona en directo</span>' : '<span class="estado"><i class="punto no"></i>En modo de prueba hasta conectar tu proyecto</span>') +
+    (p.pruebas ? '<div class="pruebas">' + p.pruebas.map(b => '<button type="button" data-prueba="' + b[0] + '">' + esc(b[1]) + '</button>').join('') + '</div>' : ''))).join('');
+  $('#listaEscenas').innerHTML = ESCENAS.map(p => tarjeta(p, 1920, 1080,
+    p.chat ? '<span class="estado">💬 Chat encima: 520 × 770 en x 62, y 176</span>' : '')).join('');
+
+  const todas = Object.fromEntries(WIDGETS.concat(ESCENAS).map(p => [p.id, p]));
+  document.addEventListener('click', e => {
+    const c = e.target.closest('[data-copia],[data-copiar]');
+    if (c) { const p = todas[c.dataset.copia || c.dataset.copiar]; copiar(urlObs(p), p.nombre); return; }
+    const b = e.target.closest('[data-prueba]');
+    if (b) { const fr = b.closest('.pieza').querySelector('iframe'); if (fr && fr.contentWindow) fr.contentWindow.postMessage({ type: 'kyo-test', accion: b.dataset.prueba }, '*'); return; }
+    const pr = e.target.closest('[data-pronto]');
+    if (pr) { e.preventDefault(); toast('Llega cuando conectemos tu proyecto 🦇'); }
+  });
+
+  // las vistas previas solo se cargan en la vista abierta (y se descargan al salir: no gastan CPU)
+  const escala = new ResizeObserver(es => es.forEach(en => {
+    const pv = en.target, fr = pv.querySelector('iframe'); if (!fr) return;
+    fr.style.transform = 'scale(' + (pv.clientWidth / pv.dataset.w) + ')';
+  }));
+  function montar(vista) {
+    document.querySelectorAll('.pv iframe').forEach(fr => { if (!fr.closest('[data-vista="' + vista + '"]')) { escala.unobserve(fr.parentNode); fr.remove(); } });
+    document.querySelectorAll('[data-vista="' + vista + '"] .pv').forEach(pv => {
+      if (pv.querySelector('iframe')) return;
+      const p = todas[pv.closest('.pieza').dataset.id], fr = document.createElement('iframe');
+      fr.width = pv.dataset.w; fr.height = pv.dataset.h; fr.loading = 'lazy'; fr.title = 'Vista previa: ' + p.nombre;
+      fr.src = urlDemo(p) + (p.ruta.includes('/escenas/') ? '&guias=1' : '');
+      fr.addEventListener('load', () => { const c = pv.querySelector('.carga'); if (c) c.remove(); });
+      pv.appendChild(fr); escala.observe(pv);
+    });
+  }
+  function ir() {
+    const v = location.hash.slice(1);
+    const vista = document.querySelector('[data-vista="' + v + '"]') ? v : 'inicio';
+    document.querySelectorAll('[data-vista]').forEach(s => s.hidden = s.dataset.vista !== vista);
+    document.querySelectorAll('.nav a').forEach(a => a.toggleAttribute('aria-current', a.dataset.v === vista));
+    montar(vista);
+    window.scrollTo(0, 0);
+  }
+  window.addEventListener('hashchange', ir);
+  ir();
+})();
+</script>
 </body>
 </html>
