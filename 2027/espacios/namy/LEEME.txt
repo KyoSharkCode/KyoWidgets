@@ -5,7 +5,7 @@ espacio cuando Shark Studio tenga espacios (cada VTuber con su propio proyecto d
 
   vista-previa.html   su espacio: Inicio con datos de ejemplo, y Widgets y Escenas ya funcionando
                       (vista previa en vivo, botones de prueba y botón para copiar la URL de OBS).
-                      Su bot, IA, sorteo, predicción y conexiones salen como «Pronto» hasta conectar su Supabase.
+                      VampiBot (su bot), IA, sorteo, predicción y conexiones salen como «Pronto» hasta conectar su Supabase.
   namy-logo.webp      su logo (© Namy)
   namy-isotipo.webp   su isotipo, la N con alas y corona (© Namy)
   fuentes/            Grenze Gotisch (títulos), Pinyon Script (frases) y Nunito (texto), licencia OFL
@@ -36,3 +36,4 @@ El chat de las escenas es overlays/chat.html?tema=namy de 520×770 en x=62, y=17
 ?guias=1 marca los huecos y ?demo=1 pone el chat de ejemplo (solo vista previa).
 Fondo de ambiente (luz magenta, rosetón gótico, niebla, destellos, encaje y guirnaldas de perlas).
 Su personaje va en overlays/escenas/namy/arte/ (ver el LEEME de esa carpeta); sin él, las escenas funcionan igual.
+Su bot de Twitch se llama VampiBot.
