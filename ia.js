@@ -37,6 +37,32 @@ const TRATO = { ella: 'en femenino', el: 'en masculino', neutro: 'en neutro' };
 const VINCULO = { desconocido: '🌱 Recién se conocen', conocido: '🐟 Ya se conocen', habitual: '🐠 Habitual', companero: '🦈 Círculo cercano' };
 const MOTIVOS = { ordenes: 'Quiso darle órdenes (filtro rápido, sin IA)', toxico: 'Tóxico', spam: 'Spam', no_dirigido: 'No iba para ella', ok: 'Bien', ultimatum: 'Le dio un ultimátum', aviso: 'Aviso de moderadora (comentarios fuera de lugar)', silenciado: 'Dejó de contestarle por este directo' };
 
+// Listas largas por páginas (en lugar de cajas con scroll): se vigila el contenedor y, cada vez que se vuelve a pintar,
+// se muestran solo las filas de la página actual y debajo los botones ‹ 1 2 3 ›. La página se recuerda en data-pag.
+function paginable(caja, sel, n) {
+  if (!caja) return;
+  const nav = document.createElement('nav'); nav.className = 'iapags'; nav.setAttribute('aria-label', 'Páginas'); nav.hidden = true;
+  caja.after(nav);
+  const pintar = () => {
+    const items = [...caja.querySelectorAll(sel)], total = Math.ceil(items.length / n);
+    if (total < 2) { items.forEach(el => { el.style.display = ''; }); nav.hidden = true; nav.innerHTML = ''; return; }
+    const pag = Math.max(0, Math.min(Number(caja.dataset.pag) || 0, total - 1)); caja.dataset.pag = pag;
+    items.forEach((el, i) => { el.style.display = Math.floor(i / n) === pag ? '' : 'none'; });
+    const ver = new Set([0, total - 1, pag - 1, pag, pag + 1]);
+    let html = '<button class="btn" type="button" data-pag="' + (pag - 1) + '"' + (pag ? '' : ' disabled') + ' aria-label="Página anterior">‹</button>', hueco = false;
+    for (let k = 0; k < total; k++) {
+      if (!ver.has(k)) { if (!hueco) html += '<span class="pagsx">…</span>'; hueco = true; continue; }
+      hueco = false;
+      html += '<button class="btn' + (k === pag ? ' pri' : '') + '" type="button" data-pag="' + k + '"' + (k === pag ? ' aria-current="page"' : '') + '>' + (k + 1) + '</button>';
+    }
+    nav.innerHTML = html + '<button class="btn" type="button" data-pag="' + (pag + 1) + '"' + (pag < total - 1 ? '' : ' disabled') + ' aria-label="Página siguiente">›</button>';
+    nav.hidden = false;
+  };
+  nav.addEventListener('click', e => { const b = e.target.closest('[data-pag]'); if (!b || b.disabled) return; caja.dataset.pag = b.dataset.pag; pintar(); });
+  new MutationObserver(pintar).observe(caja, { childList: true });
+  return () => { caja.dataset.pag = 0; };
+}
+
 let abierto = false;
 function abrir() {
   if (abierto) return; abierto = true;
@@ -179,6 +205,15 @@ function abrir() {
         '</ul></div>' +
       '</div>' +
     '</div>';
+  // listas largas por páginas (sin cajas con scroll)
+  const reiniciarVw = paginable($('#iaViewers', app), 'tbody > tr', 8);
+  paginable($('#iaAvisos', app), 'tbody > tr', 8);
+  paginable($('#iaDirectos', app), 'tbody > tr', 8);
+  const reiniciarBc = paginable($('#iaBanco', app), 'tbody > tr', 8);
+  paginable($('#iaCanon', app), 'tbody > tr', 8);
+  paginable($('#iaRanking', app), 'tbody > tr', 10);
+  paginable($('#iaDiario', app), '.iadia', 5);
+  paginable($('#iaHistorias', app), ':scope > details', 6);
 
   const estado = $('#iaEstado', app), pers = $('#iaPers', app);
   const pintarEstado = (tipo, txt) => { estado.className = 'ovestado ' + tipo; estado.textContent = txt; };
@@ -291,7 +326,7 @@ function abrir() {
     } catch (e) { vw.innerHTML = '<p class="nota">No encuentro la función aleta-ia.</p>'; }
   }
   let tBuscar;
-  $('#iaVwBuscar', app).addEventListener('input', () => { clearTimeout(tBuscar); tBuscar = setTimeout(leerViewers, 400); });
+  $('#iaVwBuscar', app).addEventListener('input', () => { reiniciarVw(); clearTimeout(tBuscar); tBuscar = setTimeout(leerViewers, 400); });
   vw.addEventListener('click', async e => {
     const b = e.target.closest('[data-borrar]'); if (!b) return;
     if (!b.dataset.seguro) { b.dataset.seguro = '1'; b.textContent = '¿Borrar?'; setTimeout(() => { delete b.dataset.seguro; b.textContent = '🗑'; }, 3000); return; }
@@ -406,7 +441,7 @@ function abrir() {
     const d = await pedirJuegos({ accion: 'guardarPregunta', tipo: $('#iaPgTipo', app).value, categoria: $('#iaPgCat', app).value, pregunta: $('#iaPgPregunta', app).value, respuestas: $('#iaPgResp', app).value, pista: $('#iaPgPista', app).value }, 'Pregunta añadida y aprobada ✓', e.currentTarget);
     if (d && d.ok) ['#iaPgPregunta', '#iaPgResp', '#iaPgPista'].forEach(q => { $(q, app).value = ''; });
   });
-  $('#iaBcFiltro', app).addEventListener('change', () => { if (juegos) pintarJuegos(juegos); });
+  $('#iaBcFiltro', app).addEventListener('change', () => { reiniciarBc(); if (juegos) pintarJuegos(juegos); });
   const dosVeces = (b, texto, hacer) => {
     if (!b.dataset.seguro) { b.dataset.seguro = '1'; b.dataset.antes = b.textContent; b.textContent = texto; setTimeout(() => { if (b.dataset.seguro) { delete b.dataset.seguro; b.textContent = b.dataset.antes; } }, 3000); return; }
     delete b.dataset.seguro; b.textContent = b.dataset.antes; hacer();
