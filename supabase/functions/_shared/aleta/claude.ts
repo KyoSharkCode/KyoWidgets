@@ -12,6 +12,7 @@ import {
   leerApodoVale, leerBanco, leerRespuesta, leerVeredicto, mensajeApodo, mensajeBanco, RESPUESTA_ESQUEMA, type Respuesta, type Veredicto,
 } from "./prompt.ts";
 import { BOLA_ESQUEMA, leerComentario, type Comentario } from "./bola8-texto.ts";
+import { VOZ_ESQUEMA, VOZ_SISTEMA } from "./voz.ts";
 
 export const hayClave = () => !!(Deno.env.get("ANTHROPIC_API_KEY") ?? "").trim();
 
@@ -90,6 +91,8 @@ export async function comentarBola(sistema: string, contenido: string): Promise<
 }
 
 // El diario del directo que acaba de terminar. valor = "" si no salió nada.
+// Oído de Aleta: qué quería decir la streamer cuando las reglas no lo entendieron (valor: el JSON de VOZ_ESQUEMA, sin leer)
+export const entenderVoz = (contenido: string): Promise<Llamada<string>> => haiku(VOZ_SISTEMA, contenido, 300, VOZ_ESQUEMA, 12_000);
 export const escribirDiario = (contenido: string): Promise<Llamada<string>> => haiku(DIARIO_SISTEMA, contenido, 220, undefined, 45_000);
 
 // Si la API rechazó pedir la respuesta "con forma" y hubo que repetirla como texto, queda apuntado aquí

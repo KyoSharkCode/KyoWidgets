@@ -54,7 +54,7 @@
   ];
   const VISTAS = ['inicio', 'aletabot', 'ia', 'contadores', 'meta', 'oido', 'perfiles', 'videos', 'escenas', 'widgets', 'anuncios', 'animaciones', 'musicas', 'imagenes', 'horario', 'paneles', 'links', 'prensa', 'marca', 'ajustes'];
   // Las herramientas de "En directo" son las mismas piezas del Estudio 2026 (bot.js, ia.js…): se cargan al abrirlas
-  const V = '2027.24';
+  const V = '2027.26';
   const MODULOS = { aletabot: ['../bot.js', 'kyoBot', 'botApp'], ia: ['../ia.js', 'kyoIA', 'iaApp'], contadores: ['../contadores.js', 'kyoContadores', 'ctApp'], meta: ['../meta.js', 'kyoMeta', 'mtApp'],
     // herramientas del Estudio 2026 que se usan igual en 2027 (el 4.º dato es la función que las abre, si no es «abrir»)
     anuncios: ['../overlays.js', 'kyoOverlays', 'anunciosApp', 'abrirAnuncios'], musicas: ['../animaciones.js', 'kyoAnim', 'musicaApp', 'abrirMusica'], prensa: ['../prensa.js', 'kyoPrensa', 'prensaApp'],
