@@ -14,6 +14,9 @@ export const norm = (t) => String(t || '').toLowerCase().normalize('NFD').replac
 // igual, pero conserva las comas (separan las opciones de una encuesta o predicción)
 const normComas = (t) => norm(String(t || '').replace(/,/g, ' ‚ ')).replace(/ ?‚ ?/g, ', ').replace(/^, |, $/g, '').trim();
 
+// «haz» lo escribe a veces el reconocimiento como «has», «hace», «as»… (suenan igual): todas cuentan
+const HAZ = '(?:haz|has|hace|haces|hacer|hazme|hasme|haceme|hazle|as|ase|az|haga|hagas|haganme)';
+const ABRIR = new RegExp('^(?:(?:me|nos) )?(?:abre|abreme|abrir|abri|' + HAZ.slice(3, -1) + '|crea|creame|crear|empieza|empezar|lanza|lanzar|inicia|iniciar|pon|ponme|poner|puedes (?:abrir|hacer|crear|poner)|podrias (?:abrir|hacer|crear|poner)|quiero)\\b');
 const NUM = { un: 1, una: 1, uno: 1, dos: 2, tres: 3, cuatro: 4, cinco: 5, seis: 6, siete: 7, ocho: 8, nueve: 9, diez: 10 };
 const numero = (p) => (/^\d+$/.test(p) ? Number(p) : NUM[p] || 0);
 const ORD = { primera: 1, primero: 1, segunda: 2, segundo: 2, tercera: 3, tercero: 3, cuarta: 4, cuarto: 4, quinta: 5, quinto: 5 };
@@ -94,12 +97,13 @@ export function interpretar(texto, ctx = {}) {
   }
 
   // clip
-  if (/\bclip\b/.test(t) && /^(?:haz|hazme|crea|saca|clipea|clip|un clip|graba)/.test(t)) return { accion: 'clip', resumen: 'Crear un clip' };
+  // «haz un clip», «hace un clip», «me haces un clip», «puedes hacer un clip», «quiero un clip», «clip»… (no «el clip de ayer»)
+  if (/\bclips?\b/.test(t) && (new RegExp('^(?:(?:me|nos) )?(?:' + HAZ.slice(3, -1) + '|crea|creame|crear|saca|sacame|sacar|graba|grabame|grabar|guarda|guardame|pilla|clipea|clip|un clip|otro clip|quiero|dame|puedes|podrias|necesito)\\b').test(t))) return { accion: 'clip', resumen: 'Crear un clip' };
   if (/^(?:clipea|clipealo|clippea)/.test(t)) return { accion: 'clip', resumen: 'Crear un clip' };
 
   // encuesta
   if (/\bencuesta\b/.test(t)) {
-    if (/^(?:abre|haz|crea|empieza|lanza|inicia|pon)\b/.test(t)) {
+    if (ABRIR.test(t)) {
       const resto = tc.replace(/^.*?\bencuesta\b\s*/, '');
       const { pregunta, opciones } = preguntaYOpciones(resto, 6, orig);
       if (!pregunta) return { accion: 'falta', resumen: 'Falta la pregunta de la encuesta' };
@@ -112,7 +116,7 @@ export function interpretar(texto, ctx = {}) {
 
   // predicción
   if (/\bprediccion\b|\bapuestas?\b/.test(t)) {
-    if (/^(?:abre|haz|crea|empieza|lanza|inicia|pon)\b/.test(t) && /\bprediccion\b/.test(t)) {
+    if (ABRIR.test(t) && /\bprediccion\b/.test(t)) {
       const resto = tc.replace(/^.*?\bprediccion\b\s*/, '');
       const { pregunta, opciones } = preguntaYOpciones(resto, 10, orig);
       if (!pregunta) return { accion: 'falta', resumen: 'Falta la pregunta de la predicción' };
@@ -136,7 +140,7 @@ export function interpretar(texto, ctx = {}) {
 
   // sorteo
   if (/\bsorteo\b|\bganador\b|\bentradas\b/.test(t)) {
-    if (/^(?:abre|haz|crea|empieza|lanza|inicia|pon)\b/.test(t) && /\bsorteo\b/.test(t)) {
+    if (ABRIR.test(t) && /\bsorteo\b/.test(t)) {
       const premio = mayus(orig(t.replace(/^.*?\bsorteo\b\s*/, '').replace(/^(?:de|del|para|con)\s+(?:un |una |el |la )?/, '').trim()));
       if (!premio) return { accion: 'falta', resumen: 'Falta el premio del sorteo' };
       return { accion: 'sorteo', sub: 'abrir', premio: premio.slice(0, 60), resumen: 'Abrir sorteo: ' + premio };
