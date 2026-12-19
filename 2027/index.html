@@ -403,6 +403,21 @@ footer{font-family:var(--cs-f-hud);font-size:12px;letter-spacing:.06em;color:#7f
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 
+/* Paneles de Twitch 2027 (2027/paneles-2027.js) */
+.pan27-lista{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,520px),1fr));gap:18px}
+.pan27{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:center;padding:14px;border-radius:18px;background:rgba(10,16,48,.55);border:2px solid rgba(111,227,240,.16)}
+.pan27 canvas{display:block;width:240px;height:auto}
+.pan27-ctl{display:grid;gap:8px;min-width:0}
+.pan27-ctl .f{display:grid;gap:4px;font-family:var(--cs-f-hud);font-weight:600;font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:#9aa6d6}
+.pan27-ctl input[type=text]{font:600 14px var(--cs-f-nombre);letter-spacing:0;text-transform:none;color:var(--cs-perla);background:var(--cs-abisal);border:1px solid rgba(111,227,240,.25);border-radius:10px;padding:7px 9px;min-width:0}
+.pan27-clave{display:flex;align-items:center;gap:8px;font:600 13.5px var(--cs-f-nombre);color:#c9cfee;cursor:pointer}
+.pan27-clave input{accent-color:var(--cs-coral)}
+#panelesApp .acciones{display:flex;flex-wrap:wrap;gap:8px}
+#panelesApp .btn{font:700 14px var(--cs-f-nombre);border-radius:999px;padding:8px 14px;cursor:pointer;border:1px solid rgba(111,227,240,.3);background:transparent;color:var(--cs-espuma)}
+#panelesApp .btn.pri{background:var(--cs-coral);border-color:var(--cs-coral);color:var(--cs-abisal)}
+#panelesApp .btn:disabled{opacity:.6;cursor:progress}
+@media (max-width:560px){.pan27{grid-template-columns:minmax(0,1fr)}.pan27 canvas{width:100%}}
+
 /* =====================================================================
    Ambiente 2027: el panel con la marca (arrecife con luz, pegatinas, esquinas HUD,
    corriente, burbujas, corales de píxel y la aleta nadando). Las capas de fondo las pinta ambiente.js.
@@ -526,6 +541,7 @@ footer{text-align:center;padding-bottom:10px}
       <a href="#musicas"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/></svg>Músicas</a>
       <span class="navgrupo">Mi canal</span>
       <a href="#perfiles"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>Perfiles y banners<span class="sn"><i class="punto" data-punto="1"></i>1</span></a>
+      <a href="#paneles"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="6" rx="2.5"/><rect x="3" y="14" width="18" height="6" rx="2.5"/></svg>Paneles de Twitch</a>
       <a href="#prensa"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>Kit de prensa</a>
       <a href="#marca"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c5 0 9 3.6 9 8 0 2.5-2 4-4.5 4H15a2 2 0 0 0-1.5 3.3A2 2 0 0 1 12 21a9 9 0 0 1 0-18z"/><circle cx="7.5" cy="11" r="1"/><circle cx="11" cy="7.5" r="1"/><circle cx="16" cy="9" r="1"/></svg>Marca</a>
     </nav>
@@ -533,7 +549,7 @@ footer{text-align:center;padding-bottom:10px}
       <svg class="aleta" viewBox="0 0 40 34"><path d="M2 33C6 16 16 4 36 1c-6 9-7 20-3 32z" fill="#2B2F7A" stroke="#0A1030" stroke-width="5" stroke-linejoin="round"/><path d="M2 33C6 16 16 4 36 1c-6 9-7 20-3 32z" fill="#3A7BD5" stroke="#F5F3FB" stroke-width="2" stroke-linejoin="round"/></svg>
       <svg viewBox="0 0 440 30" preserveAspectRatio="none"><defs><linearGradient id="aguaLado" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6FE3F0"/><stop offset="1" stop-color="#3A7BD5"/></linearGradient></defs><path d="M0 12 Q27.5 4 55 12 T110 12 T165 12 T220 12 T275 12 T330 12 T385 12 T440 12 V30 H0Z" fill="url(#aguaLado)" stroke="#0A1030" stroke-width="5"/><path d="M0 12 Q27.5 4 55 12 T110 12 T165 12 T220 12 T275 12 T330 12 T385 12 T440 12" fill="none" stroke="#F5F3FB" stroke-width="2.5"/></svg>
     </div>
-    <a class="volver" href="../" title="Imágenes, paneles y conexiones siguen allí por ahora">← Estudio 2026</a>
+    <a class="volver" href="../" title="Imágenes y conexiones siguen allí por ahora">← Estudio 2026</a>
   </aside>
 
   <main class="vista">
@@ -712,6 +728,16 @@ footer{text-align:center;padding-bottom:10px}
         <p>Las músicas propias de tus animaciones, para usarlas donde quieras: de fondo en videos, TikToks o en el directo. Elige el estilo y la duración, escúchala y descárgala.</p>
       </header>
       <div class="modulo card" id="musicaApp"><p class="nota">Cargando…</p></div>
+    </section>
+
+    <!-- MI CANAL · PANELES DE TWITCH -->
+    <section data-vista="paneles" id="v-paneles" aria-labelledby="h-paneles" hidden>
+      <header class="vhead">
+        <span class="eyebrow">Mi canal</span>
+        <h1 id="h-paneles" tabindex="-1">Paneles de Twitch</h1>
+        <p>Los paneles de tu sección «Acerca de», con el título sobre el agua y la aleta nadando de un panel a otro. Escribe el título y la etiqueta de cada uno y descárgalos en PNG.</p>
+      </header>
+      <div class="panel" id="panelesApp"><p class="nota">Cargando…</p></div>
     </section>
 
     <!-- MI CANAL · KIT DE PRENSA -->
