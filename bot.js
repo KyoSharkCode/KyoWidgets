@@ -61,10 +61,12 @@ function abrir() {
   const st = { comandos: [], contadores: {}, pendiente: false, filtro: '' };
   let borrador = null; try { borrador = JSON.parse(localStorage.getItem(BORRADOR) || 'null'); } catch (e) {}
 
+  // Arriba, dos columnas: los comandos (por páginas, del alto de la columna de al lado) y Sorteo, Encuesta y Predicción.
+  // Debajo, el resto de tarjetas repartidas en columnas (.botabajo).
   app.innerHTML =
-    '<div class="ovedit">' +
-      '<div class="ovcol">' +
-        '<div class="card"><h2>🦈 Comandos del chat</h2>' +
+    '<div class="ovedit botarriba" id="botArriba">' +
+      '<div class="ovcol botizq">' +
+        '<div class="card" id="botCmdCard"><h2>🦈 Comandos del chat</h2>' +
           '<p class="nota">AletaBot los contesta en tu chat las 24 horas, aunque no tengas OBS abierto. Usan la misma forma de escribir que Nightbot, así que puedes pegar los tuyos tal cual. El comando se reconoce por la <b>primera palabra</b> del mensaje: <code>!discord</code>, <code>hola</code>, <code>f</code>…</p>' +
           '<div class="ovestado" id="botEstado">Cargando tus comandos…</div>' +
           '<div class="acciones botbarra"><input type="text" id="botBuscar" aria-label="Buscar comando" placeholder="🔎 Buscar comando…"><button class="btn" type="button" id="botNuevo">+ Nuevo</button><button class="btn" type="button" id="botImportarAbrir">📥 Importar de Nightbot</button><button class="btn pri" type="button" id="botGuardar">💾 Guardar (en vivo)</button></div>' +
@@ -75,8 +77,9 @@ function abrir() {
           '</div>' +
         '</div>' +
         '<div class="botlista" id="botLista"></div>' +
+        '<nav class="botpags" id="botPags" aria-label="Páginas de comandos" hidden></nav>' +
       '</div>' +
-      '<div class="ovprev ovcol">' +
+      '<div class="ovprev ovcol botder" id="botDer">' +
         '<div class="card" id="sorteoCard"><h2>🎁 Sorteo</h2>' +
           '<div class="ovestado" id="soEstado">Cargando…</div>' +
           '<div class="acciones botbarra"><input type="text" id="soPremio" maxlength="60" aria-label="Premio del sorteo" placeholder="Premio: Peluche de Kyo"><button class="btn pri" type="button" data-so="abrir">Abrir sorteo</button></div>' +
@@ -124,6 +127,9 @@ function abrir() {
           '</details>' +
           '<p class="nota">Pulsa la opción que ganó para repartir los puntos. En el chat, tú y tus mods: <code>!prediccion ¿Pregunta? | Sí | No</code> · <code>!prediccion bloquear</code> · <code>!prediccion gana 1</code> · <code>!prediccion cancelar</code>. El overlay está en Widgets → 🔮 Predicción.</p>' +
         '</div>' +
+      '</div>' +
+    '</div>' +
+    '<div class="botabajo">' +
         '<div class="card" id="pagCard"><h2>📜 Página de comandos</h2>' +
           '<p class="nota">Una página pública con los comandos que el chat puede usar. Salen los de AletaBot y los tuyos que marques en <b>📄 En la página pública</b> (dentro de cada comando). Nunca sale la respuesta de un comando, ni los de mods, ni los ocultos, y la página no enlaza a este Estudio.</p>' +
           '<div class="acciones botbarra"><input type="text" id="pagUrl" readonly aria-label="Enlace de la página de comandos" value="' + esc(URL_COMANDOS) + '"><button class="btn" type="button" id="pagCopiar">Copiar</button><a class="btn" style="text-decoration:none" href="' + esc(URL_COMANDOS) + '" target="_blank" rel="noopener">Abrir ↗</a></div>' +
@@ -153,10 +159,48 @@ function abrir() {
           VARIABLES.map(([v, d]) => '<li><code>' + esc(v) + '</code><span>' + esc(d) + '</span></li>').join('') +
         '</ul><p class="nota">Si una respuesta empieza por <code>/me</code>, se envía como mensaje normal (Twitch no deja usar /me desde un bot).</p>' +
         '<p class="nota">Cuando todo funcione, quita a Nightbot de tu canal para que no contesten los dos a la vez.</p></div>' +
-      '</div>' +
     '</div>';
 
   const lista = $('#botLista', app), estado = $('#botEstado', app);
+  const pags = $('#botPags', app), arriba = $('#botArriba', app), der = $('#botDer', app), cmdCard = $('#botCmdCard', app);
+  st.pag = 0;
+  // Páginas de comandos: con dos columnas, cada página llena el alto de la columna de al lado (Sorteo, Encuesta y Predicción);
+  // en una sola columna (móvil), 8 por página. Los comandos se pintan todos y solo se ocultan: editar no pierde el cursor.
+  function paginar() {
+    const items = [...lista.querySelectorAll(':scope > .bcmd')];
+    if (!items.length) { pags.hidden = true; return; }
+    items.forEach(el => { el.style.display = ''; });
+    const paginas = [];
+    const dos = getComputedStyle(arriba).gridTemplateColumns.trim().split(/\s+/).length > 1;
+    if (dos && der.offsetHeight > 0) {
+      pags.hidden = false;
+      const cuenta = lista.querySelector('.botcuenta');
+      const alto = Math.max(380, der.offsetHeight - cmdCard.offsetHeight - pags.offsetHeight - 24 - 20 - (cuenta ? cuenta.offsetHeight + 10 : 0));
+      let pag = [], suma = 0;
+      items.forEach(el => { const h = el.offsetHeight + 10; if (pag.length && suma + h > alto) { paginas.push(pag); pag = []; suma = 0; } pag.push(el); suma += h; });
+      if (pag.length) paginas.push(pag);
+    } else for (let i = 0; i < items.length; i += 8) paginas.push(items.slice(i, i + 8));
+    st.pag = Math.max(0, Math.min(st.pag, paginas.length - 1));
+    paginas.forEach((p, k) => p.forEach(el => { el.style.display = k === st.pag ? '' : 'none'; }));
+    pags.hidden = paginas.length < 2;
+    if (paginas.length < 2) { pags.innerHTML = ''; return; }
+    // botones: ‹ 1 2 3 › (con muchas páginas, la primera, la última y las de alrededor)
+    const n = paginas.length, ver = new Set([0, n - 1, st.pag - 1, st.pag, st.pag + 1]);
+    let html = '<button class="btn" type="button" data-pag="' + (st.pag - 1) + '"' + (st.pag ? '' : ' disabled') + ' aria-label="Página anterior">‹</button>', hueco = false;
+    for (let k = 0; k < n; k++) {
+      if (!ver.has(k)) { if (!hueco) html += '<span class="botpagsx">…</span>'; hueco = true; continue; }
+      hueco = false;
+      html += '<button class="btn' + (k === st.pag ? ' pri' : '') + '" type="button" data-pag="' + k + '"' + (k === st.pag ? ' aria-current="page"' : '') + '>' + (k + 1) + '</button>';
+    }
+    pags.innerHTML = html + '<button class="btn" type="button" data-pag="' + (st.pag + 1) + '"' + (st.pag < n - 1 ? '' : ' disabled') + ' aria-label="Página siguiente">›</button>';
+  }
+  pags.addEventListener('click', e => {
+    const b = e.target.closest('[data-pag]'); if (!b || b.disabled) return;
+    st.pag = +b.dataset.pag; paginar();
+    if (lista.getBoundingClientRect().top < 0) lista.scrollIntoView({ block: 'start', behavior: 'smooth' });
+  });
+  // la columna de al lado cambia de alto (resultados del sorteo, opciones abiertas, ancho de la ventana…) → se rehacen las páginas
+  if (window.ResizeObserver) { let t; new ResizeObserver(() => { clearTimeout(t); t = setTimeout(paginar, 120); }).observe(der); }
   const pintarEstado = (tipo, txt) => { estado.className = 'ovestado ' + tipo; estado.textContent = txt; };
   const marcar = () => {
     st.pendiente = true;
@@ -167,6 +211,7 @@ function abrir() {
   function pintarLista() {
     const f = st.filtro.trim().toLowerCase();
     const visibles = st.comandos.map((c, i) => [c, i]).filter(([c]) => !f || c.nombre.includes(f) || c.respuesta.toLowerCase().includes(f));
+    if (!st.comandos.length || !visibles.length) pags.hidden = true;
     if (!st.comandos.length) { lista.innerHTML = '<div class="card"><p class="nota">Aún no hay comandos. Pulsa <b>📥 Importar de Nightbot</b> y pega tu lista, o crea uno con <b>+ Nuevo</b>.</p></div>'; return; }
     if (!visibles.length) { lista.innerHTML = '<div class="card"><p class="nota">Ningún comando coincide con la búsqueda.</p></div>'; return; }
     lista.innerHTML = '<p class="nota botcuenta">' + st.comandos.length + (st.comandos.length === 1 ? ' comando' : ' comandos') + ' · ' + st.comandos.filter(c => c.activo !== false).length + ' activos</p>' +
@@ -181,6 +226,7 @@ function abrir() {
           '<label><span>Se activa</span><select data-k="exacto"><option value=""' + (c.exacto ? '' : ' selected') + '>Si el mensaje empieza así</option><option value="1"' + (c.exacto ? ' selected' : '') + '>Solo con el mensaje exacto</option></select></label>' +
           (conCount(c) ? '<label><span>Contador $(count)</span><input type="number" data-contador min="0" value="' + (st.contadores[c.nombre] ?? 0) + '"></label>' : '') +
         '</div>' + bloquePagina(c) + '</div>').join('');
+    paginar();
   }
   // "En la página pública": si sale, en qué sección, lo que va detrás del comando y su descripción
   function bloquePagina(c) {
@@ -244,10 +290,10 @@ function abrir() {
     return false;
   }
 
-  $('#botBuscar', app).addEventListener('input', e => { st.filtro = e.target.value; pintarLista(); });
+  $('#botBuscar', app).addEventListener('input', e => { st.filtro = e.target.value; st.pag = 0; pintarLista(); });
   $('#botNuevo', app).addEventListener('click', () => {
     st.filtro = ''; $('#botBuscar', app).value = '';
-    st.comandos.unshift(nuevoCmd({ nombre: '!' })); marcar(); pintarLista();
+    st.comandos.unshift(nuevoCmd({ nombre: '!' })); st.pag = 0; marcar(); pintarLista();
     const n = $('.bnombre', lista); if (n) { n.focus(); n.setSelectionRange(1, 1); }
   });
   $('#botImportarAbrir', app).addEventListener('click', () => { $('#botImport', app).hidden = false; $('#botImportTxt', app).focus(); });
