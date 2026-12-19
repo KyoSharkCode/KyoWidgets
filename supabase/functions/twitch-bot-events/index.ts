@@ -13,6 +13,9 @@
 // Comandos fijos (van antes que los de la lista): !bola8 (la bola 8, contestada por AletaBot) y !clip (el clip
 // lo crea Twitch con el permiso de tu canal y AletaBot dice quién lo pidió).
 // Twitch también avisa aquí de cuándo empieza y termina el directo (stream.online / stream.offline).
+// Y la voz: POST ?voz=1 {clave, texto} (Shark Studio → Oído de Aleta) le pasa a la IA lo que la streamer le dijo
+// en voz alta, como si se lo hubiera escrito en el chat nombrándola; AletaBot contesta en el chat. Pide el acceso
+// del Estudio (sesión de Google o código) y no se guarda en kyo_chat (así no sale en el widget del chat).
 //
 // "Verify JWT" debe estar DESACTIVADO en esta función (Twitch la llama sin tus claves).
 // Secretos: KYO_SETUP_KEY y TWITCH_CLIENT_SECRET (la firma se calcula con KYO_SETUP_KEY). Para la IA, ANTHROPIC_API_KEY.
@@ -24,6 +27,7 @@ import { atenderIA, comandoBola, comandoIA, comandoJuego, comandoMemoria, evento
 import { CLIP_ESPERA, leerClip, resultadoClip, TXT_CLIP } from "../_shared/aleta/bola8-texto.ts";
 import { limpiarNombre } from "../_shared/aleta/texto.ts";
 import { ESPACIO } from "../_shared/espacio.ts";
+import { comprobarClave, estadoAcceso } from "../_shared/acceso.ts";
 
 // ---------- Ayudantes de Twitch (iguales en las 4 funciones de AletaBot) ----------
 // El Client ID no es secreto. El Client Secret vive en Supabase Secrets (TWITCH_CLIENT_SECRET).
@@ -838,7 +842,49 @@ async function firmaValida(id: string, ts: string, cuerpo: string, firma: string
   return firma === "sha256=" + hex;
 }
 
+// ---------- La voz (Oído de Aleta) ----------
+const corsVoz = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Headers": "authorization, apikey, content-type, x-client-info",
+  "Access-Control-Allow-Methods": "POST, OPTIONS",
+  "Access-Control-Max-Age": "86400",
+};
+const jsonVoz = (b: unknown, s = 200) => new Response(JSON.stringify(b), { status: s, headers: { ...corsVoz, "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" } });
+async function voz(req: Request): Promise<Response> {
+  if (req.method === "OPTIONS") return new Response("ok", { headers: corsVoz });
+  if (req.method !== "POST") return jsonVoz({ ok: false, error: "metodo" }, 405);
+  const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
+  // deno-lint-ignore no-explicit-any
+  let body: any = null;
+  try { body = await req.json(); } catch { return jsonVoz({ ok: false, error: "json" }, 400); }
+  const c = await comprobarClave(db, req, body?.clave);
+  if (!c.ok) return jsonVoz(c, estadoAcceso(c.error!));
+  const dicho = String(body?.texto ?? "").replace(/[\u0000-\u001f]/g, " ").trim().slice(0, 300);
+  if (!dicho) return jsonVoz({ ok: false, error: "texto" }, 400);
+  const [bot, canal] = await Promise.all([tokenBot(db), idCanal()]);
+  if (!bot || !canal) return jsonVoz({ ok: false, error: "sin_bot" });
+  // como un mensaje de la streamer en su propio chat que la menciona (así la IA la trata como siempre: su memoria,
+  // su ánimo, sus límites y su tope de gasto). No contesta "en respuesta a" nada: ese mensaje no existe en Twitch.
+  const ev = {
+    broadcaster_user_id: canal, broadcaster_user_login: CANAL.toLowerCase(), broadcaster_user_name: ESPACIO.canalNombre,
+    chatter_user_id: canal, chatter_user_login: CANAL.toLowerCase(), chatter_user_name: ESPACIO.canalNombre,
+    message_id: "voz-" + crypto.randomUUID(),
+    message: { text: ESPACIO.bot + ", " + dicho, fragments: [{ type: "mention", text: "@" + ESPACIO.bot, mention: { user_id: bot.id, user_login: bot.login } }] },
+    badges: [{ set_id: "broadcaster", id: "1", info: "" }],
+  };
+  let dijo = "";
+  const ctx: Contexto = {
+    idBot: bot.id,
+    decir: async (mensaje) => { dijo = mensaje; return await escribir(db, canal, mensaje); },
+    enVivo: () => directoTwitch(canal),
+    canal: () => canalTwitch(canal),
+  };
+  try { await atenderIA(db, ev, ctx); } catch { return jsonVoz({ ok: false, error: "ia" }); }
+  return jsonVoz({ ok: true, respuesta: dijo || null });
+}
+
 Deno.serve(async (req) => {
+  if (new URL(req.url).searchParams.get("voz") === "1") return await voz(req);
   if (req.method !== "POST") return new Response("ok", { status: 200 });
 
   const tipo = req.headers.get("Twitch-Eventsub-Message-Type") || "";

@@ -309,7 +309,16 @@ Deno.serve(async (req) => {
       const r = await helix("/clips?broadcaster_id=" + encodeURIComponent(canal), tk.access_token, { method: "POST" });
       const res = resultadoClip(r.status, r.body);
       if ("id" in res) { enSegundoPlano(decirEnChat(db, TXT_CLIP.hecho(ESPACIO.streamer, res.id))); return json({ ok: true, clip: res.id }); }
-      return json({ ok: false, error: res.error });
+      // igual que !clip: AletaBot explica en el chat por qué no salió (fuera de directo, esperar, permiso)
+      let error: string = res.error;
+      if (error === "twitch") {
+        const app = await tokenApp();
+        const st = app ? await helix("/streams?user_id=" + encodeURIComponent(canal), app) : null;
+        if (st && st.ok && Array.isArray(st.body?.data) && !st.body.data.length) error = "offline";
+      }
+      const aviso = error === "offline" ? TXT_CLIP.offline() : error === "espera" ? TXT_CLIP.espera() : error === "sin_permiso" ? TXT_CLIP.sinPermiso() : TXT_CLIP.twitch();
+      enSegundoPlano(decirEnChat(db, aviso));
+      return json({ ok: false, error });
     }
     case "ajustes": {
       if (body.ajustes) {

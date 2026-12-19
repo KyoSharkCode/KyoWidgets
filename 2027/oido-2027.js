@@ -4,9 +4,11 @@
 // navegador) y solo escucha mientras el botón está activo. Lo que se dice se convierte en orden con reglas sencillas
 // (2027/oido-ordenes.js, sin IA) y se hace con las mismas funciones que el panel: contador, encuesta, prediccion
 // (también el clip), sorteo y twitch-bot-decir. Las órdenes de riesgo esperan a «Aleta, confirmo».
+// Lo que se le dice que no es una orden, con la llamada al principio («Aleta, ¿qué opinas…?»), le llega a su IA como si se lo
+// hubieras escrito en el chat (twitch-bot-events?voz=1) y contesta en el chat. «Aleta, silencio» la calla 10 minutos.
 // Sirve para cualquier espacio: las palabras con las que se llama al bot llegan de twitch-bot-auth (espacio.llamadas).
 
-import { buscarLlamada, interpretar, norm } from './oido-ordenes.js';
+import { buscarLlamada, interpretar, llamadaAlInicio, esNarracion, norm } from './oido-ordenes.js';
 
 const $ = (s, r = document) => r.querySelector(s);
 const K = window.KYO || {};
@@ -23,7 +25,7 @@ const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
 
 const ERR = {
   sin_canal: 'Tu canal no está conectado (Ajustes → Conexiones → Conectar mi canal).', sin_permiso: 'Falta el permiso de clips: vuelve a conectar tu canal en Ajustes.',
-  espera: 'Twitch pide esperar unos segundos antes del siguiente clip.', twitch: 'Twitch no lo aceptó ahora (¿estás en directo?).', ocupada: 'Ya hay una predicción en marcha.',
+  espera: 'Twitch pide esperar unos segundos antes del siguiente clip.', offline: 'No estás en directo: no hay nada que clipear (AletaBot lo avisó en el chat).', twitch: 'Twitch no lo aceptó ahora (¿estás en directo?).', ocupada: 'Ya hay una predicción en marcha.',
   sin_bot: 'El bot no está conectado.', sesion: 'Tu sesión caducó: recarga y vuelve a entrar.', google: 'Tu sesión de Google no llegó: recarga la página.', bloqueado: 'Demasiados intentos: espera unos minutos.'
 };
 const LLAMADAS_DEF = ['aleta', 'aletabot', 'aleta bot'];
@@ -35,6 +37,7 @@ const CHULETA = [
   ['🔮 Predicción', ['Aleta, abre una predicción ¿gano esta partida? (Sí / No)', 'Aleta, cierra las apuestas', 'Aleta, gana la uno ⚠️', 'Aleta, cancela la predicción ⚠️']],
   ['🎁 Sorteo', ['Aleta, abre un sorteo de un peluche', 'Aleta, cierra el sorteo', 'Aleta, elige un ganador', 'Aleta, cancela el sorteo ⚠️']],
   ['💬 Chat', ['Aleta, di en el chat ya volvemos', 'Aleta, dile al chat que voy por agua']],
+  ['💬 Conversar', ['Aleta, ¿qué opinas de mi partida?', 'Oye Aleta, cuéntame algo', 'Aleta, silencio (10 min sin contestar)', 'Aleta, ya puedes hablar']],
   ['✅ Confirmar', ['Aleta, confirmo', 'Aleta, no (descarta)']]
 ];
 
@@ -42,7 +45,8 @@ let abierto = false;
 function abrir(caja) {
   if (abierto) return; abierto = true;
   const app = caja || $('#oidoApp');
-  const st = Object.assign({ lang: 'es-CO', sonido: false }, leer());
+  const st = Object.assign({ lang: 'es-CO', sonido: false, conversa: true }, leer());
+  let silencioHasta = 0;
   let rec = null, escuchando = false, atento = 0, pendiente = null, tPend = null, llamadas = LLAMADAS_DEF.slice(), bot = 'AletaBot', contadores = [], prediccion = null;
 
   app.innerHTML =
@@ -57,6 +61,7 @@ function abrir(caja) {
         '</section>' +
         '<section class="oi27-card"><h2>⚙️ Opciones</h2>' +
           '<div class="oi27-fila"><label class="oi27-campo"><span>Idioma del reconocimiento</span><select id="oiLang"><option value="es-CO">Español (Colombia)</option><option value="es-MX">Español (México)</option><option value="es-ES">Español (España)</option><option value="es-US">Español (EE. UU.)</option></select></label></div>' +
+          '<label class="oi27-check"><input type="checkbox" id="oiConversa"> Conversar por voz <small>Lo que le digas empezando por su nombre y que no sea una orden le llega a su IA y te contesta en el chat (gasta como cuando la nombran en el chat). Si la nombras en medio de una frase o lees lo que dice («Aleta dice que…»), no contesta.</small></label>' +
           '<label class="oi27-check"><input type="checkbox" id="oiSonido"> Sonido al entender una orden <small>(si OBS captura el audio del escritorio, también se oirá en el directo)</small></label>' +
           '<p class="nota">Las órdenes con ⚠️ (reiniciar, cancelar o decir quién gana) esperan a que digas «Aleta, confirmo». Mantén esta página abierta en una ventana de Chrome durante el directo: puede estar detrás de OBS.</p>' +
           '<p class="nota">El micrófono solo se usa mientras el botón está en «Escuchando». La voz la transcribe el servicio de voz del navegador (en Chrome, el de Google); aquí no se guarda audio.</p>' +
@@ -109,6 +114,15 @@ function abrir(caja) {
       if (o.accion === 'prediccion') leerPrediccion();
     } catch (e) { apuntar(frase, '❌ ' + o.resumen + ' · no se pudo conectar', false); }
   }
+  // lo que le dijiste por voz le llega a su IA (como si se lo hubieras escrito nombrándola) y contesta en el chat
+  async function conversar(dicho, frase) {
+    try {
+      const d = await post('twitch-bot-events?voz=1', { texto: dicho });
+      if (d && d.ok && d.respuesta) { apuntar(frase, '💬 ' + bot + ': ' + d.respuesta, true); blup(); }
+      else if (d && d.ok) apuntar(frase, '💬 ' + bot + ' no contestó (su IA está apagada, en pausa o aún esperando entre respuestas)', null);
+      else apuntar(frase, '❌ No pude pasárselo a ' + bot + ' · ' + (ERR[d && d.error] || (d && d.error) || 'error'), false);
+    } catch (e) { apuntar(frase, '❌ No pude pasárselo a ' + bot + ' · no se pudo conectar', false); }
+  }
   const quitarPendiente = () => { pendiente = null; clearTimeout(tPend); $('#oiPend', app).hidden = true; };
   function esperarConfirmacion(o, frase) {
     pendiente = { o, frase }; clearTimeout(tPend);
@@ -128,7 +142,21 @@ function abrir(caja) {
     atento = 0; if (escuchando) estado('Escuchando · di «' + llamada() + ', …»', 'on');
     if (/^(gana|gano|ganador es|ha ganado|la ganadora es|el ganador es)\b/.test(norm(orden))) await leerPrediccion();
     const o = interpretar(orden, { contadores, prediccion });
-    if (!o) { apuntar(frase, '🤔 No entendí la orden', null); return; }
+    if (!o) {
+      // no es una orden: ¿le está hablando a ella? (su nombre al principio, no leyendo el chat)
+      const dicho = llamadaAlInicio(frase, llamadas);
+      if (dicho !== null && dicho.trim().split(/\s+/).length >= 2) {
+        if (esNarracion(dicho)) { apuntar(frase, '🙈 Parecía que leías o contabas algo: no contesto', null); return; }
+        if (!st.conversa) { apuntar(frase, '💬 La conversación por voz está apagada', null); return; }
+        if (Date.now() < silencioHasta) { apuntar(frase, '🤫 En silencio hasta las ' + new Date(silencioHasta).toLocaleTimeString('es', { hour: '2-digit', minute: '2-digit' }), null); return; }
+        return conversar(dicho, frase);
+      }
+      // si la nombró en medio de una frase («le dije a Aleta que…») no era para ella: ni orden ni conversación
+      if (dicho === null && buscarLlamada(frase, llamadas) !== null && Date.now() >= atento) return;
+      apuntar(frase, '🤔 No entendí la orden', null); return;
+    }
+    if (o.accion === 'silencio') { silencioHasta = Date.now() + 10 * 60000; apuntar(frase, '🤫 ' + o.resumen, true); blup(); return; }
+    if (o.accion === 'hablar') { silencioHasta = 0; apuntar(frase, '💬 ' + o.resumen, true); blup(); return; }
     if (o.accion === 'falta') { apuntar(frase, '🤔 ' + o.resumen, null); return; }
     if (o.accion === 'confirmar') { if (pendiente) { const p = pendiente; quitarPendiente(); hacer(p.o, p.frase); } else apuntar(frase, 'No había nada que confirmar', null); return; }
     if (o.accion === 'descartar') { if (pendiente) { apuntar(frase, '🗑 Descartado: ' + pendiente.o.resumen, null); quitarPendiente(); } return; }
@@ -166,7 +194,8 @@ function abrir(caja) {
   $('#oiBoton', app).addEventListener('click', async () => { if (escuchando) return parar(); await contexto(); empezar(); });
 
   // ---------- opciones ----------
-  $('#oiLang', app).value = st.lang; $('#oiSonido', app).checked = !!st.sonido;
+  $('#oiLang', app).value = st.lang; $('#oiSonido', app).checked = !!st.sonido; $('#oiConversa', app).checked = st.conversa !== false;
+  $('#oiConversa', app).addEventListener('change', (e) => { st.conversa = e.target.checked; guardar(st); });
   $('#oiLang', app).addEventListener('change', (e) => { st.lang = e.target.value; guardar(st); if (escuchando) { parar(); empezar(); } });
   $('#oiSonido', app).addEventListener('change', (e) => { st.sonido = e.target.checked; guardar(st); if (st.sonido) blup(); });
 

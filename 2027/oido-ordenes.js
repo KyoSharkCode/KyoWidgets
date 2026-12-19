@@ -27,10 +27,20 @@ export function buscarLlamada(texto, llamadas = ['aleta', 'aletabot', 'aleta bot
   if (plano.length !== orig.length) { const t = normComas(texto); for (const l of [...llamadas].map(norm).filter(Boolean).sort((a, b) => b.length - a.length)) { const m = new RegExp('(?:^|[ ,])' + l.replace(/ /g, '\\s+') + '(?=[ ,]|$)').exec(t); if (m) return t.slice(m.index + m[0].length).replace(/^[ ,]+/, '').trim(); } return null; }
   for (const l of [...llamadas].map(norm).filter(Boolean).sort((a, b) => b.length - a.length)) {
     const m = new RegExp('(?:^|\\s)' + l.replace(/ /g, '\\s+') + '(?=\\s|$)').exec(plano);
-    if (m) return orig.slice(m.index + m[0].length).replace(/^[\s,.;:!¡?¿]+/, '').trim();
+    if (m) return orig.slice(m.index + m[0].length).replace(/^[\s,.;:!¡]+/, '').trim();
   }
   return null;
 }
+
+// Para conversar hace falta que la llamada vaya AL PRINCIPIO de la frase («Aleta, …», «Oye Aleta, …», «AletaBot, …»):
+// si se la nombra en medio («le dije a Aleta que…») no es para ella. Devuelve lo que va después o null.
+export function llamadaAlInicio(texto, llamadas = ['aleta', 'aletabot', 'aleta bot']) {
+  const t = norm(texto).replace(/^(?:oye|oie|ey|hey|eh|oiga|mira|a ver)\s+/, '');
+  for (const l of [...llamadas].map(norm).filter(Boolean).sort((a, b) => b.length - a.length)) if (t === l || t.startsWith(l + ' ')) return buscarLlamada(texto, [l]);
+  return null;
+}
+// ¿Está leyendo o contando lo que dijo el bot o alguien del chat? («Aleta dice que…», «AletaBot dijo…»): no es para ella
+export const esNarracion = (resto) => /^(?:dice|dijo|dice que|dijo que|escribio|escribe|puso|pone|comenta|comento|responde|respondio|contesta|contesto|ha dicho|esta diciendo|me dijo|me dice|me escribio|me puso|le dijo|le dice|segun)\b/.test(norm(resto));
 
 // Recupera de la frase original (con tildes y mayúsculas) el trozo que corresponde a un trozo ya normalizado
 function recuperar(original) {
@@ -71,6 +81,10 @@ export function interpretar(texto, ctx = {}) {
   // confirmar o descartar la orden de riesgo que está esperando
   if (/^(si )?(confirmo|confirmar|confirmado|hazlo|adelante)$/.test(t)) return { accion: 'confirmar', resumen: 'Confirmar' };
   if (/^(no|nada|olvidalo|cancela eso|dejalo|no lo hagas)$/.test(t)) return { accion: 'descartar', resumen: 'Descartar' };
+
+  // que deje de contestar por voz un rato (las órdenes siguen) o que vuelva
+  if (/^(?:silencio|callate|calla|shh+|no me contestes|deja de contestar|para de hablar|no hables)$/.test(t)) return { accion: 'silencio', resumen: 'Silencio: no contesta por voz durante 10 minutos' };
+  if (/^(?:ya puedes hablar|puedes hablar|vuelve|habla|ya puedes contestar|despierta)$/.test(t)) return { accion: 'hablar', resumen: 'Vuelve a contestar por voz' };
 
   // escribir en el chat: «di en el chat …», «dile al chat …», «escribe …»
   let m = /^(?:di|dile|escribe|manda)(?: en el chat| al chat| en chat)?(?: que)? (.+)$/.exec(t);

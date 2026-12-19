@@ -3,7 +3,7 @@
 // Comprueba que 2027/oido-ordenes.js entiende las frases habituales (y que no se inventa órdenes),
 // sin micrófono ni red: el texto es el que devolvería el reconocimiento de voz del navegador.
 
-const { buscarLlamada, interpretar } = await import("../../2027/oido-ordenes.js");
+const { buscarLlamada, interpretar, llamadaAlInicio, esNarracion } = await import("../../2027/oido-ordenes.js");
 
 let ok = 0, mal = 0;
 const igual = (nombre, a, b) => { if (JSON.stringify(a) === JSON.stringify(b)) ok++; else { mal++; console.log("  ❌ " + nombre + "\n     →  " + JSON.stringify(a) + "\n     esperaba " + JSON.stringify(b)); } };
@@ -77,6 +77,22 @@ igual("no", orden("no"), { accion: "descartar" });
 igual("charla normal", orden("qué bonito está el día"), null);
 igual("«pon a cero» no escribe en el chat", orden("pon a cero las muertes").accion, "contador");
 igual("vacío", orden(""), null);
+
+console.log("8) Conversación: la llamada al principio y no cuando lee el chat");
+igual("«Aleta, ¿qué opinas?» va para ella", llamadaAlInicio("Aleta, ¿qué opinas de mi partida?"), "¿qué opinas de mi partida?");
+igual("«Oye Aleta, …»", llamadaAlInicio("Oye Aleta, ¿me quieres?"), "¿me quieres?");
+igual("«AletaBot, …»", llamadaAlInicio("AletaBot, cuéntame algo"), "cuéntame algo");
+igual("«hey aleta …»", llamadaAlInicio("hey aleta cómo estás"), "cómo estás");
+igual("nombrada en medio: no", llamadaAlInicio("le dije a Aleta que se portara bien"), null);
+igual("«galleta» al principio: no", llamadaAlInicio("galletas para todos"), null);
+igual("«Aleta dice que…» es leer", esNarracion("dice que soy la mejor"), true);
+igual("«AletaBot dijo…» es leer", esNarracion("dijo hmph a veces"), true);
+igual("«Aleta me dijo…» es contar", esNarracion("me dijo que no"), true);
+igual("una pregunta no es leer", esNarracion("¿qué opinas de mi partida?"), false);
+igual("silencio", orden("silencio"), { accion: "silencio" });
+igual("cállate", orden("cállate"), { accion: "silencio" });
+igual("ya puedes hablar", orden("ya puedes hablar"), { accion: "hablar" });
+igual("una pregunta no es orden", orden("qué opinas de mi partida"), null);
 
 console.log(mal ? "\n❌ " + mal + " pruebas fallan (" + ok + " pasan)" : "\n✅ Las " + ok + " pruebas pasan");
 process.exit(mal ? 1 : 0);
