@@ -4,11 +4,13 @@
 // navegador) y solo escucha mientras el botón está activo. Lo que se dice se convierte en orden con reglas sencillas
 // (2027/oido-ordenes.js, sin IA) y se hace con las mismas funciones que el panel: contador, encuesta, prediccion
 // (también el clip), sorteo y twitch-bot-decir. Las órdenes de riesgo esperan a «Aleta, confirmo».
-// Lo que se le dice que no es una orden, con la llamada al principio («Aleta, ¿qué opinas…?»), le llega a su IA como si se lo
-// hubieras escrito en el chat (twitch-bot-events?voz=1) y contesta en el chat. «Aleta, silencio» la calla 10 minutos.
+// Si las reglas no entienden la frase y la llamada va al principio, Haiku decide (twitch-bot-events?voz=1) si era una orden de
+// las que ya existen (se hace aquí, marcada con 🧠), charla (contesta en el chat) o nada; con lo último que dijo como contexto.
+// La llamada también vale con sus «primas» al principio («Maleta, …») y se buscan en las 5 versiones del reconocimiento.
+// «Aleta, silencio» la calla 10 minutos.
 // Sirve para cualquier espacio: las palabras con las que se llama al bot llegan de twitch-bot-auth (espacio.llamadas).
 
-import { buscarLlamada, interpretar, llamadaAlInicio, esNarracion, norm } from './oido-ordenes.js';
+import { buscarLlamada, interpretar, llamadaAlInicio, esNarracion, completar, norm } from './oido-ordenes.js';
 
 const $ = (s, r = document) => r.querySelector(s);
 const K = window.KYO || {};
@@ -122,15 +124,6 @@ function abrir(caja) {
       if (o.accion === 'prediccion') leerPrediccion();
     } catch (e) { apuntar(frase, '❌ ' + o.resumen + ' · no se pudo conectar', false); }
   }
-  // lo que le dijiste por voz le llega a su IA (como si se lo hubieras escrito nombrándola) y contesta en el chat
-  async function conversar(dicho, frase) {
-    try {
-      const d = await post('twitch-bot-events?voz=1', { texto: dicho });
-      if (d && d.ok && d.respuesta) { apuntar(frase, '💬 ' + bot + ': ' + d.respuesta, true); blup(); }
-      else if (d && d.ok) apuntar(frase, '💬 ' + bot + ' no contestó (su IA está apagada, en pausa o aún esperando entre respuestas)', null);
-      else apuntar(frase, '❌ No pude pasárselo a ' + bot + ' · ' + (ERR[d && d.error] || (d && d.error) || 'error'), false);
-    } catch (e) { apuntar(frase, '❌ No pude pasárselo a ' + bot + ' · no se pudo conectar', false); }
-  }
   const quitarPendiente = () => { pendiente = null; clearTimeout(tPend); $('#oiPend', app).hidden = true; };
   function esperarConfirmacion(o, frase) {
     pendiente = { o, frase }; clearTimeout(tPend);
@@ -140,29 +133,60 @@ function abrir(caja) {
   $('#oiSi', app).addEventListener('click', () => { if (pendiente) { const p = pendiente; quitarPendiente(); hacer(p.o, p.frase); } });
   $('#oiNo', app).addEventListener('click', () => { if (pendiente) apuntar(pendiente.frase, '🗑 Descartado: ' + pendiente.o.resumen, null); quitarPendiente(); });
 
+  // lo último que dijo (≈ 90 s), para que la IA entienda «eso», «la segunda»…
+  const antes = [];
+  const recordar = (f) => { const ahora = Date.now(); antes.push({ t: ahora, f }); while (antes.length && (antes.length > 8 || ahora - antes[0].t > 90000)) antes.shift(); };
+  const recientes = () => antes.slice(0, -1).map((x) => x.f).slice(-6);
+  const silenciada = () => Date.now() < silencioHasta;
+
   async function procesar(frases) {
-    // la primera alternativa del reconocimiento en la que se oye la llamada (o, si acaba de decir solo «Aleta», la frase entera)
-    let orden = null, frase = frases[0];
-    for (const f of frases) { const c = buscarLlamada(f, llamadas); if (c !== null) { orden = c; frase = f; break; } }
-    if (orden === null && Date.now() < atento) orden = frases[0];
-    if (orden === null) return;
-    if (!orden.trim()) { atento = Date.now() + 7000; if (escuchando) estado('Te escucho…', 'atento'); return; }
-    atento = 0; if (escuchando) estado('Escuchando · di «' + llamada() + ', …»', 'on');
-    if (/^(gana|gano|ganador es|ha ganado|la ganadora es|el ganador es)\b/.test(norm(orden))) await leerPrediccion();
-    const o = interpretar(orden, { contadores, prediccion });
-    if (!o) {
-      // no es una orden: ¿le está hablando a ella? (su nombre al principio, no leyendo el chat)
-      const dicho = llamadaAlInicio(frase, llamadas);
-      if (dicho !== null && dicho.trim().split(/\s+/).length >= 2) {
-        if (esNarracion(dicho)) { apuntar(frase, '🙈 Parecía que leías o contabas algo: no contesto', null); return; }
-        if (!st.conversa) { apuntar(frase, '💬 La conversación por voz está apagada', null); return; }
-        if (Date.now() < silencioHasta) { apuntar(frase, '🤫 En silencio hasta las ' + new Date(silencioHasta).toLocaleTimeString('es', { hour: '2-digit', minute: '2-digit' }), null); return; }
-        return conversar(dicho, frase);
-      }
-      // si la nombró en medio de una frase («le dije a Aleta que…») no era para ella: ni orden ni conversación
-      if (dicho === null && buscarLlamada(frase, llamadas) !== null && Date.now() >= atento) return;
-      apuntar(frase, '🤔 No entendí la orden', null); return;
+    recordar(frases[0]);
+    // 1) ¿la llamó? En cualquiera de las versiones que propone el reconocimiento: la llamada exacta en cualquier sitio
+    //    o, al principio de la frase, también sus «primas» («Maleta, …»). Si acaba de decir solo «Aleta», la frase entera vale.
+    const cands = [];
+    for (const f of frases) {
+      const ini = llamadaAlInicio(f, llamadas), c = buscarLlamada(f, llamadas);
+      if (ini !== null || c !== null) cands.push({ frase: f, orden: ini !== null ? ini : c, alInicio: ini !== null });
     }
+    if (!cands.length && Date.now() < atento) cands.push({ frase: frases[0], orden: frases[0], alInicio: true });
+    if (!cands.length) return;
+    if (!cands[0].orden.trim()) { atento = Date.now() + 7000; if (escuchando) estado('Te escucho…', 'atento'); return; }
+    atento = 0; if (escuchando) estado('Escuchando · di «' + llamada() + ', …»', 'on');
+
+    // 2) las reglas (gratis e instantáneas), probando todas las versiones
+    if (cands.some((c) => /^(gana|gano|ganador es|ha ganado|la ganadora es|el ganador es)\b/.test(norm(c.orden)))) await leerPrediccion();
+    for (const c of cands) {
+      const o = interpretar(c.orden, { contadores, prediccion });
+      if (o) return ejecutar(o, c.frase, false);
+    }
+
+    // 3) no encaja en ninguna regla: solo si su nombre va al principio (si la nombró en medio, no era para ella)
+    const c0 = cands.find((c) => c.alInicio); if (!c0) return;
+    if (esNarracion(c0.orden)) { apuntar(c0.frase, '🙈 Parecía que leías o contabas algo: no hago nada', null); return; }
+    if (c0.orden.trim().split(/\s+/).length < 2 && !/clip/.test(norm(c0.orden))) { apuntar(c0.frase, '🤔 No entendí la orden', null); return; }
+
+    // 4) la IA (Haiku) decide: una orden de las que ya existen, charla (contesta en el chat) o nada
+    if (!prediccion) await leerPrediccion();
+    const charla = st.conversa && !silenciada();
+    try {
+      const d = await post('twitch-bot-events?voz=1', {
+        texto: c0.orden, alternativas: cands.filter((c) => c !== c0).map((c) => c.orden), antes: recientes(), charla,
+        contadores, prediccion: prediccion && Array.isArray(prediccion.opciones) ? { opciones: prediccion.opciones.map((o) => ({ titulo: o.titulo || o })) } : null,
+      });
+      if (!d || d.ok === false) { apuntar(c0.frase, '❌ No pude preguntarle a ' + bot + ' · ' + (ERR[d && d.error] || (d && d.error) || 'error'), false); return; }
+      if (d.tipo === 'orden') { const o = completar(d.orden, { contadores, prediccion }); if (o) return ejecutar(o, c0.frase, true); }
+      if (d.tipo === 'charla' && d.respuesta) { apuntar(c0.frase, '💬 ' + bot + ': ' + d.respuesta, true); blup(); return; }
+      if (d.tipo === 'charla') {
+        apuntar(c0.frase, !st.conversa ? '💬 Era charla, pero la conversación por voz está apagada' : silenciada() ? '🤫 Era charla: en silencio hasta las ' + new Date(silencioHasta).toLocaleTimeString('es', { hour: '2-digit', minute: '2-digit' })
+          : '💬 ' + bot + ' no contestó (su IA está en pausa o aún esperando entre respuestas)', null); return;
+      }
+      apuntar(c0.frase, d.motivo === 'ia_apagada' ? '🧠 Su IA está apagada: solo entiende las órdenes de siempre' : d.motivo === 'tope' ? '🧠 Llegó al tope de gasto del mes' : '🧠 No era para ' + bot + ': no hago nada', null);
+    } catch (e) { apuntar(c0.frase, '❌ No pude preguntarle a ' + bot + ' · no se pudo conectar', false); }
+  }
+
+  // hace una orden (de las reglas o de la IA, marcada con 🧠); las de riesgo esperan la confirmación
+  function ejecutar(o, frase, deIA) {
+    if (deIA) o = Object.assign({}, o, { resumen: '🧠 ' + o.resumen });
     if (o.accion === 'silencio') { silencioHasta = Date.now() + 10 * 60000; apuntar(frase, '🤫 ' + o.resumen, true); blup(); return; }
     if (o.accion === 'hablar') { silencioHasta = 0; apuntar(frase, '💬 ' + o.resumen, true); blup(); return; }
     if (o.accion === 'falta') { apuntar(frase, '🤔 ' + o.resumen, null); return; }
@@ -235,7 +259,9 @@ function abrir(caja) {
   // ---------- reconocimiento ----------
   async function empezar() {
     if (!SR) return;
-    rec = new SR(); rec.lang = st.lang; rec.continuous = true; rec.interimResults = true; rec.maxAlternatives = 3;
+    rec = new SR(); rec.lang = st.lang; rec.continuous = true; rec.interimResults = true; rec.maxAlternatives = 5;
+    // si este Chrome deja «avisar» de palabras esperadas, se le dan las llamadas del bot (si no, no pasa nada)
+    try { if (window.SpeechRecognitionPhrase && 'phrases' in rec) rec.phrases = [...new Set(llamadas.concat(llamadas.map((l) => l.charAt(0).toUpperCase() + l.slice(1))))].map((l) => new window.SpeechRecognitionPhrase(l, 5)); } catch (e) {}
     rec.onresult = (e) => {
       for (let i = e.resultIndex; i < e.results.length; i++) {
         const r = e.results[i];
@@ -283,6 +309,6 @@ function abrir(caja) {
   contexto(); permiso().then(() => microfonos()); $('#oiMicNota', app).textContent = notaMic();
   if (!md || !md.getUserMedia) { $('#oiPedir', app).hidden = true; $('#oiProbar', app).disabled = true; }
   // para las pruebas: procesar una frase como si se hubiera oído
-  window.kyoOido27 = Object.assign(window.kyoOido27 || {}, { _oir: (t) => procesar([t]) });
+  window.kyoOido27 = Object.assign(window.kyoOido27 || {}, { _oir: (t) => procesar(Array.isArray(t) ? t : [t]) });
 }
 window.kyoOido27 = { abrir };

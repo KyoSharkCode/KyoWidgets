@@ -3,7 +3,7 @@
 // Comprueba que 2027/oido-ordenes.js entiende las frases habituales (y que no se inventa órdenes),
 // sin micrófono ni red: el texto es el que devolvería el reconocimiento de voz del navegador.
 
-const { buscarLlamada, interpretar, llamadaAlInicio, esNarracion } = await import("../../2027/oido-ordenes.js");
+const { buscarLlamada, interpretar, llamadaAlInicio, esNarracion, primas, completar } = await import("../../2027/oido-ordenes.js");
 
 let ok = 0, mal = 0;
 const igual = (nombre, a, b) => { if (JSON.stringify(a) === JSON.stringify(b)) ok++; else { mal++; console.log("  ❌ " + nombre + "\n     →  " + JSON.stringify(a) + "\n     esperaba " + JSON.stringify(b)); } };
@@ -106,6 +106,30 @@ igual("silencio", orden("silencio"), { accion: "silencio" });
 igual("cállate", orden("cállate"), { accion: "silencio" });
 igual("ya puedes hablar", orden("ya puedes hablar"), { accion: "hablar" });
 igual("una pregunta no es orden", orden("qué opinas de mi partida"), null);
+
+console.log("9) Primas de la llamada (solo al principio) y más formas de pedir el clip");
+igual("«Maleta, haz un clip»", llamadaAlInicio("Maleta, haz un clip"), "haz un clip");
+igual("«Paleta, suma una muerte»", llamadaAlInicio("Paleta suma una muerte"), "suma una muerte");
+igual("«la leta, clip»", llamadaAlInicio("la leta clip"), "clip");
+igual("«Oye maleta, …»", llamadaAlInicio("oye maleta cómo estás"), "cómo estás");
+igual("«maleta» en medio no cuenta", llamadaAlInicio("guarda la maleta del viaje"), null);
+igual("sin primas no cuenta «Maleta»", llamadaAlInicio("Maleta, haz un clip", undefined, false), null);
+igual("primas de Vampi", ["bampi", "vambi", "bambi", "vampy"].every((p) => primas("vampi").includes(p)), true);
+igual("«Bambi, haz un clip» (VampiBot)", llamadaAlInicio("Bambi, haz un clip", ["vampibot", "vampi"]), "haz un clip");
+igual("«clip»", orden("clip"), { accion: "clip" });
+igual("«clipea»", orden("clipea"), { accion: "clip" });
+igual("«clipéame»", orden("clipéame"), { accion: "clip" });
+igual("«clipéalo»", orden("clipéalo"), { accion: "clip" });
+igual("«clipea eso»", orden("clipea eso"), { accion: "clip" });
+igual("«puedes clipear eso»", orden("puedes clipear eso"), { accion: "clip" });
+igual("«clips» no es una orden", orden("clips de ayer"), null);
+
+console.log("10) Órdenes de la IA: resumen y riesgo como las de las reglas");
+igual("reiniciar = riesgo", completar({ accion: "contador", sub: "fijar", id: "muertes", valor: 0 }, ctx).riesgo, true);
+igual("resumen con el nombre del contador", completar({ accion: "contador", sub: "cambiar", id: "muertes", delta: 2 }, ctx).resumen, "Sumar 2 a Muertes");
+igual("resolver = riesgo y nombra la opción", [completar({ accion: "prediccion", sub: "resolver", opcion: 2 }, ctx).riesgo, completar({ accion: "prediccion", sub: "resolver", opcion: 2 }, ctx).resumen], [true, "Gana No (reparte los puntos)"]);
+igual("clip sin riesgo", !!completar({ accion: "clip" }).riesgo, false);
+igual("acción desconocida → null", completar({ accion: "banear" }), null);
 
 console.log(mal ? "\n❌ " + mal + " pruebas fallan (" + ok + " pasan)" : "\n✅ Las " + ok + " pruebas pasan");
 process.exit(mal ? 1 : 0);

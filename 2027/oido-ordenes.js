@@ -35,11 +35,30 @@ export function buscarLlamada(texto, llamadas = ['aleta', 'aletabot', 'aleta bot
   return null;
 }
 
+// «Primas» de una llamada: cómo la escribe a veces el reconocimiento de voz cuando se come o cambia la primera letra
+// («Aleta» → «maleta», «paleta», «la leta»…; «Vampi» → «bampi», «bambi», «vampy»…). Solo cuentan al principio de la frase.
+export function primas(llamada) {
+  const base = norm(llamada), out = new Set([base]);
+  const cambios = (n) => {
+    const r = [];
+    if (/^[aeiou]/.test(n)) { for (const c of 'mpvbglht') r.push(c + n); r.push('la ' + n.slice(1), 'a ' + n.slice(1), 'la ' + n); }
+    if (/^v/.test(n)) r.push('b' + n.slice(1)); if (/^b/.test(n)) r.push('v' + n.slice(1));
+    if (/i$/.test(n)) r.push(n.slice(0, -1) + 'y'); if (/y$/.test(n)) r.push(n.slice(0, -1) + 'i');
+    if (/mp/.test(n)) r.push(n.replace('mp', 'mb'));
+    return r;
+  };
+  for (let vuelta = 0; vuelta < 2; vuelta++) [...out].forEach((n) => cambios(n).forEach((x) => out.add(x)));
+  out.delete(base);
+  return [...out];
+}
+
 // Para conversar hace falta que la llamada vaya AL PRINCIPIO de la frase («Aleta, …», «Oye Aleta, …», «AletaBot, …»):
-// si se la nombra en medio («le dije a Aleta que…») no es para ella. Devuelve lo que va después o null.
-export function llamadaAlInicio(texto, llamadas = ['aleta', 'aletabot', 'aleta bot']) {
+// si se la nombra en medio («le dije a Aleta que…») no es para ella. Al principio también valen sus primas
+// («Maleta, haz un clip»). Devuelve lo que va después o null.
+export function llamadaAlInicio(texto, llamadas = ['aleta', 'aletabot', 'aleta bot'], conPrimas = true) {
   const t = norm(texto).replace(/^(?:oye|oie|ey|hey|eh|oiga|mira|a ver)\s+/, '');
-  for (const l of [...llamadas].map(norm).filter(Boolean).sort((a, b) => b.length - a.length)) if (t === l || t.startsWith(l + ' ')) return buscarLlamada(texto, [l]);
+  const todas = [...new Set([...llamadas].map(norm).filter(Boolean).flatMap((l) => (conPrimas ? [l, ...primas(l)] : [l])))].sort((a, b) => b.length - a.length);
+  for (const l of todas) if (t === l || t.startsWith(l + ' ')) return buscarLlamada(texto, [l]);
   return null;
 }
 // ¿Está leyendo o contando lo que dijo el bot o alguien del chat? («Aleta dice que…», «AletaBot dijo…»): no es para ella
@@ -99,7 +118,8 @@ export function interpretar(texto, ctx = {}) {
   // clip
   // «haz un clip», «hace un clip», «me haces un clip», «puedes hacer un clip», «quiero un clip», «clip»… (no «el clip de ayer»)
   if (/\bclips?\b/.test(t) && (new RegExp('^(?:(?:me|nos) )?(?:' + HAZ.slice(3, -1) + '|crea|creame|crear|saca|sacame|sacar|graba|grabame|grabar|guarda|guardame|pilla|clipea|clip|un clip|otro clip|quiero|dame|puedes|podrias|necesito)\\b').test(t))) return { accion: 'clip', resumen: 'Crear un clip' };
-  if (/^(?:clipea|clipealo|clippea)/.test(t)) return { accion: 'clip', resumen: 'Crear un clip' };
+  // «clip», «clipea», «clipéame», «clipéalo», «clipear eso», «puedes clipear eso»… (no «clips», que es hablar de clips)
+  if (/^(?:(?:me|nos) )?clipp?(?:e\w*)?(?: |$)/.test(t) || /^(?:puedes|podrias|quiero que|me lo|ve a|vas a) clipp?e\w*/.test(t)) return { accion: 'clip', resumen: 'Crear un clip' };
 
   // encuesta
   if (/\bencuesta\b/.test(t)) {
@@ -168,4 +188,25 @@ export function interpretar(texto, ctx = {}) {
     }
   }
   return null;
+}
+
+// Las órdenes que decide la IA (twitch-bot-events?voz=1) llegan sin resumen ni riesgo: se completan igual que las de las reglas
+export function completar(o, ctx = {}) {
+  if (!o || !o.accion) return null;
+  const c = (ctx.contadores || []).find((x) => x.id === o.id), nombre = c ? c.nombre : o.id;
+  const ops = (ctx.prediccion && ctx.prediccion.opciones) || [];
+  const r = Object.assign({}, o);
+  if (o.accion === 'contador') { r.resumen = o.sub === 'fijar' ? (o.valor ? 'Poner ' + nombre + ' en ' + o.valor : 'Reiniciar ' + nombre) : (o.delta > 0 ? 'Sumar ' : 'Restar ') + Math.abs(o.delta) + ' a ' + nombre; r.riesgo = o.sub === 'fijar'; }
+  else if (o.accion === 'clip') r.resumen = 'Crear un clip';
+  else if (o.accion === 'encuesta') { r.resumen = o.sub === 'abrir' ? 'Abrir encuesta: ' + o.pregunta + ' (' + (o.opciones || []).join(' / ') + ')' : o.sub === 'cerrar' ? 'Cerrar la encuesta y anunciar el resultado' : 'Quitar la encuesta'; r.riesgo = o.sub === 'cancelar'; }
+  else if (o.accion === 'prediccion') {
+    const op = ops[(o.opcion || 0) - 1];
+    r.resumen = o.sub === 'abrir' ? 'Abrir predicción: ' + o.titulo + ' (' + (o.opciones || []).join(' / ') + ')' : o.sub === 'bloquear' ? 'Cerrar las apuestas'
+      : o.sub === 'resolver' ? 'Gana ' + (op ? (op.titulo || op) : 'la opción ' + o.opcion) + ' (reparte los puntos)' : 'Cancelar la predicción (devuelve los puntos)';
+    r.riesgo = o.sub === 'resolver' || o.sub === 'cancelar';
+  }
+  else if (o.accion === 'sorteo') { r.resumen = o.sub === 'abrir' ? 'Abrir sorteo: ' + o.premio : o.sub === 'ganador' ? 'Elegir ganador del sorteo' : o.sub === 'cerrar' ? 'Cerrar las entradas del sorteo' : 'Quitar el sorteo'; r.riesgo = o.sub === 'cancelar'; }
+  else if (o.accion === 'decir') r.resumen = 'Escribir en el chat: ' + o.mensaje;
+  else return null;
+  return r;
 }

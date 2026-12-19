@@ -13,9 +13,10 @@
 // Comandos fijos (van antes que los de la lista): !bola8 (la bola 8, contestada por AletaBot) y !clip (el clip
 // lo crea Twitch con el permiso de tu canal y AletaBot dice quién lo pidió).
 // Twitch también avisa aquí de cuándo empieza y termina el directo (stream.online / stream.offline).
-// Y la voz: POST ?voz=1 {clave, texto} (Shark Studio → Oído de Aleta) le pasa a la IA lo que la streamer le dijo
-// en voz alta, como si se lo hubiera escrito en el chat nombrándola; AletaBot contesta en el chat. Pide el acceso
-// del Estudio (sesión de Google o código) y no se guarda en kyo_chat (así no sale en el widget del chat).
+// Y la voz: POST ?voz=1 {clave, texto, alternativas?, antes?, contadores?, prediccion?, charla?} (Shark Studio → Oído de Aleta)
+// cuando las reglas del Estudio no entendieron lo que la streamer le dijo al bot en voz alta: Haiku decide si era una
+// orden de las que ya existen (se devuelve al Estudio, que la hace), charla (la IA del chat contesta, como si se lo
+// hubiera escrito nombrándola) o nada. Pide el acceso del Estudio y no se guarda en kyo_chat (no sale en el widget del chat).
 //
 // "Verify JWT" debe estar DESACTIVADO en esta función (Twitch la llama sin tus claves).
 // Secretos: KYO_SETUP_KEY y TWITCH_CLIENT_SECRET (la firma se calcula con KYO_SETUP_KEY). Para la IA, ANTHROPIC_API_KEY.
@@ -28,6 +29,9 @@ import { CLIP_ESPERA, leerClip, resultadoClip, TXT_CLIP } from "../_shared/aleta
 import { limpiarNombre } from "../_shared/aleta/texto.ts";
 import { ESPACIO } from "../_shared/espacio.ts";
 import { comprobarClave, estadoAcceso } from "../_shared/acceso.ts";
+import { entenderVoz, hayClave } from "../_shared/aleta/claude.ts";
+import { apuntar, directoActual, gastoMes, leerEstado } from "../_shared/aleta/estado.ts";
+import { leerVoz, vozContenido } from "../_shared/aleta/voz.ts";
 
 // ---------- Ayudantes de Twitch (iguales en las 4 funciones de AletaBot) ----------
 // El Client ID no es secreto. El Client Secret vive en Supabase Secrets (TWITCH_CLIENT_SECRET).
@@ -863,6 +867,22 @@ async function voz(req: Request): Promise<Response> {
   if (!dicho) return jsonVoz({ ok: false, error: "texto" }, 400);
   const [bot, canal] = await Promise.all([tokenBot(db), idCanal()]);
   if (!bot || !canal) return jsonVoz({ ok: false, error: "sin_bot" });
+  // ¿qué quería? (Haiku). Solo con la IA del bot activa y por debajo del tope de gasto del mes
+  const est = await leerEstado(db);
+  if (est.ajustes.estado !== "activa" || !hayClave()) return jsonVoz({ ok: true, tipo: "nada", motivo: "ia_apagada" });
+  if (await gastoMes(db) >= est.ajustes.topeMes) return jsonVoz({ ok: true, tipo: "nada", motivo: "tope" });
+  const lista = (v: unknown) => (Array.isArray(v) ? v : []);
+  const ctxVoz = {
+    contadores: lista(body?.contadores).slice(0, 20).map((c: any) => ({ id: String(c?.id ?? ""), nombre: String(c?.nombre ?? "") })).filter((c) => c.id),
+    prediccion: body?.prediccion && Array.isArray(body.prediccion.opciones) ? { opciones: lista(body.prediccion.opciones).slice(0, 10).map((o: any) => ({ titulo: String(o?.titulo ?? o ?? "") })) } : null,
+  };
+  const r = await entenderVoz(vozContenido({ texto: dicho, alternativas: lista(body?.alternativas).map(String), antes: lista(body?.antes).map(String), ...ctxVoz }));
+  const directo = await directoActual(db, est.directo, { idBot: bot.id, decir: async () => false, enVivo: () => directoTwitch(canal) });
+  await apuntar(db, directo.id, "voz", r);
+  if (!r.ok) return jsonVoz({ ok: false, error: "ia" });
+  const decidido = leerVoz(r.valor, ctxVoz);
+  if (decidido.tipo === "orden") return jsonVoz({ ok: true, tipo: "orden", orden: decidido.orden });
+  if (decidido.tipo === "nada" || body?.charla === false) return jsonVoz({ ok: true, tipo: decidido.tipo });
   // como un mensaje de la streamer en su propio chat que la menciona (así la IA la trata como siempre: su memoria,
   // su ánimo, sus límites y su tope de gasto). No contesta "en respuesta a" nada: ese mensaje no existe en Twitch.
   const ev = {
@@ -880,7 +900,7 @@ async function voz(req: Request): Promise<Response> {
     canal: () => canalTwitch(canal),
   };
   try { await atenderIA(db, ev, ctx); } catch { return jsonVoz({ ok: false, error: "ia" }); }
-  return jsonVoz({ ok: true, respuesta: dijo || null });
+  return jsonVoz({ ok: true, tipo: "charla", respuesta: dijo || null });
 }
 
 Deno.serve(async (req) => {
