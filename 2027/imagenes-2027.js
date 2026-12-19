@@ -118,9 +118,11 @@ export const FONDOS27 = [
       rejilla(ctx, W, H, u, y0 / H);
       // la aleta va antes que el agua para que su base quede tapada por la ola
       if (o.aleta !== 'no') {
-        const k = .55 * u, fx = W * (.62 + ((s * .17) % .25));
-        ctx.save(); ctx.beginPath(); ctx.rect(0, 0, W, ola(fx) + 6 * u); ctx.clip();
-        ctx.translate(fx, ola(fx) - 70 * k / .75); ctx.rotate(.03); ctx.scale(k, k); ctx.translate(-492, -200);
+        // la base de la aleta (y = 331,6 en el dibujo del logo) se coloca por debajo del punto más hondo de la ola
+        // en todo su ancho, y el agua se pinta encima: nunca se ve la base ni un corte recto
+        const k = .55 * u, fx = W * (.62 + ((s * .17) % .25)), medio = 150 * k;
+        let hondo = -Infinity; for (let x = fx - medio; x <= fx + medio; x += 2 * u) hondo = Math.max(hondo, ola(x));
+        ctx.save(); ctx.translate(fx, hondo + 10 * u - 131.6 * k); ctx.rotate(.03); ctx.scale(k, k); ctx.translate(-492, -200);
         FIN.forEach((c) => pintar(ctx, c)); ctx.restore();
       }
       const p = new Path2D(); p.moveTo(-60 * u, H + 60 * u); p.lineTo(-60 * u, ola(-60 * u));

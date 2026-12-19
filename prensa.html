@@ -172,7 +172,8 @@ body{margin:0;font-family:"M PLUS Rounded 1c",system-ui,sans-serif;color:var(--p
     return '<svg class="deco" viewBox="0 0 794 1123" preserveAspectRatio="none" aria-hidden="true">' + svg + '</svg>';
   }
   // Pie de la hoja 1: la superficie del agua con borde pegatina, la aleta nadando (su base, tapada por el agua) y corales
-  const FIN = '<g transform="translate(560 6) scale(1.5)"><path d="M2 33C6 16 16 4 36 1c-6 9-7 20-3 32z" fill="#2B2F7A" stroke="#0A1030" stroke-width="5" stroke-linejoin="round"/><path d="M2 33C6 16 16 4 36 1c-6 9-7 20-3 32z" fill="#3A7BD5" stroke="#F5F3FB" stroke-width="2" stroke-linejoin="round"/></g>';
+  // la base de la aleta (y = 33 en su dibujo) queda en y ≈ 80, por debajo del punto más hondo de la ola en su tramo (≈ 70): nunca se ve
+  const FIN = '<g transform="translate(560 24) scale(1.7)"><path d="M2 33C6 16 16 4 36 1c-6 9-7 20-3 32z" fill="#2B2F7A" stroke="#0A1030" stroke-width="5" stroke-linejoin="round"/><path d="M2 33C6 16 16 4 36 1c-6 9-7 20-3 32z" fill="#3A7BD5" stroke="#F5F3FB" stroke-width="2" stroke-linejoin="round"/></g>';
   let corPie = ''; { let s = 5; const r = () => (s = (s * 9301 + 49297) % 233280) / 233280; const cols = ['#2B2F7A', '#0A1030', '#FFB4A8', '#2B2F7A'];
     for (let x = 14; x < 794; x += 8 * (5 + Math.floor(r() * 6))) { const col = cols[Math.floor(r() * cols.length)], len = 2 + Math.floor(r() * 4), x0 = x - x % 8; for (let k = 0; k < len; k++) corPie += '<rect x="' + x0 + '" y="' + (129 - 8 - k * 8) + '" width="8" height="8" fill="' + col + '" opacity=".75"/>'; } }
   const OLA = '<svg viewBox="0 0 794 129" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="agua" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6FE3F0"/><stop offset="1" stop-color="#3A7BD5"/></linearGradient></defs>' + FIN +
