@@ -4,6 +4,7 @@
 //   y panel de Twitch 640 de ancho (mismo estilo que los paneles).
 // La hora se escribe en hora de Colombia y se calcula sola la de España y México para ese día
 // (con el cambio de hora de España incluido), con «+1» si allí ya es el día siguiente.
+import { hacerZip } from './zip.js';
 
 export const FORMATOS = {
   horizontal: { w: 1920, h: 1080, n: '🖥️ Horizontal 16:9' },
@@ -196,7 +197,8 @@ function pastillaDescanso(ctx, d, i, x, y, w, h) {
 // Cuadrícula: los días con directo en tarjetas grandes (de dos en dos, o de tres si hay muchos; la fila incompleta va centrada)
 // y los descansos juntos abajo, en pastillitas. Devuelve dónde termina.
 function cuadricula(ctx, d, x, y0, w, alto, c) {
-  const dias = d.dias.map((v, i) => [i, !!(v && v.on)]), con = dias.filter((v) => v[1]).map((v) => v[0]), sin = dias.filter((v) => !v[1]).map((v) => v[0]);
+  // en la historia solo salen los días con directo (los descansos no se dibujan)
+  const dias = d.dias.map((v, i) => [i, !!(v && v.on)]), con = dias.filter((v) => v[1]).map((v) => v[0]), sin = c ? [] : dias.filter((v) => !v[1]).map((v) => v[0]);
   const gap = c ? 16 : 20, ph = 54, porFila = Math.max(1, Math.floor((w + gap) / ((c ? 290 : 300) + gap)));
   const filasP = sin.length ? Math.ceil(sin.length / porFila) : 0, altoP = filasP ? filasP * ph + (filasP - 1) * 14 + gap + 6 : 0;
   // en la historia (estrecha) va una tarjeta por fila, en tres líneas; en horizontal, de dos en dos (o de tres si hay muchos)
@@ -370,3 +372,156 @@ export function cargarRecursos() {
   listos = Promise.all([fuentes, logo]).then(([, l]) => ({ logo: l }));
   return listos;
 }
+
+// =====================================================================
+// Editor (Shark Studio → Crear → Horario semanal)
+// La semana, cada día (hay directo, hora de Colombia, categoría, juego y nota) y la ilustración (de serie o propia,
+// con tamaño y posición por formato). Se guarda en este navegador; la imagen propia, en IndexedDB (entra en la copia).
+// =====================================================================
+
+const CLAVE = 'kyo_horario_2027';
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const leer = () => { try { return JSON.parse(localStorage.getItem(CLAVE) || 'null'); } catch (e) { return null; } };
+const guardar = (v) => { try { localStorage.setItem(CLAVE, JSON.stringify(v)); } catch (e) {} };
+const bajar = (blob, nombre) => { const url = URL.createObjectURL(blob), a = document.createElement('a'); a.href = url; a.download = nombre; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 60000); };
+function toast(t, ms = 3200) { const el = $('#toast'); if (!el) return; el.textContent = t; el.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('on'), ms); }
+// imagen propia guardada en el navegador (la misma base que usa la copia de seguridad)
+const bd = () => new Promise((res) => { try { const r = indexedDB.open('kyo_estudio', 1); r.onupgradeneeded = () => r.result.createObjectStore('imagenes'); r.onsuccess = () => res(r.result); r.onerror = () => res(null); } catch (e) { res(null); } });
+const bdLeer = async (k) => { const db = await bd(); if (!db) return null; return new Promise((res) => { try { const q = db.transaction('imagenes').objectStore('imagenes').get(k); q.onsuccess = () => res(q.result || null); q.onerror = () => res(null); } catch (e) { res(null); } }); };
+const bdPoner = async (k, v) => { const db = await bd(); if (!db) return; await new Promise((res) => { try { const tx = db.transaction('imagenes', 'readwrite'); tx.objectStore('imagenes').put(v, k); tx.oncomplete = res; tx.onerror = res; } catch (e) { res(); } }); };
+const IMG_PROPIA = 'horario-ilustracion';
+const blobAImagen = (b) => new Promise((res) => { const u = URL.createObjectURL(b), im = new Image(); im.onload = () => res(im); im.onerror = () => res(null); im.src = u; });
+
+// el lunes de la semana que viene (o de esta, si hoy es lunes)
+function lunes(desde = new Date()) {
+  const d = new Date(Date.UTC(desde.getFullYear(), desde.getMonth(), desde.getDate())), dia = (d.getUTCDay() + 6) % 7;
+  if (dia) d.setUTCDate(d.getUTCDate() + 7 - dia);
+  return d.toISOString().slice(0, 10);
+}
+const aLunes = (iso) => { const [y, m, d] = String(iso).split('-').map(Number); const f = new Date(Date.UTC(y, m - 1, d)); f.setUTCDate(f.getUTCDate() - ((f.getUTCDay() + 6) % 7)); return f.toISOString().slice(0, 10); };
+const AJ0 = { zoom: 1, dx: 0, dy: 0 };
+
+let abierto = false;
+function abrir(caja) {
+  if (abierto) return; abierto = true;
+  const app = caja || $('#horarioApp');
+  const st = Object.assign({ inicio: lunes(), dias: JSON.parse(JSON.stringify(EJEMPLO.dias)), pj: 'piruleta', fmt: 'horizontal', aj: {} }, leer() || {});
+  st.dias = Array.from({ length: 7 }, (_, i) => Object.assign({ on: false, hora: '20:00', cat: 'lol', titulo: '', nota: '' }, st.dias[i] || {}));
+  if (!FORMATOS[st.fmt]) st.fmt = 'horizontal';
+  let recursos = null, pjCargado = null, propia = null;
+
+  const opCats = (sel) => Object.entries(CATS).map(([k, c]) => '<option value="' + k + '"' + (k === sel ? ' selected' : '') + '>' + c.n + '</option>').join('');
+  const opPj = () => '<option value="">Sin imagen</option>' + Object.entries(PERSONAJES).map(([k, p]) => '<option value="' + k + '"' + (k === st.pj ? ' selected' : '') + '>' + p.n + '</option>').join('') + '<option value="propia"' + (st.pj === 'propia' ? ' selected' : '') + '>Mi imagen (subida)</option>';
+  app.innerHTML =
+    '<div class="hz27">' +
+      '<div class="hz27-izq">' +
+        '<section class="hz27-card"><h2>📅 La semana</h2>' +
+          '<div class="hz27-fila"><label class="hz27-campo"><span>Empieza el lunes</span><input type="date" id="hzInicio"></label>' +
+          '<div class="acciones"><button class="btn" type="button" data-sem="0">Esta semana</button><button class="btn" type="button" data-sem="7">La próxima</button></div></div>' +
+          '<p class="nota" id="hzRango"></p>' +
+        '</section>' +
+        '<section class="hz27-card"><h2>🎮 Los días</h2><p class="nota">La hora es la de Colombia: la de España y México se calculan solas para ese día.</p><div id="hzDias" class="hz27-dias"></div></section>' +
+        '<section class="hz27-card" id="hzImgCard"><h2>🦈 Tu imagen</h2>' +
+          '<div class="hz27-fila"><label class="hz27-campo"><span>Ilustración</span><select id="hzPj">' + opPj() + '</select></label>' +
+          '<div class="acciones"><button class="btn" type="button" id="hzSubir">📁 Subir la mía</button><input type="file" id="hzArchivo" accept="image/png,image/webp,image/jpeg" hidden></div></div>' +
+          '<p class="nota">Mejor en PNG con fondo transparente. Se queda guardada en este navegador (y entra en la copia de seguridad).</p>' +
+          '<div class="hz27-ajustes" id="hzAjustes">' +
+            '<label class="hz27-campo"><span>Tamaño</span><input type="range" min="50" max="200" step="1" data-aj="zoom"></label>' +
+            '<label class="hz27-campo"><span>Izquierda · derecha</span><input type="range" min="-100" max="100" step="1" data-aj="dx"></label>' +
+            '<label class="hz27-campo"><span>Arriba · abajo</span><input type="range" min="-100" max="100" step="1" data-aj="dy"></label>' +
+            '<button class="btn" type="button" id="hzAjReset">↺ Posición de serie</button>' +
+            '<p class="nota" id="hzAjNota"></p>' +
+          '</div>' +
+        '</section>' +
+      '</div>' +
+      '<div class="hz27-der">' +
+        '<div class="chips" id="hzFmts">' + Object.entries(FORMATOS).map(([k, f]) => '<label><input type="radio" name="hzFmt" value="' + k + '"' + (k === st.fmt ? ' checked' : '') + '>' + f.n + '</label>').join('') + '</div>' +
+        '<div class="hz27-lienzo"><canvas id="hzCanvas" role="img" aria-label="Vista previa del horario"></canvas></div>' +
+        '<div class="acciones"><button class="btn pri" type="button" id="hzPng">⬇ Descargar este formato</button><button class="btn" type="button" id="hzZip">⬇ Los tres (.zip)</button></div>' +
+      '</div>' +
+    '</div>';
+
+  const pintarDias = () => {
+    $('#hzDias', app).innerHTML = st.dias.map((d, i) => {
+      const f = new Date(Date.UTC(...st.inicio.split('-').map((n, j) => Number(n) - (j === 1 ? 1 : 0))) + i * 864e5);
+      return '<div class="hz27-dia' + (d.on ? ' on' : '') + '" data-i="' + i + '">' +
+        '<label class="hz27-check"><input type="checkbox" data-k="on"' + (d.on ? ' checked' : '') + '><b>' + ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'][i] + ' ' + f.getUTCDate() + '</b><span>' + (d.on ? 'Hay directo' : 'Descanso') + '</span></label>' +
+        (d.on ? '<div class="hz27-fila">' +
+          '<label class="hz27-campo hz27-hora"><span>Hora (COL)</span><input type="time" data-k="hora" value="' + esc(d.hora) + '"></label>' +
+          '<label class="hz27-campo"><span>Categoría</span><select data-k="cat">' + opCats(d.cat) + '</select></label></div>' +
+          '<div class="hz27-fila"><label class="hz27-campo"><span>Juego o actividad</span><input type="text" data-k="titulo" maxlength="40" value="' + esc(d.titulo) + '"></label>' +
+          '<label class="hz27-campo"><span>Nota (opcional)</span><input type="text" data-k="nota" maxlength="30" placeholder="con Namy, Especial…" value="' + esc(d.nota) + '"></label></div>' : '') +
+      '</div>';
+    }).join('');
+  };
+  const aj = () => Object.assign({}, AJ0, st.aj[st.fmt] || {});
+  const pintarAjustes = () => {
+    const panel = st.fmt === 'panel', sin = !st.pj;
+    $('#hzAjustes', app).hidden = panel || sin;
+    const a = aj(); $('[data-aj="zoom"]', app).value = Math.round(a.zoom * 100); $('[data-aj="dx"]', app).value = Math.round(a.dx * 100); $('[data-aj="dy"]', app).value = Math.round(a.dy * 100);
+    $('#hzAjNota', app).textContent = 'Estos ajustes son para el formato ' + FORMATOS[st.fmt].n.replace(/^\S+\s/, '').toLowerCase() + '.';
+    $('#hzImgCard .nota', app).textContent = panel ? 'El panel de Twitch va sin imagen: a ese tamaño no luciría.' : 'Mejor en PNG con fondo transparente. Se queda guardada en este navegador (y entra en la copia de seguridad).';
+  };
+  const datos = (fmt) => ({ inicio: st.inicio, dias: st.dias, pj: Object.assign({}, AJ0, st.aj[fmt] || {}) });
+  const im = () => Object.assign({}, recursos || {}, st.pj && pjCargado ? { pj: pjCargado } : {});
+  const dibujar = () => {
+    const F = FORMATOS[st.fmt], cv = $('#hzCanvas', app); cv.width = F.w; cv.height = F.h;
+    cv.parentElement.dataset.fmt = st.fmt;
+    dibujarHorario(cv.getContext('2d'), st.fmt, datos(st.fmt), im());
+    $('#hzRango', app).textContent = rangoSemana(st.inicio) + '.';
+    guardar(st);
+  };
+  let tD; const redibujar = () => { clearTimeout(tD); tD = setTimeout(dibujar, 60); };
+  async function cargarPj() {
+    pjCargado = null;
+    if (st.pj === 'propia') { if (!propia) { const b = await bdLeer(IMG_PROPIA); if (b instanceof Blob) { const i = await blobAImagen(b); if (i) propia = { img: i, cortada: false }; } } pjCargado = propia; if (!propia) { st.pj = 'piruleta'; $('#hzPj', app).value = 'piruleta'; } }
+    if (st.pj && st.pj !== 'propia') pjCargado = await cargarPersonaje(st.pj);
+    pintarAjustes(); dibujar();
+  }
+
+  // ---------- eventos ----------
+  $('#hzInicio', app).value = st.inicio;
+  $('#hzInicio', app).addEventListener('change', (e) => { if (!e.target.value) return; st.inicio = aLunes(e.target.value); e.target.value = st.inicio; pintarDias(); dibujar(); });
+  $$('[data-sem]', app).forEach((b) => b.addEventListener('click', () => {
+    const hoy = new Date(), l = new Date(Date.UTC(hoy.getFullYear(), hoy.getMonth(), hoy.getDate())); l.setUTCDate(l.getUTCDate() - ((l.getUTCDay() + 6) % 7) + Number(b.dataset.sem));
+    st.inicio = l.toISOString().slice(0, 10); $('#hzInicio', app).value = st.inicio; pintarDias(); dibujar();
+  }));
+  $('#hzDias', app).addEventListener('input', (e) => {
+    const t = e.target, fila = t.closest('[data-i]'); if (!fila || !t.dataset.k) return;
+    const d = st.dias[+fila.dataset.i];
+    if (t.dataset.k === 'on') { d.on = t.checked; if (d.on && !d.titulo) d.titulo = ''; pintarDias(); const f = $('[data-i="' + fila.dataset.i + '"] [data-k="titulo"]', app); if (f && d.on) f.focus(); }
+    else d[t.dataset.k] = t.value;
+    redibujar();
+  });
+  $('#hzFmts', app).addEventListener('change', (e) => { st.fmt = e.target.value; pintarAjustes(); dibujar(); });
+  $('#hzPj', app).addEventListener('change', (e) => { st.pj = e.target.value; if (st.pj === 'propia' && !propia) { $('#hzArchivo', app).click(); } cargarPj(); });
+  $('#hzSubir', app).addEventListener('click', () => $('#hzArchivo', app).click());
+  $('#hzArchivo', app).addEventListener('change', async (e) => {
+    const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+    if (f.size > 12 * 1048576) { toast('La imagen pesa demasiado (más de 12 MB).'); return; }
+    const i = await blobAImagen(f); if (!i) { toast('No pude abrir esa imagen.'); return; }
+    propia = { img: i, cortada: false }; await bdPoner(IMG_PROPIA, f);
+    st.pj = 'propia'; $('#hzPj', app).value = 'propia'; st.aj = {}; cargarPj(); toast('¡Imagen lista! Ajusta el tamaño y la posición si hace falta 🦈');
+  });
+  $('#hzAjustes', app).addEventListener('input', (e) => {
+    const k = e.target.dataset.aj; if (!k) return;
+    st.aj[st.fmt] = Object.assign({}, AJ0, st.aj[st.fmt] || {}, { [k]: Number(e.target.value) / 100 }); redibujar();
+  });
+  $('#hzAjReset', app).addEventListener('click', () => { delete st.aj[st.fmt]; pintarAjustes(); dibujar(); });
+
+  const png = (fmt) => new Promise((res) => { const F = FORMATOS[fmt], cv = document.createElement('canvas'); cv.width = F.w; cv.height = F.h; dibujarHorario(cv.getContext('2d'), fmt, datos(fmt), im()); cv.toBlob(res, 'image/png'); });
+  const nombre = (fmt) => 'horario-kyosumi-' + st.inicio + '-' + fmt + '.png';
+  $('#hzPng', app).addEventListener('click', async (e) => { const b = e.currentTarget; b.disabled = true; bajar(await png(st.fmt), nombre(st.fmt)); b.disabled = false; toast('¡Horario descargado! 📅'); });
+  $('#hzZip', app).addEventListener('click', async (e) => {
+    const b = e.currentTarget; b.disabled = true;
+    const arch = []; for (const f of Object.keys(FORMATOS)) arch.push({ nombre: nombre(f), datos: new Uint8Array(await (await png(f)).arrayBuffer()) });
+    bajar(hacerZip(arch), 'horario-kyosumi-' + st.inicio + '.zip'); b.disabled = false; toast('¡Los tres formatos descargados! 📅');
+  });
+
+  pintarDias(); pintarAjustes();
+  $('#hzCanvas', app).width = FORMATOS[st.fmt].w; $('#hzCanvas', app).height = FORMATOS[st.fmt].h;
+  cargarRecursos().then((r) => { recursos = r; return cargarPj(); });
+}
+window.kyoHorario27 = { abrir, dibujarHorario };
