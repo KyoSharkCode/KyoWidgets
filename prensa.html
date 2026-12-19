@@ -5,97 +5,105 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>KyoSumiVT · Kit de prensa</title>
 <meta name="description" content="Kit de prensa de KyoSumiVT, VTuber chica tiburón · Media kit">
-<link rel="icon" href="logo/favicon-32.png">
+<link rel="icon" type="image/svg+xml" href="2027/marca/logo/kyosumi-isotipo-color.svg">
 <link rel="stylesheet" href="fonts/escenas.css">
 <!--
-  KyoWidgets · Kit de prensa (ES / EN). Página pública para enviar a marcas y botón para
-  descargarla en PDF (2 hojas A4). Los datos se editan en Kyo Estudio → 📰 Prensa y se
+  KyoWidgets · Kit de prensa (ES / EN), con la marca 2027. Página pública para enviar a marcas y botón para
+  descargarla en PDF (2 hojas A4). Los datos se editan en Shark Studio → Mi canal → Kit de prensa y se
   leen de la función "prensa" de Supabase; si no hay nada guardado, usa prensa/datos.js.
   Parámetros:  lang=es|en   imprimir=1 (abre la ventana de PDF sola)   preview=1 (vista previa del Estudio)
 -->
 <script src="config.js"></script>
 <script src="prensa/datos.js"></script>
 <style>
-:root{--abisal:#0A1030;--indigo:#2B2F7A;--aleta:#3A7BD5;--bioluz:#6FE3F0;--espuma:#C9E6F2;--lavanda:#BDB0E6;--carmesi:#B3263F;--perla:#F5F3FB;--oro:#F4C542;--caja:#0f1a4a}
+:root{--abisal:#0A1030;--abisal2:#111a47;--indigo:#2B2F7A;--aleta:#3A7BD5;--bioluz:#6FE3F0;--espuma:#C9E6F2;--perla:#F5F3FB;--coral:#FF6F61;--coralp:#FFB4A8;--oro:#F4C542}
 *{box-sizing:border-box}
-html{background:#050820}
+html{background:#070b26}
 body{margin:0;font-family:"M PLUS Rounded 1c",system-ui,sans-serif;color:var(--perla);-webkit-print-color-adjust:exact;print-color-adjust:exact}
 /* barra (solo en pantalla) */
-.barra{position:sticky;top:0;z-index:20;display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-items:center;padding:12px 16px;background:rgba(5,8,32,.88);backdrop-filter:blur(8px);border-bottom:1px solid rgba(111,227,240,.18)}
-.barra b{font:400 20px "Cherry Bomb One",sans-serif;margin-right:6px}
+.barra{position:sticky;top:0;z-index:20;display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-items:center;padding:12px 16px;background:rgba(10,16,48,.9);backdrop-filter:blur(8px);border-bottom:2px solid rgba(111,227,240,.2)}
+.barra b{display:flex;align-items:center;gap:8px;font:400 20px "Cherry Bomb One",sans-serif;margin-right:6px}
+.barra b img{width:30px;height:auto}
 .idiomas{display:flex;border-radius:999px;overflow:hidden;box-shadow:0 0 0 2px var(--bioluz)}
 .idiomas button{font:700 14px "Chakra Petch",monospace;letter-spacing:.1em;border:0;padding:8px 16px;background:transparent;color:var(--bioluz);cursor:pointer}
 .idiomas button[aria-pressed="true"]{background:var(--bioluz);color:var(--abisal)}
-.pdf{font:700 15px "Fredoka",sans-serif;border:0;border-radius:999px;padding:9px 20px;background:var(--oro);color:var(--abisal);cursor:pointer;box-shadow:0 4px 0 #9c7a12}
-.pdf:active{transform:translateY(2px);box-shadow:0 2px 0 #9c7a12}
+.pdf{font:700 15px "Fredoka",sans-serif;border:0;border-radius:999px;padding:9px 20px;background:var(--coral);color:var(--perla);cursor:pointer;box-shadow:0 0 0 3px var(--abisal),0 4px 0 3px var(--abisal)}
+.pdf:active{transform:translateY(2px);box-shadow:0 0 0 3px var(--abisal),0 2px 0 3px var(--abisal)}
 .hojas{display:grid;justify-content:center;gap:28px;padding:24px 16px 60px}
-/* hoja A4 */
+/* hoja A4: el arrecife (degradado, rejilla, rayos de luz, corrientes y burbujas) */
 .hoja{position:relative;width:210mm;height:297mm;overflow:hidden;border-radius:14px;box-shadow:0 24px 60px rgba(0,0,0,.55);
-  background:radial-gradient(90mm 70mm at 82% 14%,rgba(201,230,242,.10),transparent 70%),linear-gradient(180deg,#0A1030 0%,#0f1850 55%,#15296e 100%)}
-.cielo{position:absolute;inset:0;pointer-events:none}
+  background:radial-gradient(110mm 80mm at 70% 16%,rgba(58,123,213,.34),transparent 70%),radial-gradient(90mm 70mm at 100% 100%,rgba(255,111,97,.12),transparent 70%),linear-gradient(180deg,#16246a 0%,#0d1748 55%,#0A1030 100%)}
+.hoja::before{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(rgba(111,227,240,.05) 1px,transparent 1px) 0 0/12mm 12mm,linear-gradient(90deg,rgba(111,227,240,.05) 1px,transparent 1px) 0 0/12mm 12mm;-webkit-mask-image:linear-gradient(180deg,#000,transparent 65%);mask-image:linear-gradient(180deg,#000,transparent 65%)}
+.deco{position:absolute;inset:0;pointer-events:none}
 .dentro{position:relative;z-index:2;height:100%;padding:13mm 14mm 0;display:flex;flex-direction:column;gap:6mm}
 /* elementos */
-.chip{display:inline-block;font:700 11.5px "Chakra Petch",monospace;letter-spacing:.2em;text-transform:uppercase;color:var(--abisal);background:var(--bioluz);padding:5px 14px 5px 16px;border-radius:999px;white-space:nowrap}
-.chip.oro{background:var(--oro)}
-.chip.hueco{background:transparent;color:var(--bioluz);box-shadow:inset 0 0 0 2px var(--bioluz)}
-.pega{box-shadow:0 0 0 4px #fff,0 0 0 8px var(--abisal),0 7px 0 8px var(--abisal)}
-.tarjeta{background:var(--caja);border-radius:22px;padding:5mm 6mm}
+.chip{display:inline-block;font:700 11.5px "Chakra Petch",monospace;letter-spacing:.18em;text-transform:uppercase;color:var(--abisal);background:var(--bioluz);padding:5px 14px 5px 16px;border-radius:999px;white-space:nowrap;box-shadow:0 0 0 2.5px var(--perla),0 0 0 5px var(--abisal)}
+.chip.rosa{background:var(--coralp)}
+.chip.perla{background:var(--perla)}
+.pega{position:relative;box-shadow:0 0 0 4px var(--perla),0 0 0 8px var(--abisal),0 7px 0 8px var(--abisal)}
+/* esquinas HUD (arriba a la izquierda y abajo a la derecha) */
+.pega::before,.pega::after{content:"";position:absolute;width:9mm;height:9mm;pointer-events:none;border:2.5px solid var(--bioluz)}
+.pega::before{top:2.6mm;left:2.6mm;border-right:0;border-bottom:0;border-top-left-radius:6px}
+.pega::after{bottom:2.6mm;right:2.6mm;border-left:0;border-top:0;border-bottom-right-radius:6px}
+.tarjeta{background:var(--abisal2);border-radius:22px;padding:5mm 6mm}
 .titulo{margin:0 0 3mm;font:400 24px/1.1 "Cherry Bomb One",sans-serif;color:var(--perla);-webkit-text-stroke:7px var(--abisal);paint-order:stroke fill;display:flex;align-items:center;gap:8px}
-.titulo svg{width:22px;height:22px;flex:none}
+.titulo svg{width:20px;height:20px;flex:none}
 .arriba{display:flex;justify-content:space-between;align-items:center}
-.arriba small{font:600 11px "Chakra Petch",monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--espuma);opacity:.8}
+.arriba .marca{display:flex;align-items:center;gap:10px}
+.arriba .marca img{width:13mm;height:auto}
+.arriba small{font:600 11px "Chakra Petch",monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--espuma);opacity:.85}
 /* hoja 1 */
-.hero{display:grid;grid-template-columns:1fr 80mm;gap:4mm;align-items:end;min-height:108mm}
+.hero{display:grid;grid-template-columns:1fr 82mm;gap:4mm;align-items:end;min-height:108mm}
 .hero > div:first-child{padding-bottom:18mm}
-.nombre{margin:0;font:400 64px/.95 "Cherry Bomb One",sans-serif;color:var(--perla);-webkit-text-stroke:14px var(--abisal);paint-order:stroke fill;letter-spacing:.01em}
+.nombre{margin:0;font:400 64px/.95 "Cherry Bomb One",sans-serif;color:var(--perla);-webkit-text-stroke:14px var(--abisal);paint-order:stroke fill;letter-spacing:.01em;text-shadow:0 6px 0 var(--abisal)}
 .nombre span{color:var(--bioluz)}
-.rol{margin:4mm 0 3mm}
+.rol{margin:5mm 0 4mm}
 .lema{margin:0;font:600 19px/1.35 "Fredoka",sans-serif;color:var(--espuma)}
 .handle{margin-top:4mm;display:flex;flex-wrap:wrap;gap:6px}
-.handle span{font:600 12px "Chakra Petch",monospace;letter-spacing:.06em;color:var(--perla);background:rgba(111,227,240,.12);border:1px solid rgba(111,227,240,.35);border-radius:999px;padding:4px 11px}
+.handle span{font:600 12px "Chakra Petch",monospace;letter-spacing:.06em;color:var(--perla);background:rgba(111,227,240,.12);border:1px solid rgba(111,227,240,.4);border-radius:999px;padding:4px 11px}
 .arte{position:relative;height:124mm;margin-bottom:-16mm;display:flex;align-items:flex-end;justify-content:center;z-index:1}
-.arte .luna{position:absolute;width:66mm;height:66mm;border-radius:50%;top:4mm;left:50%;transform:translateX(-50%);background:radial-gradient(circle at 40% 38%,#f5f3fb,#c9e6f2 55%,#9fc6e0);box-shadow:0 0 40px 12px rgba(201,230,242,.35)}
+.arte .brillo{position:absolute;width:86mm;height:86mm;border-radius:50%;top:6mm;left:50%;transform:translateX(-50%);background:radial-gradient(circle,rgba(111,227,240,.32) 0,rgba(58,123,213,.2) 40%,transparent 70%)}
 .arte img{position:relative;max-height:124mm;max-width:100%;object-fit:contain;filter:drop-shadow(0 0 0 #fff) drop-shadow(0 6px 14px rgba(0,0,0,.45))}
 .bio{position:relative;z-index:3}
 .bio p{margin:0;font:500 13.5px/1.6 "M PLUS Rounded 1c",sans-serif;color:var(--perla)}
 .datos{display:grid;grid-template-columns:repeat(var(--n,4),1fr);gap:5mm}
 .dato{text-align:center;padding:4.5mm 3mm}
-.dato b{display:block;font:700 34px/1 "Fredoka",sans-serif;color:var(--oro)}
-.dato span{display:block;margin-top:2mm;font:700 10px "Chakra Petch",monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--espuma)}
-.pie-ola{margin-top:auto;position:relative;height:30mm;margin-left:-14mm;margin-right:-14mm}
+.dato b{display:block;font:700 34px/1 "Fredoka",sans-serif;color:var(--perla);-webkit-text-stroke:6px var(--abisal);paint-order:stroke fill}
+.dato span{display:block;margin-top:2mm;font:700 10px "Chakra Petch",monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--bioluz)}
+.pie-ola{margin-top:auto;position:relative;height:34mm;margin-left:-14mm;margin-right:-14mm}
 .pie-ola svg{position:absolute;inset:0;width:100%;height:100%}
-.pie-ola p{position:absolute;left:0;right:0;bottom:7mm;margin:0;text-align:center;font:400 17px "Cherry Bomb One",sans-serif;color:var(--perla);-webkit-text-stroke:6px var(--abisal);paint-order:stroke fill}
+.pie-ola p{position:absolute;left:0;right:0;bottom:8mm;margin:0;text-align:center;font:400 17px "Cherry Bomb One",sans-serif;color:var(--perla);-webkit-text-stroke:6px var(--abisal);paint-order:stroke fill}
 /* hoja 2 */
 .redes{display:grid;grid-template-columns:repeat(3,1fr);gap:4mm}
-.red{display:grid;grid-template-columns:38px 1fr;gap:3mm;align-items:center;padding:3.5mm 4mm;border-radius:18px;background:var(--caja);box-shadow:0 0 0 2px rgba(111,227,240,.35)}
+.red{display:grid;grid-template-columns:38px 1fr;gap:3mm;align-items:center;padding:3.5mm 4mm;border-radius:18px;background:var(--abisal2);box-shadow:0 0 0 2.5px var(--perla),0 0 0 5px var(--abisal),0 4px 0 5px var(--abisal)}
 .red .ic{width:38px;height:38px;border-radius:12px;background:var(--bioluz);display:grid;place-items:center}
 .red .ic svg{width:22px;height:22px}
 .red b{display:block;font:700 15px "Fredoka",sans-serif}
 .red small{display:block;font:500 11.5px "M PLUS Rounded 1c",sans-serif;color:var(--espuma);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.red em{font:700 13px "Fredoka",sans-serif;font-style:normal;color:var(--oro)}
+.red em{font:700 13px "Fredoka",sans-serif;font-style:normal;color:var(--bioluz)}
 .dos{display:grid;grid-template-columns:1.25fr 1fr;gap:5mm}
 .chips{display:flex;flex-wrap:wrap;gap:2.5mm}
-.chips span{font:700 12.5px "Fredoka",sans-serif;padding:5px 12px;border-radius:999px;background:rgba(111,227,240,.14);border:1.5px solid rgba(111,227,240,.55);color:var(--perla)}
+.chips span{font:700 12.5px "Fredoka",sans-serif;padding:5px 12px;border-radius:999px;background:rgba(111,227,240,.12);border:1.5px solid rgba(111,227,240,.55);color:var(--perla)}
 .aud{display:grid;gap:2.5mm}
-.aud div{display:flex;justify-content:space-between;gap:3mm;align-items:baseline;border-bottom:1px dashed rgba(201,230,242,.25);padding-bottom:2mm}
-.aud span{font:700 10px "Chakra Petch",monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--espuma)}
-.aud b{font:700 15px "Fredoka",sans-serif;color:var(--oro);text-align:right}
+.aud div{display:flex;justify-content:space-between;gap:3mm;align-items:baseline;border-bottom:1.5px dashed rgba(111,227,240,.3);padding-bottom:2mm}
+.aud span{font:700 10px "Chakra Petch",monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--bioluz)}
+.aud b{font:700 15px "Fredoka",sans-serif;color:var(--perla);text-align:right}
 .lista{margin:0;padding:0;list-style:none;display:grid;gap:2.2mm}
 .lista li{display:grid;grid-template-columns:16px 1fr;gap:3mm;font:500 13px/1.45 "M PLUS Rounded 1c",sans-serif}
 .lista svg{width:16px;height:16px;margin-top:2px}
 .servicios span{background:transparent;border-color:var(--bioluz)}
-.tarifa{margin-top:3.5mm;display:flex;align-items:center;gap:3mm;flex-wrap:wrap}
+.tarifa{margin-top:4mm;display:flex;align-items:center;gap:3mm;flex-wrap:wrap}
 .tarifa p{margin:0;font:500 12px "M PLUS Rounded 1c",sans-serif;color:var(--espuma)}
-.marcas span{background:rgba(244,197,66,.12);border-color:rgba(244,197,66,.6)}
-.contacto{margin-top:auto;position:relative;display:grid;grid-template-columns:1fr 46mm;align-items:end;gap:4mm;min-height:52mm;margin-bottom:10mm}
+.marcas span{background:rgba(245,243,251,.08);border-color:rgba(245,243,251,.55)}
+.contacto{margin-top:auto;position:relative;display:grid;grid-template-columns:1fr 46mm;align-items:end;gap:4mm;min-height:52mm;margin-bottom:16mm}
 .contacto .tarjeta{align-self:stretch;display:flex;flex-direction:column;justify-content:center;gap:2.5mm}
-.contacto h3{margin:0;font:400 30px/1 "Cherry Bomb One",sans-serif;color:var(--oro);-webkit-text-stroke:8px var(--abisal);paint-order:stroke fill}
+.contacto h3{margin:0;font:400 30px/1 "Cherry Bomb One",sans-serif;color:var(--coral);-webkit-text-stroke:8px var(--abisal);paint-order:stroke fill}
 .contacto .mail{display:flex;align-items:center;gap:3mm;font:700 18px "Fredoka",sans-serif;color:var(--perla);word-break:break-all}
 .contacto .mail svg{width:24px;height:24px;flex:none}
-.contacto .mail.falta{color:var(--lavanda);font-size:14px;font-style:italic}
+.contacto .mail.falta{color:var(--coralp);font-size:14px;font-style:italic}
 .contacto small{font:500 12px "M PLUS Rounded 1c",sans-serif;color:var(--espuma)}
 .contacto img{max-height:60mm;max-width:100%;justify-self:center;filter:drop-shadow(0 6px 12px rgba(0,0,0,.45))}
-.actualizado{position:absolute;left:14mm;bottom:4mm;z-index:3;font:600 9.5px "Chakra Petch",monospace;letter-spacing:.12em;text-transform:uppercase;color:rgba(201,230,242,.6)}
+.actualizado{position:absolute;left:14mm;bottom:4mm;z-index:3;font:600 9.5px "Chakra Petch",monospace;letter-spacing:.12em;text-transform:uppercase;color:rgba(201,230,242,.7)}
 [hidden]{display:none!important}
 @media print{
   @page{size:A4;margin:0}
@@ -109,7 +117,7 @@ body{margin:0;font-family:"M PLUS Rounded 1c",system-ui,sans-serif;color:var(--p
 </head>
 <body>
 <div class="barra" id="barra">
-  <b>KyoSumiVT</b>
+  <b><img src="2027/marca/logo/kyosumi-isotipo-color.svg" alt="" width="512" height="369">KyoSumiVT</b>
   <div class="idiomas" role="group" aria-label="Idioma"><button type="button" data-lang="es" aria-pressed="true">ES</button><button type="button" data-lang="en" aria-pressed="false">EN</button></div>
   <button class="pdf" type="button" id="pdf">⬇ Descargar PDF</button>
 </div>
@@ -123,8 +131,8 @@ body{margin:0;font-family:"M PLUS Rounded 1c",system-ui,sans-serif;color:var(--p
   const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const tx = o => (o && typeof o === 'object') ? (o[lang] || o.es || o.en || '') : (o || '');
   const L = {
-    es: { kit: 'Kit de prensa', sobre: 'Sobre mí', redes: 'Dónde me encuentras', seguidores: 'seguidores', contenido: 'Mi contenido', audiencia: 'Mi comunidad', destacados: 'Destacados', colabora: 'Colabora conmigo', tarifas: 'Tarifas a consultar', tarifasNota: 'Cuéntame tu idea y te preparo una propuesta a medida.', marcas: 'Han confiado en mí', hablamos: '¿Hablamos?', sinCorreo: 'Añade tu correo en Kyo Estudio → 📰 Prensa', actualizado: 'Actualizado', pdf: '⬇ Descargar PDF', gracias: '¡Gracias por nadar conmigo!', titulo: 'Kit de prensa' },
-    en: { kit: 'Media kit', sobre: 'About me', redes: 'Where to find me', seguidores: 'followers', contenido: 'My content', audiencia: 'My community', destacados: 'Highlights', colabora: 'Work with me', tarifas: 'Rates available on request', tarifasNota: 'Tell me your idea and I\'ll put together a tailored proposal.', marcas: 'Brands I\'ve worked with', hablamos: 'Let\'s talk!', sinCorreo: 'Add your email in Kyo Estudio → 📰 Prensa', actualizado: 'Updated', pdf: '⬇ Download PDF', gracias: 'Thanks for swimming with me!', titulo: 'Media kit' }
+    es: { kit: 'Kit de prensa', sobre: 'Sobre mí', redes: 'Dónde me encuentras', seguidores: 'seguidores', contenido: 'Mi contenido', audiencia: 'Mi comunidad', destacados: 'Destacados', colabora: 'Colabora conmigo', tarifas: 'Tarifas a consultar', tarifasNota: 'Cuéntame tu idea y te preparo una propuesta a medida.', marcas: 'Han confiado en mí', hablamos: '¿Hablamos?', sinCorreo: 'Añade tu correo en Shark Studio → Kit de prensa', actualizado: 'Actualizado', pdf: '⬇ Descargar PDF', gracias: '¡Gracias por nadar conmigo!', titulo: 'Kit de prensa' },
+    en: { kit: 'Media kit', sobre: 'About me', redes: 'Where to find me', seguidores: 'followers', contenido: 'My content', audiencia: 'My community', destacados: 'Highlights', colabora: 'Work with me', tarifas: 'Rates available on request', tarifasNota: 'Tell me your idea and I\'ll put together a tailored proposal.', marcas: 'Brands I\'ve worked with', hablamos: 'Let\'s talk!', sinCorreo: 'Add your email in Shark Studio → Kit de prensa', actualizado: 'Updated', pdf: '⬇ Download PDF', gracias: 'Thanks for swimming with me!', titulo: 'Media kit' }
   };
   // Iconos propios (nada de logos de otras marcas)
   const IC = {
@@ -140,32 +148,50 @@ body{margin:0;font-family:"M PLUS Rounded 1c",system-ui,sans-serif;color:var(--p
   const MAIL = '<svg viewBox="0 0 24 24" fill="none" stroke="#6FE3F0" stroke-width="2.2" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M4 7l8 6 8-6"/></svg>';
   const ESTRELLA = c => '<svg viewBox="0 0 100 100"><path d="M50 0C53 38 62 47 100 50 62 53 53 62 50 100 47 62 38 53 0 50 38 47 47 38 50 0Z" fill="' + c + '"/></svg>';
   const ico = (n, c) => '<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 0C53 38 62 47 100 50 62 53 53 62 50 100 47 62 38 53 0 50 38 47 47 38 50 0Z" fill="' + (c || '#F4C542') + '"/></svg>';
-  const img = v => v === 'kyo' ? 'prensa/kyo.webp' : v === 'kyo3d' ? 'prensa/kyo-3d.webp' : (/^https:\/\//.test(v || '') ? v : '');
+  const IMGS = { kyo: 'prensa/kyo.webp', kyo3d: 'prensa/kyo-3d.webp', piruleta: '2027/marca/personaje/kyo-piruleta.webp', chibi: '2027/marca/personaje/kyo-chibi-palomitas.webp', guino: '2027/marca/personaje/kyo-3d-guino.webp', sonrisa: '2027/marca/personaje/kyo-3d-sonrisa.webp', banner: '2027/marca/personaje/kyo-3d-banner.webp' };
+  const img = v => IMGS[v] || (/^https:\/\//.test(v || '') ? v : '');
 
-  // Cielo con estrellas (siempre igual, para que el PDF salga idéntico)
-  function cielo(semilla, alto) {
+  // Decoración del arrecife (siempre igual, para que el PDF salga idéntico): rayos de luz, corrientes, burbujas
+  // y, si se pide, corales de píxel que crecen desde el borde de abajo
+  function deco(semilla, corales) {
     let s = semilla; const r = () => (s = (s * 9301 + 49297) % 233280) / 233280;
-    let pts = '';
-    for (let i = 0; i < 70; i++) { const x = r() * 794, y = r() * alto, rad = .6 + r() * 1.6; pts += '<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="' + rad.toFixed(2) + '" fill="#fff" opacity="' + (.25 + r() * .6).toFixed(2) + '"/>'; }
-    for (let i = 0; i < 6; i++) { const x = r() * 794, y = r() * alto * .8, t = 8 + r() * 10; pts += '<path transform="translate(' + x.toFixed(0) + ' ' + y.toFixed(0) + ') scale(' + (t / 100).toFixed(2) + ')" d="M50 0C53 38 62 47 100 50 62 53 53 62 50 100 47 62 38 53 0 50 38 47 47 38 50 0Z" fill="' + (i % 2 ? '#F4C542' : '#C9E6F2') + '" opacity=".85"/>'; }
-    return '<svg class="cielo" viewBox="0 0 794 1123" preserveAspectRatio="none" aria-hidden="true">' + pts + '</svg>';
+    let svg = '<g opacity=".07" fill="#C9E6F2">';
+    for (const [a, b] of [[.12, .2], [.34, .4], [.58, .63], [.78, .85]]) svg += '<path d="M' + (794 * a) + ' 0H' + (794 * b) + 'L' + (794 * (b + .12)) + ' 1123H' + (794 * (a + .05)) + 'Z"/>';
+    svg += '</g><g fill="none" stroke-linecap="round" stroke-dasharray="22 16" stroke-width="3.5">' +
+      '<path d="M-10 ' + (300 + r() * 60) + ' C 260 ' + (240 + r() * 60) + ', 520 ' + (360 + r() * 60) + ', 804 ' + (280 + r() * 60) + '" stroke="rgba(111,227,240,.26)"/>' +
+      '<path d="M-10 ' + (760 + r() * 60) + ' C 240 ' + (820 + r() * 40) + ', 560 ' + (700 + r() * 40) + ', 804 ' + (780 + r() * 40) + '" stroke="rgba(255,111,97,.2)"/></g>';
+    for (let i = 0; i < 12; i++) { const x = r() * 794, y = 120 + r() * 900, rad = 4 + r() * 9; svg += '<circle cx="' + x.toFixed(0) + '" cy="' + y.toFixed(0) + '" r="' + rad.toFixed(1) + '" fill="none" stroke="rgba(201,230,242,.6)" stroke-width="1.6"/><circle cx="' + (x - rad * .35).toFixed(1) + '" cy="' + (y - rad * .35).toFixed(1) + '" r="' + (rad * .22).toFixed(1) + '" fill="rgba(255,255,255,.5)"/>'; }
+    if (corales) {
+      const P = 8, cols = ['#2B2F7A', '#3A7BD5', '#FFB4A8', '#2B2F7A', '#6FE3F0'];
+      for (let x = 0; x < 794; x += P) { const h = P * (2 + Math.floor(r() * 3)); svg += '<rect x="' + x + '" y="' + (1123 - h) + '" width="' + P + '" height="' + h + '" fill="#0A1030"/>'; }
+      for (let x = P * 2; x < 794; x += P * (5 + Math.floor(r() * 6))) {
+        const col = cols[Math.floor(r() * cols.length)], len = 3 + Math.floor(r() * 6), x0 = x - x % P;
+        for (let k = 0; k < len; k++) { svg += '<rect x="' + x0 + '" y="' + (1123 - P - k * P) + '" width="' + P + '" height="' + P + '" fill="' + col + '"/>'; if (r() < .3) { const d = r() < .5 ? -1 : 1; for (let j = 1; j <= 2; j++) svg += '<rect x="' + (x0 + d * j * P) + '" y="' + (1123 - P - k * P - j * P) + '" width="' + P + '" height="' + P + '" fill="' + col + '"/>'; } }
+      }
+    }
+    return '<svg class="deco" viewBox="0 0 794 1123" preserveAspectRatio="none" aria-hidden="true">' + svg + '</svg>';
   }
-  const OLA = '<svg viewBox="0 0 794 113" preserveAspectRatio="none" aria-hidden="true"><path d="M0 30 Q50 5 100 30 T200 30 T300 30 T400 30 T500 30 T600 30 T700 30 T800 30 V113 H0Z" fill="#3A7BD5" stroke="#0A1030" stroke-width="10"/><path d="M0 30 Q50 5 100 30 T200 30 T300 30 T400 30 T500 30 T600 30 T700 30 T800 30" fill="none" stroke="#fff" stroke-width="4"/><g fill="none" stroke="rgba(255,255,255,.6)" stroke-width="2.5"><circle cx="120" cy="70" r="7"/><circle cx="300" cy="88" r="5"/><circle cx="520" cy="66" r="9"/><circle cx="690" cy="84" r="6"/></g></svg>';
+  // Pie de la hoja 1: la superficie del agua con borde pegatina, la aleta nadando (su base, tapada por el agua) y corales
+  const FIN = '<g transform="translate(560 6) scale(1.5)"><path d="M2 33C6 16 16 4 36 1c-6 9-7 20-3 32z" fill="#2B2F7A" stroke="#0A1030" stroke-width="5" stroke-linejoin="round"/><path d="M2 33C6 16 16 4 36 1c-6 9-7 20-3 32z" fill="#3A7BD5" stroke="#F5F3FB" stroke-width="2" stroke-linejoin="round"/></g>';
+  let corPie = ''; { let s = 5; const r = () => (s = (s * 9301 + 49297) % 233280) / 233280; const cols = ['#2B2F7A', '#0A1030', '#FFB4A8', '#2B2F7A'];
+    for (let x = 14; x < 794; x += 8 * (5 + Math.floor(r() * 6))) { const col = cols[Math.floor(r() * cols.length)], len = 2 + Math.floor(r() * 4), x0 = x - x % 8; for (let k = 0; k < len; k++) corPie += '<rect x="' + x0 + '" y="' + (129 - 8 - k * 8) + '" width="8" height="8" fill="' + col + '" opacity=".75"/>'; } }
+  const OLA = '<svg viewBox="0 0 794 129" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="agua" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6FE3F0"/><stop offset="1" stop-color="#3A7BD5"/></linearGradient></defs>' + FIN +
+    '<path d="M0 62 Q50 46 100 62 T200 62 T300 62 T400 62 T500 62 T600 62 T700 62 T800 62 V129 H0Z" fill="url(#agua)" stroke="#0A1030" stroke-width="10"/><path d="M0 62 Q50 46 100 62 T200 62 T300 62 T400 62 T500 62 T600 62 T700 62 T800 62" fill="none" stroke="#F5F3FB" stroke-width="4"/>' + corPie + '</svg>';
 
   function hoja1(d) {
     const datosOk = (d.datos || []).filter(x => String(x.valor || '').trim());
     const dest = (d.destacados || []).map(tx).filter(Boolean);
     const nombre = esc(d.nombre || 'KyoSumiVT').replace(/VT$/, '<span>VT</span>');
     const handles = (d.redes || []).slice(0, 3).map(r => '<span>' + esc(r.red) + ' · ' + esc(r.usuario) + '</span>').join('');
-    return '<section class="hoja">' + cielo(7, 1123) +
+    return '<section class="hoja">' + deco(7, false) +
       '<div class="dentro">' +
-        '<div class="arriba"><span class="chip">' + L[lang].kit + '</span><small>' + (d.actualizado ? L[lang].actualizado + ' · ' + fecha(d.actualizado) : '') + '</small></div>' +
+        '<div class="arriba"><span class="marca"><img src="2027/marca/logo/kyosumi-isotipo-color.svg" alt="" width="512" height="369"><span class="chip">' + L[lang].kit + '</span></span><small>' + (d.actualizado ? L[lang].actualizado + ' · ' + fecha(d.actualizado) : '') + '</small></div>' +
         '<div class="hero"><div>' +
           '<h1 class="nombre">' + nombre + '</h1>' +
-          '<div class="rol"><span class="chip oro">' + esc(tx(d.rol)) + '</span></div>' +
+          '<div class="rol"><span class="chip rosa">' + esc(tx(d.rol)) + '</span></div>' +
           '<p class="lema">' + esc(tx(d.lema)) + '</p>' +
           '<div class="handle">' + handles + '</div>' +
-        '</div><div class="arte"><div class="luna"></div>' + (img(d.imagen) ? '<img src="' + esc(img(d.imagen)) + '" alt="">' : '') + '</div></div>' +
+        '</div><div class="arte"><div class="brillo"></div>' + (img(d.imagen) ? '<img src="' + esc(img(d.imagen)) + '" alt="">' : '') + '</div></div>' +
         '<div class="tarjeta pega bio"><h2 class="titulo">' + ico() + L[lang].sobre + '</h2><p>' + esc(tx(d.bio)) + '</p></div>' +
         (datosOk.length ? '<div class="datos" style="--n:' + datosOk.length + '">' + datosOk.map(x => '<div class="tarjeta pega dato"><b>' + esc(x.valor) + '</b><span>' + esc(tx(x)) + '</span></div>').join('') + '</div>' : '') +
         (dest.length ? '<div><h2 class="titulo">' + ico() + L[lang].destacados + '</h2><ul class="lista">' + dest.map(x => '<li>' + ESTRELLA('#F4C542') + '<span>' + esc(x) + '</span></li>').join('') + '</ul></div>' : '') +
@@ -179,7 +205,7 @@ body{margin:0;font-family:"M PLUS Rounded 1c",system-ui,sans-serif;color:var(--p
     const serv = (d.servicios || []).map(tx).filter(Boolean);
     const marcas = (d.marcas || []).filter(m => m.nombre);
     const c = d.contacto || {};
-    return '<section class="hoja">' + cielo(21, 1123) +
+    return '<section class="hoja">' + deco(21, true) +
       '<div class="dentro">' +
         '<div><h2 class="titulo">' + ico() + L[lang].redes + '</h2><div class="redes">' +
           redes.map(r => '<div class="red"><span class="ic">' + (IC[r.icono] || IC.aleta) + '</span><div><b>' + esc(r.red) + '</b><small>' + esc(r.usuario) + '</small>' +
@@ -187,11 +213,11 @@ body{margin:0;font-family:"M PLUS Rounded 1c",system-ui,sans-serif;color:var(--p
         '</div></div>' +
         '<div class="dos">' +
           (cont.length ? '<div class="tarjeta pega"><h2 class="titulo">' + ico('', '#6FE3F0') + L[lang].contenido + '</h2><div class="chips">' + cont.map(x => '<span>' + esc(x) + '</span>').join('') + '</div></div>' : '<div></div>') +
-          (aud.length ? '<div class="tarjeta pega"><h2 class="titulo">' + ico('', '#BDB0E6') + L[lang].audiencia + '</h2><div class="aud">' + aud.map(a => '<div><span>' + esc(tx(a)) + '</span><b>' + esc(tx(a.texto) || a.valor) + '</b></div>').join('') + '</div></div>' : '<div></div>') +
+          (aud.length ? '<div class="tarjeta pega"><h2 class="titulo">' + ico('', '#FFB4A8') + L[lang].audiencia + '</h2><div class="aud">' + aud.map(a => '<div><span>' + esc(tx(a)) + '</span><b>' + esc(tx(a.texto) || a.valor) + '</b></div>').join('') + '</div></div>' : '<div></div>') +
         '</div>' +
         '<div class="tarjeta pega"><h2 class="titulo">' + ico('', '#6FE3F0') + L[lang].colabora + '</h2>' +
           (serv.length ? '<div class="chips servicios">' + serv.map(x => '<span>' + esc(x) + '</span>').join('') + '</div>' : '') +
-          '<div class="tarifa"><span class="chip oro">' + L[lang].tarifas + '</span><p>' + L[lang].tarifasNota + '</p></div>' +
+          '<div class="tarifa"><span class="chip perla">' + L[lang].tarifas + '</span><p>' + L[lang].tarifasNota + '</p></div>' +
           (marcas.length ? '<h2 class="titulo" style="margin-top:4mm;font-size:18px">' + L[lang].marcas + '</h2><div class="chips marcas">' + marcas.map(m => '<span>' + esc(m.nombre) + (tx(m) ? ' · ' + esc(tx(m)) : '') + '</span>').join('') + '</div>' : '') +
         '</div>' +
         '<div class="contacto"><div class="tarjeta pega"><h3>' + L[lang].hablamos + '</h3>' +
