@@ -10,7 +10,7 @@
 //   POST {accion:"conectar", clave, volver}   → {ok:true, url} con el enlace de Twitch; al terminar vuelve a volver#bot=ok (o #bot=error-...)
 //   POST {accion:"conectar", cuenta:"canal", …} → igual, pero para TU cuenta (KyoSumiVT), solo con permiso de
 //                                                predicciones y clips; vuelve a volver#canal=ok. Se guarda en "twitch_canal".
-//   GET  ?estado=1                            → {conectado, desde, cuenta, secretos, canal:{conectado, desde, cuenta}, espacio:{bot, canal, emoji}}
+//   GET  ?estado=1                            → {conectado, desde, cuenta, secretos, canal:{conectado, desde, cuenta}, espacio:{bot, canal, emoji, llamadas}}
 // El código viaja dentro del POST (no en la dirección), así no queda en el historial.
 // Con 3 fallos seguidos se bloquea un rato (tabla kyo_intentos, sql/03_intentos.sql).
 //
@@ -171,7 +171,7 @@ Deno.serve(async (req) => {
       conectado: !!data, desde: data?.updated_at ?? null, cuenta, secretos: !!(secret && setupKey),
       canal: { conectado: !!dc, desde: dc?.updated_at ?? null, cuenta: cuentaCanal },
       // nombres públicos del espacio, para que el panel (Shark Studio → Ajustes) hable del bot y del canal de cada streamer
-      espacio: { bot: ESPACIO.bot, canal: ESPACIO.canalNombre, emoji: ESPACIO.botEmoji },
+      espacio: { bot: ESPACIO.bot, canal: ESPACIO.canalNombre, emoji: ESPACIO.botEmoji, llamadas: ESPACIO.botLlamadas },
     });
   }
 

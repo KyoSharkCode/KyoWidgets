@@ -7,6 +7,8 @@
 //   POST {clave, accion:"resolver", opcion}                  → elige la opción ganadora (1…n) y reparte los puntos
 //   POST {clave, accion:"cancelar"}                          → la cancela y devuelve los puntos
 //   POST {clave, accion:"ajustes", ajustes?}                 → lee o guarda el tiempo para apostar por defecto
+//   POST {clave, accion:"clip"}                              → crea un clip (como !clip, con el permiso de tu canal) y AletaBot
+//                                                              pone el enlace en el chat. Lo usa el Oído de Aleta (órdenes por voz).
 //
 // Necesita tu canal conectado: Estudio → 🔌 Conexiones → "Conectar mi canal" (con TU cuenta KyoSumiVT).
 // Si ya hay una predicción en marcha, no abre otra (error "ocupada").
@@ -18,6 +20,7 @@
 import { createClient } from "jsr:@supabase/supabase-js@2";
 import { comprobarClave, estadoAcceso } from "../_shared/acceso.ts";
 import { ESPACIO } from "../_shared/espacio.ts";
+import { resultadoClip, TXT_CLIP } from "../_shared/aleta/bola8-texto.ts";
 
 // ---------- Ayudantes de Twitch (iguales en las 4 funciones de AletaBot) ----------
 // El Client ID no es secreto. El Client Secret vive en Supabase Secrets (TWITCH_CLIENT_SECRET).
@@ -299,6 +302,24 @@ Deno.serve(async (req) => {
     case "bloquear": return responder(await terminarPrediccion(db, "LOCKED"), TXT_PRED.bloqueada);
     case "resolver": return responder(await terminarPrediccion(db, "RESOLVED", Number(body.opcion)), TXT_PRED.resultado);
     case "cancelar": return responder(await terminarPrediccion(db, "CANCELED"), TXT_PRED.cancelada);
+    case "clip": {
+      // el mismo clip que !clip del chat: a nombre de tu canal, y AletaBot dice el enlace
+      const tk = await tokenCanal(db), canal = await idCanal();
+      if (!tk || !canal) return json({ ok: false, error: "sin_canal" });
+      const r = await helix("/clips?broadcaster_id=" + encodeURIComponent(canal), tk.access_token, { method: "POST" });
+      const res = resultadoClip(r.status, r.body);
+      if ("id" in res) { enSegundoPlano(decirEnChat(db, TXT_CLIP.hecho(ESPACIO.streamer, res.id))); return json({ ok: true, clip: res.id }); }
+      // igual que !clip: AletaBot explica en el chat por qué no salió (fuera de directo, esperar, permiso)
+      let error: string = res.error;
+      if (error === "twitch") {
+        const app = await tokenApp();
+        const st = app ? await helix("/streams?user_id=" + encodeURIComponent(canal), app) : null;
+        if (st && st.ok && Array.isArray(st.body?.data) && !st.body.data.length) error = "offline";
+      }
+      const aviso = error === "offline" ? TXT_CLIP.offline() : error === "espera" ? TXT_CLIP.espera() : error === "sin_permiso" ? TXT_CLIP.sinPermiso() : TXT_CLIP.twitch();
+      enSegundoPlano(decirEnChat(db, aviso));
+      return json({ ok: false, error });
+    }
     case "ajustes": {
       if (body.ajustes) {
         const a = limpiarAjustesPred(body.ajustes);
