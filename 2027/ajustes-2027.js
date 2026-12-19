@@ -38,7 +38,9 @@ function textoVuelta(v) {
 }
 
 function tarjetas() {
-  return '' +
+  // dos columnas que se rellenan por separado (sin huecos entre tarjetas de distinta altura);
+  // en el móvil quedan una debajo de otra en este mismo orden
+  return '<div class="aj27-col">' +
     '<section class="aj27" aria-labelledby="ajSpotT"><h2 id="ajSpotT">🎵 Spotify</h2>' +
     '<p class="aj27-estado" id="ajSpotE"><i></i><span>Comprobando…</span></p><p class="nota" id="ajSpotN"></p>' +
     '<div class="acciones"><button class="btn pri" type="button" id="ajSpotB">Conectar Spotify</button><button class="btn" type="button" id="ajSpotR">Comprobar de nuevo</button></div>' +
@@ -51,6 +53,7 @@ function tarjetas() {
     '<label class="aj27-campo"><span>Mensaje de prueba</span><input type="text" id="ajBotMsg" maxlength="480" placeholder="Escribe algo para el chat…"></label>' +
     '<div class="acciones"><button class="btn" type="button" id="ajBotDecir">Enviar al chat</button><button class="btn pri" type="button" id="ajBotOir">🎧 Activar escucha 24/7</button></div></div>' +
     '<p class="nota">Se conecta una sola vez, entrando en Twitch con la cuenta de <b data-esp="bot">AletaBot</b> (no con la tuya). Antes tiene que ser moderadora de tu canal: escribe <code>/mod <span data-esp="bot">AletaBot</span></code> en tu chat.</p></section>' +
+    '</div><div class="aj27-col">' +
 
     '<section class="aj27" aria-labelledby="ajCanT"><h2 id="ajCanT">🔮 Tu canal</h2>' +
     '<p class="aj27-estado" id="ajCanE"><i></i><span>Comprobando…</span></p><p class="nota" id="ajCanN"></p>' +
@@ -66,7 +69,7 @@ function tarjetas() {
 
     '<section class="aj27" aria-labelledby="ajAccT"><h2 id="ajAccT">🔐 Acceso</h2>' +
     '<p class="nota" id="ajAccE">Comprobando…</p><p class="nota" id="ajAccN"></p>' +
-    '<div class="acciones"><button class="btn" type="button" id="ajSalir">Cerrar sesión en este navegador</button></div></section>';
+    '<div class="acciones"><button class="btn" type="button" id="ajSalir">Cerrar sesión en este navegador</button></div></section></div>';
 }
 
 function pintarEstado(id, ok, txt) { const el = $(id); el.classList.toggle('ok', ok === true); el.classList.toggle('bad', ok === false); $('span', el).textContent = txt; }
