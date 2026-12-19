@@ -134,7 +134,7 @@ function personaje(ctx, pj, area, aj = {}) {
     ctx.drawImage(off, x, y);
   } else ctx.drawImage(im, x, y, w, h);
 }
-// Una fila de día con directo (diseños con ilustración). c = compacta (historia). El tamaño de las letras crece con el alto de la fila.
+// Una fila de día con directo (la historia con ilustración usa la versión compacta, c).  El tamaño de las letras crece con el alto de la fila.
 function fila(ctx, d, i, x, y, w, rh, c) {
   const dia = d.dias[i], cat = CATS[dia.cat] || CATS.varios, f = fechaDe(d.inicio, i), k = Math.max(.85, Math.min(1.35, rh / (c ? 118 : 100)));
   pegatina(ctx, x, y, w, rh, c ? 26 : 30, c ? .75 : .82, C.abisal2);
@@ -167,21 +167,59 @@ function fila(ctx, d, i, x, y, w, rh, c) {
   texto(ctx, dia.titulo || '', xd, y + rh * (conNota ? .62 : .72), '700 ' + px(36) + 'px Fredoka', C.perla, { al: 'right', max: maxT });
   if (conNota) texto(ctx, dia.nota, xd, y + rh * .87, '500 ' + px(20) + 'px "M PLUS Rounded 1c"', C.coralP, { al: 'right', max: maxT });
 }
-// Una tarjetita de descanso (una sola línea)
-function filaDescanso(ctx, d, i, x, y, w, rr, c) {
-  const f = fechaDe(d.inicio, i);
-  pegatina(ctx, x, y, w, rr, rr / 2.4, .62, 'rgba(17,26,71,.62)');
-  const yb = y + rr / 2;
-  texto(ctx, DIAS_C[i] + ' ' + f.getUTCDate(), x + 30, yb, '700 ' + (c ? 22 : 24) + 'px "Chakra Petch"', 'rgba(201,230,242,.6)', { esp: 3, base: 'middle' });
-  texto(ctx, 'Descanso 🫧', x + (c ? 150 : 170), yb, '700 ' + (c ? 24 : 26) + 'px Fredoka', 'rgba(201,230,242,.62)', { base: 'middle' });
+// Tarjeta grande de un día con directo (cuadrícula): día y categoría arriba, la hora en grande, las otras zonas, el juego y la nota.
+function tarjetaDia(ctx, d, i, x, y, w, h, k0) {
+  const dia = d.dias[i], cat = CATS[dia.cat] || CATS.varios, f = fechaDe(d.inicio, i), hs = horas(d.inicio, i, dia.hora);
+  const k = Math.max(.7, Math.min(k0, h / 250)), px = (n) => Math.round(n * k), pad = px(28);
+  pegatina(ctx, x, y, w, h, px(30), .82, C.abisal2); esquinasHud(ctx, x, y, w, h, .75);
+  const alto = px(44) + px(60) + px(34) + px(46) + (dia.nota ? px(30) : 0);
+  let yb = y + Math.max(pad, (h - alto) / 2) + px(30);
+  texto(ctx, DIAS_C[i] + ' ' + f.getUTCDate(), x + pad, yb, '700 ' + px(26) + 'px "Chakra Petch"', C.bioluz, { esp: 4 });
+  chip(ctx, cat.n.toUpperCase(), x + w - pad, yb - px(28), cat.col, cat.txt, .8 * k, 'right');
+  yb += px(60);
+  const fH = '700 ' + px(54) + 'px Fredoka', th = texto(ctx, hs[0].hora, x + pad, yb, fH, C.perla, { borde: 10 });
+  ctx.save(); ctx.font = fH; const aH = ctx.measureText(th).width; ctx.restore();
+  texto(ctx, 'COL', x + pad + aH + 12, yb, '700 ' + px(19) + 'px "Chakra Petch"', C.bioluz, { esp: 2 });
+  yb += px(34);
+  texto(ctx, hs.slice(1).map((z) => z.zona + ' ' + z.hora + masUno(z)).join(' · '), x + pad, yb, '600 ' + px(20) + 'px Fredoka', C.espuma, { max: w - pad * 2 });
+  yb += px(46);
+  texto(ctx, dia.titulo || '', x + pad, yb, '700 ' + px(34) + 'px Fredoka', C.perla, { max: w - pad * 2 });
+  if (dia.nota) texto(ctx, dia.nota, x + pad, yb + px(30), '500 ' + px(20) + 'px "M PLUS Rounded 1c"', C.coralP, { max: w - pad * 2 });
 }
-// Reparte el alto: los días de descanso en tarjetitas fijas y el resto para los días con directo. Devuelve dónde termina.
-function filas(ctx, d, x, y0, w, alto, c) {
-  const on = d.dias.map((x) => !!(x && x.on)), n = on.filter(Boolean).length, gap = c ? 14 : 12, rr = c ? 62 : 56;
-  const rh = n ? Math.min(c ? 190 : 160, (alto - (7 - n) * rr - 6 * gap) / n) : 0;
+// Pastillita de descanso
+function pastillaDescanso(ctx, d, i, x, y, w, h) {
+  const f = fechaDe(d.inicio, i);
+  pegatina(ctx, x, y, w, h, h / 2, .6, 'rgba(17,26,71,.62)');
+  texto(ctx, DIAS_C[i] + ' ' + f.getUTCDate(), x + 26, y + h / 2, '700 21px "Chakra Petch"', 'rgba(201,230,242,.62)', { esp: 3, base: 'middle' });
+  texto(ctx, 'Descanso 🫧', x + w - 24, y + h / 2, '700 23px Fredoka', 'rgba(201,230,242,.62)', { al: 'right', base: 'middle' });
+}
+// Cuadrícula: los días con directo en tarjetas grandes (de dos en dos, o de tres si hay muchos; la fila incompleta va centrada)
+// y los descansos juntos abajo, en pastillitas. Devuelve dónde termina.
+function cuadricula(ctx, d, x, y0, w, alto, c) {
+  const dias = d.dias.map((v, i) => [i, !!(v && v.on)]), con = dias.filter((v) => v[1]).map((v) => v[0]), sin = dias.filter((v) => !v[1]).map((v) => v[0]);
+  const gap = c ? 16 : 20, ph = 54, porFila = Math.max(1, Math.floor((w + gap) / ((c ? 290 : 300) + gap)));
+  const filasP = sin.length ? Math.ceil(sin.length / porFila) : 0, altoP = filasP ? filasP * ph + (filasP - 1) * 14 + gap + 6 : 0;
+  // en la historia (estrecha) va una tarjeta por fila, en tres líneas; en horizontal, de dos en dos (o de tres si hay muchos)
+  const cols = c || con.length <= 1 ? 1 : con.length >= 5 ? 3 : 2, filasT = Math.ceil(con.length / cols);
+  const cw = (w - (cols - 1) * gap) / cols, ch = filasT ? Math.min(c ? 200 : 280, (alto - altoP - (filasT - 1) * gap - 10) / filasT) : 0;
+  const k0 = Math.max(.75, Math.min(1.2, cw / (c ? 330 : 400)));
   let y = y0;
-  on.forEach((v, i) => { if (v) { fila(ctx, d, i, x, y, w, rh, c); y += rh; } else { filaDescanso(ctx, d, i, x, y, w, rr, c); y += rr; } y += gap; });
-  return y - gap;
+  for (let f = 0; f < filasT; f++) {
+    const grupo = con.slice(f * cols, f * cols + cols), xi = x + (w - (grupo.length * cw + (grupo.length - 1) * gap)) / 2;
+    grupo.forEach((i, j) => (c ? fila(ctx, d, i, xi + j * (cw + gap), y, cw, ch, true) : tarjetaDia(ctx, d, i, xi + j * (cw + gap), y, cw, ch, k0)));
+    y += ch + gap;
+  }
+  if (sin.length) {
+    y += 6;
+    const pw = Math.min(c ? 330 : 380, (w - (porFila - 1) * gap) / porFila);
+    for (let f = 0; f < filasP; f++) {
+      const grupo = sin.slice(f * porFila, f * porFila + porFila), xi = x + (w - (grupo.length * pw + (grupo.length - 1) * gap)) / 2;
+      grupo.forEach((i, j) => pastillaDescanso(ctx, d, i, xi + j * (pw + gap), y, pw, ph));
+      y += ph + 14;
+    }
+    y -= 14;
+  } else y -= gap;
+  return y;
 }
 const masUno = (z) => z.dia > 0 ? ' (+1)' : z.dia < 0 ? ' (−1)' : '';
 
@@ -194,7 +232,7 @@ function horizontalPj(ctx, d, im) {
   texto(ctx, 'Horario semanal', 290, 136, '400 88px "Cherry Bomb One"', C.perla, { borde: 22, sombra: 10 });
   const cw = chip(ctx, rangoSemana(d.inicio).toUpperCase(), 296, 166, C.bioluz, C.abisal, 1.05);
   texto(ctx, 'twitch.tv/kyosumivt', 296 + cw + 24, 196, '700 28px Fredoka', C.perla);
-  filas(ctx, d, 60, 262, 1180, 790, false);
+  cuadricula(ctx, d, 60, 266, 1160, 780, false);
 }
 function historiaPj(ctx, d, im) {
   const W = 1080, H = 1920;
@@ -204,7 +242,7 @@ function historiaPj(ctx, d, im) {
   if (im.logo) ctx.drawImage(im.logo, W / 2 - 110, 160, 220, 220 * im.logo.height / im.logo.width);
   texto(ctx, 'Horario semanal', W / 2, 440, '400 88px "Cherry Bomb One"', C.perla, { al: 'center', borde: 22, sombra: 10 });
   chip(ctx, rangoSemana(d.inicio).toUpperCase(), W / 2, 470, C.bioluz, C.abisal, 1.05, 'center');
-  const fin = filas(ctx, d, 46, 560, 690, 900, true);
+  const fin = cuadricula(ctx, d, 46, 560, 690, 900, true);
   texto(ctx, 'twitch.tv/kyosumivt', 56, fin + 52, '700 32px Fredoka', C.perla, { borde: 8 });
 }
 function horizontal(ctx, d, im) {
