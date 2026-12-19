@@ -54,6 +54,14 @@ function abrir(caja) {
       '<div class="oi27-izq">' +
         '<section class="oi27-card"><h2>🎙️ Escucha</h2>' +
           '<p class="oi27-soporte" id="oiSoporte"></p>' +
+          '<div class="oi27-mic">' +
+            '<p class="oi27-permiso" id="oiPermiso"></p>' +
+            '<div class="acciones"><button class="btn" type="button" id="oiPedir" hidden>🎤 Dar permiso al micrófono</button></div>' +
+            '<div class="oi27-fila"><label class="oi27-campo"><span>Micrófono</span><select id="oiMic"><option value="">Predeterminado de Chrome</option></select></label>' +
+            '<div class="acciones"><button class="btn" type="button" id="oiProbar">🔊 Probar</button></div></div>' +
+            '<div class="oi27-nivel" aria-hidden="true"><i id="oiNivel"></i></div>' +
+            '<p class="nota" id="oiMicNota"></p>' +
+          '</div>' +
           '<div class="acciones"><button class="btn pri oi27-boton" type="button" id="oiBoton">🎙️ Empezar a escuchar</button></div>' +
           '<p class="oi27-estado" id="oiEstado"><i></i><span>Apagado</span></p>' +
           '<div class="oi27-oigo" aria-live="polite"><span>Lo que oigo</span><p id="oiOigo">—</p></div>' +
@@ -164,8 +172,68 @@ function abrir(caja) {
     hacer(o, frase);
   }
 
-  // ---------- micrófono ----------
-  function empezar() {
+  // ---------- micrófono: permiso, cuál usar y medidor de volumen ----------
+  const md = navigator.mediaDevices;
+  let flujo = null, medidor = null, tMed = null, pistaVale = true;
+  async function permiso() {
+    let p = 'prompt';
+    try { p = (await navigator.permissions.query({ name: 'microphone' })).state; } catch (e) {}
+    const el = $('#oiPermiso', app), b = $('#oiPedir', app);
+    if (p === 'granted') { el.className = 'oi27-permiso ok'; el.textContent = '✅ La web tiene permiso para usar el micrófono.'; b.hidden = true; }
+    else if (p === 'denied') { el.className = 'oi27-permiso mal'; el.textContent = '❌ El micrófono está bloqueado para esta web. Pulsa el candado (o el icono de ajustes) a la izquierda de la dirección → Micrófono → Permitir, y recarga la página.'; b.hidden = true; }
+    else { el.className = 'oi27-permiso'; el.textContent = 'La web aún no tiene permiso para usar el micrófono.'; b.hidden = false; }
+    return p;
+  }
+  async function microfonos() {
+    if (!md || !md.enumerateDevices) return;
+    const sel = $('#oiMic', app), lista = (await md.enumerateDevices()).filter((d) => d.kind === 'audioinput' && d.deviceId !== 'default' && d.deviceId !== 'communications');
+    sel.innerHTML = '<option value="">Predeterminado de Chrome</option>' + lista.map((d, i) => '<option value="' + esc(d.deviceId) + '">' + esc(d.label || 'Micrófono ' + (i + 1)) + '</option>').join('');
+    // el id puede cambiar entre sesiones: si no está, se busca por el nombre
+    const porId = lista.find((d) => d.deviceId === st.mic), porNombre = !porId && st.micNombre ? lista.find((d) => d.label === st.micNombre) : null;
+    sel.value = porId ? st.mic : porNombre ? porNombre.deviceId : '';
+    if (porNombre) { st.mic = porNombre.deviceId; guardar(st); }
+  }
+  const restricciones = () => ({ audio: st.mic ? { deviceId: { exact: st.mic } } : true });
+  async function abrirFlujo() {
+    cerrarFlujo();
+    flujo = await md.getUserMedia(restricciones());
+    return flujo;
+  }
+  function cerrarFlujo() { if (flujo) flujo.getTracks().forEach((t) => t.stop()); flujo = null; pararMedidor(); }
+  // barra que se mueve con la voz, para ver que el micrófono elegido es el bueno
+  function medir(stream) {
+    pararMedidor();
+    try {
+      const ac = new (window.AudioContext || window.webkitAudioContext)(), an = ac.createAnalyser(); an.fftSize = 512;
+      ac.createMediaStreamSource(stream).connect(an);
+      const datos = new Uint8Array(an.fftSize), barra = $('#oiNivel', app);
+      const paso = () => { an.getByteTimeDomainData(datos); let m = 0; for (const v of datos) m = Math.max(m, Math.abs(v - 128)); barra.style.transform = 'scaleX(' + Math.min(1, m / 70).toFixed(3) + ')'; medidor.raf = requestAnimationFrame(paso); };
+      medidor = { ac, raf: requestAnimationFrame(paso) };
+    } catch (e) {}
+  }
+  function pararMedidor() { if (medidor) { cancelAnimationFrame(medidor.raf); try { medidor.ac.close(); } catch (e) {} medidor = null; } const b = $('#oiNivel', app); if (b) b.style.transform = 'scaleX(0)'; clearTimeout(tMed); }
+  $('#oiPedir', app).addEventListener('click', async () => {
+    try { const s2 = await md.getUserMedia({ audio: true }); s2.getTracks().forEach((t) => t.stop()); } catch (e) {}
+    await permiso(); await microfonos();
+  });
+  $('#oiMic', app).addEventListener('change', async (e) => {
+    st.mic = e.target.value; st.micNombre = st.mic ? e.target.selectedOptions[0].textContent : ''; guardar(st);
+    if (escuchando) { parar(); await empezar(); } else probar();
+  });
+  async function probar() {
+    if (escuchando) return;
+    try { medir(await abrirFlujo()); $('#oiMicNota', app).textContent = 'Habla: la barra se mueve con tu voz (8 s).'; tMed = setTimeout(() => { cerrarFlujo(); $('#oiMicNota', app).textContent = notaMic(); }, 8000); }
+    catch (e) { $('#oiMicNota', app).textContent = 'No pude abrir ese micrófono (' + (e.name || 'error') + '). ¿Está conectado y con permiso?'; }
+    permiso(); microfonos();
+  }
+  $('#oiProbar', app).addEventListener('click', probar);
+  const notaMic = () => !st.mic ? 'Usa el micrófono predeterminado de Chrome.'
+    : pistaVale ? 'Escucha con el micrófono elegido. Si la barra se mueve pero ' + bot + ' no te entiende, tu Chrome usa su micrófono predeterminado: escribe chrome://settings/content/microphone en la barra de direcciones y elige allí este mismo micrófono.'
+    : 'Este Chrome no deja elegir el micrófono para el reconocimiento de voz: usa el predeterminado de Chrome. Para cambiarlo, escribe chrome://settings/content/microphone en la barra de direcciones y elige allí este micrófono.';
+  if (md && md.addEventListener) md.addEventListener('devicechange', () => microfonos());
+
+  // ---------- reconocimiento ----------
+  async function empezar() {
     if (!SR) return;
     rec = new SR(); rec.lang = st.lang; rec.continuous = true; rec.interimResults = true; rec.maxAlternatives = 3;
     rec.onresult = (e) => {
@@ -182,27 +250,38 @@ function abrir(caja) {
       if (e.error === 'network') estado('Sin conexión con el servicio de voz: reintento…', 'mal');
     };
     // Chrome corta la escucha cada cierto tiempo: se reanuda sola mientras el botón siga activo
-    rec.onend = () => { if (escuchando) setTimeout(() => { if (escuchando) try { rec.start(); } catch (er) {} }, 250); };
-    try { rec.start(); } catch (e) {}
+    // con un micrófono elegido, se le pasa su pista al reconocimiento (Chrome reciente); si no lo admite, el predeterminado
+    let pista = null;
+    if (st.mic && md) { try { const f = await abrirFlujo(); pista = f.getAudioTracks()[0] || null; medir(f); } catch (e) { pista = null; } }
+    else if (md) { try { medir(await abrirFlujo()); } catch (e) {} }
+    const arrancar = () => {
+      if (pista && pista.readyState === 'live') { try { rec.start(pista); pistaVale = true; return; } catch (e) { pistaVale = false; } }
+      try { rec.start(); } catch (e) {}
+    };
+    rec.onend = () => { if (escuchando) setTimeout(() => { if (escuchando) arrancar(); }, 250); };
+    arrancar();
+    $('#oiMicNota', app).textContent = notaMic();
     escuchando = true; $('#oiBoton', app).textContent = '⏹ Parar de escuchar'; $('#oiBoton', app).classList.remove('pri');
     estado('Escuchando · di «' + llamada() + ', …»', 'on');
   }
   function parar() {
     escuchando = false; atento = 0; try { rec && rec.stop(); } catch (e) {}
+    cerrarFlujo();
     $('#oiBoton', app).textContent = '🎙️ Empezar a escuchar'; $('#oiBoton', app).classList.add('pri'); estado('Apagado', ''); oigo('');
   }
-  $('#oiBoton', app).addEventListener('click', async () => { if (escuchando) return parar(); await contexto(); empezar(); });
+  $('#oiBoton', app).addEventListener('click', async () => { if (escuchando) return parar(); clearTimeout(tMed); await contexto(); await empezar(); permiso(); microfonos(); });
 
   // ---------- opciones ----------
   $('#oiLang', app).value = st.lang; $('#oiSonido', app).checked = !!st.sonido; $('#oiConversa', app).checked = st.conversa !== false;
   $('#oiConversa', app).addEventListener('change', (e) => { st.conversa = e.target.checked; guardar(st); });
-  $('#oiLang', app).addEventListener('change', (e) => { st.lang = e.target.value; guardar(st); if (escuchando) { parar(); empezar(); } });
+  $('#oiLang', app).addEventListener('change', async (e) => { st.lang = e.target.value; guardar(st); if (escuchando) { parar(); await empezar(); } });
   $('#oiSonido', app).addEventListener('change', (e) => { st.sonido = e.target.checked; guardar(st); if (st.sonido) blup(); });
 
   const sop = $('#oiSoporte', app);
   if (SR) { sop.className = 'oi27-soporte ok'; sop.textContent = '✅ Este navegador entiende la voz.'; }
   else { sop.className = 'oi27-soporte mal'; sop.textContent = '❌ Este navegador no tiene reconocimiento de voz. Abre Shark Studio en Chrome o Edge para usar el Oído.'; $('#oiBoton', app).disabled = true; }
-  contexto();
+  contexto(); permiso().then(() => microfonos()); $('#oiMicNota', app).textContent = notaMic();
+  if (!md || !md.getUserMedia) { $('#oiPedir', app).hidden = true; $('#oiProbar', app).disabled = true; }
   // para las pruebas: procesar una frase como si se hubiera oído
   window.kyoOido27 = Object.assign(window.kyoOido27 || {}, { _oir: (t) => procesar([t]) });
 }
