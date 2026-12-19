@@ -134,23 +134,54 @@ function personaje(ctx, pj, area, aj = {}) {
     ctx.drawImage(off, x, y);
   } else ctx.drawImage(im, x, y, w, h);
 }
-// Una fila de día (diseños con ilustración). c = compacta (historia)
+// Una fila de día con directo (diseños con ilustración). c = compacta (historia). El tamaño de las letras crece con el alto de la fila.
 function fila(ctx, d, i, x, y, w, rh, c) {
-  const dia = d.dias[i], on = dia && dia.on, cat = CATS[dia && dia.cat] || CATS.varios, f = fechaDe(d.inicio, i);
-  pegatina(ctx, x, y, w, rh, c ? 24 : 28, c ? .72 : .8, on ? C.abisal2 : 'rgba(17,26,71,.62)');
-  texto(ctx, DIAS_C[i], x + 30, y + rh * .42, '700 ' + (c ? 26 : 28) + 'px "Chakra Petch"', on ? C.bioluz : 'rgba(201,230,242,.5)', { esp: 4 });
-  texto(ctx, String(f.getUTCDate()), x + 30, y + rh * .8, '400 ' + (c ? 38 : 42) + 'px "Cherry Bomb One"', on ? C.perla : 'rgba(245,243,251,.45)', { borde: on ? 10 : 0 });
-  const xh = x + (c ? 122 : 150);
-  if (!on) { texto(ctx, 'Descanso 🫧', xh, y + rh * .6, '700 ' + (c ? 30 : 34) + 'px Fredoka', 'rgba(201,230,242,.6)'); return; }
-  const hs = horas(d.inicio, i, dia.hora);
-  const th = texto(ctx, hs[0].hora, xh, y + rh * .48, '700 ' + (c ? 36 : 44) + 'px Fredoka', C.perla, { borde: 9 });
-  ctx.save(); ctx.font = '700 ' + (c ? 36 : 44) + 'px Fredoka'; const anchoH = ctx.measureText(th).width; ctx.restore();
-  texto(ctx, 'COL', xh + anchoH + 10, y + rh * .48, '700 ' + (c ? 15 : 17) + 'px "Chakra Petch"', C.bioluz, { esp: 2 });
-  texto(ctx, hs.slice(1).map((z) => z.zona + ' ' + z.hora + masUno(z)).join(' · '), xh, y + rh * .8, '600 ' + (c ? 17 : 20) + 'px Fredoka', C.espuma, { max: c ? 236 : 330 });
-  const xd = x + w - 28, maxT = c ? w - (xh - x) - 270 : w - (xh - x) - 380;
-  chip(ctx, cat.n.toUpperCase(), xd, y + (c ? 14 : 16), cat.col, cat.txt, c ? .66 : .8, 'right');
-  texto(ctx, dia.titulo || '', xd, y + rh * (c ? .72 : .7), '700 ' + (c ? 27 : 34) + 'px Fredoka', C.perla, { al: 'right', max: Math.max(160, maxT + (c ? 30 : 0)) });
-  if (dia.nota) texto(ctx, dia.nota, xd, y + rh * .92, '500 ' + (c ? 17 : 20) + 'px "M PLUS Rounded 1c"', C.coralP, { al: 'right', max: Math.max(160, maxT) });
+  const dia = d.dias[i], cat = CATS[dia.cat] || CATS.varios, f = fechaDe(d.inicio, i), k = Math.max(.85, Math.min(1.35, rh / (c ? 118 : 100)));
+  pegatina(ctx, x, y, w, rh, c ? 26 : 30, c ? .75 : .82, C.abisal2);
+  esquinasHud(ctx, x, y, w, rh, .7);
+  const px = (n) => Math.round(n * k);
+  texto(ctx, DIAS_C[i], x + 32, y + rh * .42, '700 ' + px(c ? 26 : 28) + 'px "Chakra Petch"', C.bioluz, { esp: 4 });
+  texto(ctx, String(f.getUTCDate()), x + 32, y + rh * .42 + px(c ? 42 : 46), '400 ' + px(c ? 38 : 42) + 'px "Cherry Bomb One"', C.perla, { borde: 10 });
+  const xh = x + (c ? 122 : 150) * Math.min(k, 1.15), hs = horas(d.inicio, i, dia.hora), fH = '700 ' + px(c ? 36 : 46) + 'px Fredoka', xd = x + w - 30;
+  const kc = (c ? .7 : .82) * Math.min(k, 1.2);
+  if (c) {
+    // historia (fila estrecha): categoría arriba a la derecha; tres líneas: hora, otras zonas y juego (con la nota a la derecha)
+    chip(ctx, cat.n.toUpperCase(), xd, y + rh * .1, cat.col, cat.txt, kc, 'right');
+    const th = texto(ctx, hs[0].hora, xh, y + rh * .38, fH, C.perla, { borde: 9 });
+    ctx.save(); ctx.font = fH; const anchoH = ctx.measureText(th).width; ctx.restore();
+    texto(ctx, 'COL', xh + anchoH + 10, y + rh * .38, '700 ' + px(15) + 'px "Chakra Petch"', C.bioluz, { esp: 2 });
+    texto(ctx, hs.slice(1).map((z) => z.zona + ' ' + z.hora + masUno(z)).join(' · '), xh, y + rh * .58, '600 ' + px(17) + 'px Fredoka', C.espuma, { max: xd - xh });
+    let anchoN = 0;
+    if (dia.nota) { const fN = '500 ' + px(17) + 'px "M PLUS Rounded 1c"', n = texto(ctx, dia.nota, xd, y + rh * .86, fN, C.coralP, { al: 'right', max: 200 }); ctx.save(); ctx.font = fN; anchoN = ctx.measureText(n).width + 16; ctx.restore(); }
+    texto(ctx, dia.titulo || '', xh, y + rh * .86, '700 ' + px(28) + 'px Fredoka', C.perla, { max: xd - xh - anchoN });
+    return;
+  }
+  const th = texto(ctx, hs[0].hora, xh, y + rh * .5, fH, C.perla, { borde: 9 });
+  ctx.save(); ctx.font = fH; const anchoH = ctx.measureText(th).width; ctx.restore();
+  texto(ctx, 'COL', xh + anchoH + 10, y + rh * .5, '700 ' + px(17) + 'px "Chakra Petch"', C.bioluz, { esp: 2 });
+  texto(ctx, hs.slice(1).map((z) => z.zona + ' ' + z.hora + masUno(z)).join(' · '), xh, y + rh * .5 + px(34), '600 ' + px(20) + 'px Fredoka', C.espuma, { max: 340 * k });
+  const maxT = Math.max(160, w - (xh - x) - 380 * Math.min(k, 1.1));
+  // a la derecha, de arriba abajo: categoría, juego y nota (si hay nota, todo sube un poco para que quepa)
+  const conNota = !!dia.nota;
+  chip(ctx, cat.n.toUpperCase(), xd, y + rh * (conNota ? .1 : .16), cat.col, cat.txt, kc, 'right');
+  texto(ctx, dia.titulo || '', xd, y + rh * (conNota ? .62 : .72), '700 ' + px(36) + 'px Fredoka', C.perla, { al: 'right', max: maxT });
+  if (conNota) texto(ctx, dia.nota, xd, y + rh * .87, '500 ' + px(20) + 'px "M PLUS Rounded 1c"', C.coralP, { al: 'right', max: maxT });
+}
+// Una tarjetita de descanso (una sola línea)
+function filaDescanso(ctx, d, i, x, y, w, rr, c) {
+  const f = fechaDe(d.inicio, i);
+  pegatina(ctx, x, y, w, rr, rr / 2.4, .62, 'rgba(17,26,71,.62)');
+  const yb = y + rr / 2;
+  texto(ctx, DIAS_C[i] + ' ' + f.getUTCDate(), x + 30, yb, '700 ' + (c ? 22 : 24) + 'px "Chakra Petch"', 'rgba(201,230,242,.6)', { esp: 3, base: 'middle' });
+  texto(ctx, 'Descanso 🫧', x + (c ? 150 : 170), yb, '700 ' + (c ? 24 : 26) + 'px Fredoka', 'rgba(201,230,242,.62)', { base: 'middle' });
+}
+// Reparte el alto: los días de descanso en tarjetitas fijas y el resto para los días con directo. Devuelve dónde termina.
+function filas(ctx, d, x, y0, w, alto, c) {
+  const on = d.dias.map((x) => !!(x && x.on)), n = on.filter(Boolean).length, gap = c ? 14 : 12, rr = c ? 62 : 56;
+  const rh = n ? Math.min(c ? 190 : 160, (alto - (7 - n) * rr - 6 * gap) / n) : 0;
+  let y = y0;
+  on.forEach((v, i) => { if (v) { fila(ctx, d, i, x, y, w, rh, c); y += rh; } else { filaDescanso(ctx, d, i, x, y, w, rr, c); y += rr; } y += gap; });
+  return y - gap;
 }
 const masUno = (z) => z.dia > 0 ? ' (+1)' : z.dia < 0 ? ' (−1)' : '';
 
@@ -163,8 +194,7 @@ function horizontalPj(ctx, d, im) {
   texto(ctx, 'Horario semanal', 290, 136, '400 88px "Cherry Bomb One"', C.perla, { borde: 22, sombra: 10 });
   const cw = chip(ctx, rangoSemana(d.inicio).toUpperCase(), 296, 166, C.bioluz, C.abisal, 1.05);
   texto(ctx, 'twitch.tv/kyosumivt', 296 + cw + 24, 196, '700 28px Fredoka', C.perla);
-  const x = 60, w = 1180, y0 = 258, rh = 98, gap = 12;
-  d.dias.forEach((_, i) => fila(ctx, d, i, x, y0 + i * (rh + gap), w, rh, false));
+  filas(ctx, d, 60, 262, 1180, 790, false);
 }
 function historiaPj(ctx, d, im) {
   const W = 1080, H = 1920;
@@ -174,9 +204,8 @@ function historiaPj(ctx, d, im) {
   if (im.logo) ctx.drawImage(im.logo, W / 2 - 110, 160, 220, 220 * im.logo.height / im.logo.width);
   texto(ctx, 'Horario semanal', W / 2, 440, '400 88px "Cherry Bomb One"', C.perla, { al: 'center', borde: 22, sombra: 10 });
   chip(ctx, rangoSemana(d.inicio).toUpperCase(), W / 2, 470, C.bioluz, C.abisal, 1.05, 'center');
-  const x = 46, w = 690, y0 = 560, rh = 118, gap = 14;
-  d.dias.forEach((_, i) => fila(ctx, d, i, x, y0 + i * (rh + gap), w, rh, true));
-  texto(ctx, 'twitch.tv/kyosumivt', x + 10, y0 + 7 * (rh + gap) + 34, '700 32px Fredoka', C.perla, { borde: 8 });
+  const fin = filas(ctx, d, 46, 560, 690, 900, true);
+  texto(ctx, 'twitch.tv/kyosumivt', 56, fin + 52, '700 32px Fredoka', C.perla, { borde: 8 });
 }
 function horizontal(ctx, d, im) {
   const W = 1920, H = 1080, k = 1;
@@ -186,27 +215,37 @@ function horizontal(ctx, d, im) {
   chip(ctx, rangoSemana(d.inicio).toUpperCase(), 346, 182, C.bioluz, C.abisal, 1.1);
   texto(ctx, 'Hora de Colombia · debajo, España y México', W - 80, 120, '500 24px "M PLUS Rounded 1c"', C.espuma, { al: 'right' });
   texto(ctx, 'twitch.tv/kyosumivt', W - 80, 160, '700 30px Fredoka', C.perla, { al: 'right' });
-  const x0 = 70, gap = 22, cw = (W - x0 * 2 - gap * 6) / 7, y = 300, ch = 610;
+  const x0 = 70, gap = 20, y = 300, ch = 610, on = d.dias.map((x) => !!(x && x.on)), n = on.filter(Boolean).length, rw = 128;
+  const cw = n ? Math.min(420, (W - x0 * 2 - gap * 6 - (7 - n) * rw) / n) : 0;
+  let x = x0 + Math.max(0, (W - x0 * 2 - gap * 6 - (7 - n) * rw - n * cw) / 2);
   d.dias.forEach((dia, i) => {
-    const x = x0 + i * (cw + gap), on = dia && dia.on, cat = CATS[dia && dia.cat] || CATS.varios, f = fechaDe(d.inicio, i);
-    pegatina(ctx, x, y, cw, ch, 30, .9, on ? C.abisal2 : 'rgba(17,26,71,.55)');
-    if (on) esquinasHud(ctx, x, y, cw, ch, .9);
-    texto(ctx, DIAS_C[i], x + cw / 2, y + 62, '700 30px "Chakra Petch"', on ? C.bioluz : 'rgba(201,230,242,.5)', { al: 'center', esp: 5 });
-    texto(ctx, String(f.getUTCDate()), x + cw / 2, y + 140, '400 66px "Cherry Bomb One"', on ? C.perla : 'rgba(245,243,251,.45)', { al: 'center', borde: on ? 14 : 0 });
-    if (!on) { texto(ctx, 'Descanso', x + cw / 2, y + 330, '700 32px Fredoka', 'rgba(201,230,242,.6)', { al: 'center' }); texto(ctx, '🫧', x + cw / 2, y + 390, '40px sans-serif', C.perla, { al: 'center' }); return; }
+    const f = fechaDe(d.inicio, i);
+    if (!on[i]) {
+      // día de descanso: columna estrecha
+      pegatina(ctx, x, y + 40, rw, ch - 80, 28, .8, 'rgba(17,26,71,.55)');
+      texto(ctx, DIAS_C[i], x + rw / 2, y + 108, '700 26px "Chakra Petch"', 'rgba(201,230,242,.5)', { al: 'center', esp: 4 });
+      texto(ctx, String(f.getUTCDate()), x + rw / 2, y + 168, '400 50px "Cherry Bomb One"', 'rgba(245,243,251,.45)', { al: 'center' });
+      ctx.save(); ctx.translate(x + rw / 2 + 9, y + ch / 2 + 40); ctx.rotate(-Math.PI / 2);
+      texto(ctx, 'Descanso 🫧', 0, 0, '700 30px Fredoka', 'rgba(201,230,242,.6)', { al: 'center' }); ctx.restore();
+      x += rw + gap; return;
+    }
+    const cat = CATS[dia.cat] || CATS.varios, k = Math.min(1.25, cw / 240);
+    pegatina(ctx, x, y, cw, ch, 30, .9, C.abisal2); esquinasHud(ctx, x, y, cw, ch, .9);
+    texto(ctx, DIAS_C[i], x + cw / 2, y + 62, '700 30px "Chakra Petch"', C.bioluz, { al: 'center', esp: 5 });
+    texto(ctx, String(f.getUTCDate()), x + cw / 2, y + 140, '400 66px "Cherry Bomb One"', C.perla, { al: 'center', borde: 14 });
     const hs = horas(d.inicio, i, dia.hora);
-    const tam = ajustar(ctx, hs[0].hora, (n) => '700 ' + n + 'px Fredoka', 50, cw - 30);
-    texto(ctx, hs[0].hora, x + cw / 2, y + 222, '700 ' + tam + 'px Fredoka', C.perla, { al: 'center', borde: 10 });
-    chip(ctx, cat.n.toUpperCase(), x + cw / 2, y + 252, cat.col, cat.txt, .9, 'center');
-    // título del juego en dos líneas como mucho
-    const lineas = partir(ctx, dia.titulo || '', '700 30px Fredoka', cw - 34, 2);
-    lineas.forEach((l, j) => texto(ctx, l, x + cw / 2, y + 340 + j * 36, '700 30px Fredoka', C.perla, { al: 'center' }));
-    if (dia.nota) texto(ctx, dia.nota, x + cw / 2, y + 418, '500 22px "M PLUS Rounded 1c"', C.coralP, { al: 'center', max: cw - 30 });
+    const tam = ajustar(ctx, hs[0].hora, (q) => '700 ' + q + 'px Fredoka', Math.round(54 * k), cw - 30);
+    texto(ctx, hs[0].hora, x + cw / 2, y + 226, '700 ' + tam + 'px Fredoka', C.perla, { al: 'center', borde: 10 });
+    chip(ctx, cat.n.toUpperCase(), x + cw / 2, y + 256, cat.col, cat.txt, .95, 'center');
+    const ft = Math.round(32 * Math.min(k, 1.15)), lineas = partir(ctx, dia.titulo || '', '700 ' + ft + 'px Fredoka', cw - 36, 2);
+    lineas.forEach((l, j) => texto(ctx, l, x + cw / 2, y + 346 + j * (ft + 6), '700 ' + ft + 'px Fredoka', C.perla, { al: 'center' }));
+    if (dia.nota) texto(ctx, dia.nota, x + cw / 2, y + 430, '500 23px "M PLUS Rounded 1c"', C.coralP, { al: 'center', max: cw - 30 });
     ctx.save(); ctx.strokeStyle = 'rgba(111,227,240,.25)'; ctx.setLineDash([8, 8]); ctx.beginPath(); ctx.moveTo(x + 24, y + 470); ctx.lineTo(x + cw - 24, y + 470); ctx.stroke(); ctx.restore();
     hs.slice(1).forEach((z, j) => {
-      texto(ctx, z.zona, x + 26, y + 512 + j * 40, '700 18px "Chakra Petch"', C.bioluz, { esp: 3 });
-      texto(ctx, z.hora + masUno(z), x + cw - 24, y + 512 + j * 40, '600 22px Fredoka', C.espuma, { al: 'right' });
+      texto(ctx, z.zona, x + 26, y + 514 + j * 42, '700 19px "Chakra Petch"', C.bioluz, { esp: 3 });
+      texto(ctx, z.hora + masUno(z), x + cw - 24, y + 514 + j * 42, '600 24px Fredoka', C.espuma, { al: 'right' });
     });
+    x += cw + gap;
   });
   corales(ctx, W, H, 1);
 }
