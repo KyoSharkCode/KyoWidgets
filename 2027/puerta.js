@@ -42,10 +42,12 @@
     $('#puerta').hidden = false;
   }
 
-  function entrar() {
+  // d: la respuesta de la comprobación (por dónde se entró…); Ajustes → Acceso la muestra
+  function entrar(d) {
+    window.kyoDentro = d || {};
     $('#puerta').hidden = true;
     $('#contenido').hidden = false;
-    document.dispatchEvent(new CustomEvent('kyo:dentro'));
+    document.dispatchEvent(new CustomEvent('kyo:dentro', { detail: window.kyoDentro }));
   }
 
   async function iniciar() {
@@ -61,7 +63,7 @@
     // 1) Con sesión de Google (se renueva sola si hace falta)
     if (A.haySesion() && await A.token()) {
       const r = await verificar('');
-      if (r.ok) return entrar();
+      if (r.ok) return entrar(r.d);
       if (r.d.error === 'no_permitido' || r.d.error === 'sesion') await A.salir();
       return mostrarPuerta(r.d, ERR[r.d.error] || 'No se pudo comprobar el acceso.');
     }
@@ -70,7 +72,7 @@
     try { guardado = localStorage.getItem('kyo_codigo'); } catch (e) {}
     if (guardado) {
       const r = await verificar(guardado);
-      if (r.ok) return entrar();
+      if (r.ok) return entrar(r.d);
     }
     // 3) Sin sesión: se pregunta qué puertas hay (lectura pública, no cuenta como intento)
     let info = {};

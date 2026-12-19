@@ -6,13 +6,13 @@
 <title>Shark Studio</title>
 <meta name="robots" content="noindex">
 <link rel="icon" type="image/svg+xml" href="marca/logo/kyosumi-isotipo-color.svg">
-<link rel="stylesheet" href="marca/coral-stream.css?v=2027.17">
-<link rel="stylesheet" href="modulos.css?v=2027.17">
-<script src="../config.js?v=2027.17"></script>
-<script src="../acceso.js?v=2027.17"></script>
-<script src="puerta.js?v=2027.17"></script>
-<script src="../overlays/sondeo.js?v=2027.17"></script>
-<script src="../overlays/iconos-contador.js?v=2027.17"></script>
+<link rel="stylesheet" href="marca/coral-stream.css?v=2027.18">
+<link rel="stylesheet" href="modulos.css?v=2027.18">
+<script src="../config.js?v=2027.18"></script>
+<script src="../acceso.js?v=2027.18"></script>
+<script src="puerta.js?v=2027.18"></script>
+<script src="../overlays/sondeo.js?v=2027.18"></script>
+<script src="../overlays/iconos-contador.js?v=2027.18"></script>
 <style>
 /* Panel de la temporada 2027: menú lateral con las secciones y, a la derecha, la sección abierta.
    Lo nuevo se construye aquí y el 11 de enero pasa a ser el Estudio principal. */
@@ -404,6 +404,26 @@ footer{font-family:var(--cs-f-hud);font-size:12px;letter-spacing:.06em;color:#7f
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 
 /* Paneles de Twitch 2027 (2027/paneles-2027.js) */
+/* Ajustes 2027 */
+.aj27-lista{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:18px;align-items:start}
+.aj27-col{display:grid;gap:18px;min-width:0}
+.aj27{display:grid;gap:10px;padding:18px;border-radius:20px;background:rgba(10,16,48,.6);border:2px solid rgba(111,227,240,.18);min-width:0}
+.aj27 h2{margin:0;font:400 26px var(--cs-f-titulo);color:var(--cs-perla);-webkit-text-stroke:5px var(--cs-abisal);paint-order:stroke fill}
+.aj27 .nota{margin:0}
+.aj27 code{font-family:var(--cs-f-hud);background:var(--cs-abisal);border-radius:6px;padding:1px 6px;color:var(--cs-bioluz)}
+.aj27-estado{display:flex;align-items:center;gap:8px;margin:0;font:700 15px var(--cs-f-nombre);color:#c9cfee}
+.aj27-estado i{width:11px;height:11px;border-radius:50%;background:#7c86b8;box-shadow:0 0 0 3px rgba(124,134,184,.2)}
+.aj27-estado.ok{color:var(--cs-menta)}.aj27-estado.ok i{background:var(--cs-menta);box-shadow:0 0 0 3px rgba(94,242,184,.22)}
+.aj27-estado.bad{color:var(--cs-coral-pastel)}.aj27-estado.bad i{background:var(--cs-coral);box-shadow:0 0 0 3px rgba(255,111,97,.22)}
+.aj27-extra,.aj27-confirma{display:grid;gap:10px;padding:12px;border-radius:14px;background:rgba(10,16,48,.7);border:1px dashed rgba(111,227,240,.25)}
+.aj27-campo{display:grid;gap:4px;font-family:var(--cs-f-hud);font-weight:600;font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:#9aa6d6}
+.aj27-campo input{font:600 14px var(--cs-f-nombre);letter-spacing:0;text-transform:none;color:var(--cs-perla);background:var(--cs-abisal);border:1px solid rgba(111,227,240,.25);border-radius:10px;padding:8px 10px;min-width:0}
+.aj27-check{display:flex;align-items:center;gap:8px;font:600 13.5px var(--cs-f-nombre);color:#c9cfee;cursor:pointer}
+.aj27-check input{accent-color:var(--cs-bioluz)}
+#ajustesApp .acciones{display:flex;flex-wrap:wrap;gap:8px}
+#ajustesApp .btn{font:700 14px var(--cs-f-nombre);border-radius:999px;padding:8px 14px;cursor:pointer;border:1px solid rgba(111,227,240,.3);background:transparent;color:var(--cs-espuma)}
+#ajustesApp .btn.pri{background:var(--cs-coral);border-color:var(--cs-coral);color:var(--cs-abisal)}
+#ajustesApp .btn:disabled{opacity:.6;cursor:progress}
 /* Imágenes 2027 */
 .img27-tam{display:grid;gap:8px;margin-bottom:18px}
 .img27-tam>span,.img27-op>span{font-family:var(--cs-f-hud);font-weight:600;font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:#9aa6d6}
@@ -567,12 +587,14 @@ footer{text-align:center;padding-bottom:10px}
       <a href="#paneles"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="6" rx="2.5"/><rect x="3" y="14" width="18" height="6" rx="2.5"/></svg>Paneles de Twitch</a>
       <a href="#prensa"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>Kit de prensa</a>
       <a href="#marca"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c5 0 9 3.6 9 8 0 2.5-2 4-4.5 4H15a2 2 0 0 0-1.5 3.3A2 2 0 0 1 12 21a9 9 0 0 1 0-18z"/><circle cx="7.5" cy="11" r="1"/><circle cx="11" cy="7.5" r="1"/><circle cx="16" cy="9" r="1"/></svg>Marca</a>
+      <span class="navgrupo">Ajustes</span>
+      <a href="#ajustes"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></svg>Conexiones y copia</a>
     </nav>
     <div class="superficie" aria-hidden="true">
       <svg class="aleta" viewBox="0 0 40 34"><path d="M2 33C6 16 16 4 36 1c-6 9-7 20-3 32z" fill="#2B2F7A" stroke="#0A1030" stroke-width="5" stroke-linejoin="round"/><path d="M2 33C6 16 16 4 36 1c-6 9-7 20-3 32z" fill="#3A7BD5" stroke="#F5F3FB" stroke-width="2" stroke-linejoin="round"/></svg>
       <svg viewBox="0 0 440 30" preserveAspectRatio="none"><defs><linearGradient id="aguaLado" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6FE3F0"/><stop offset="1" stop-color="#3A7BD5"/></linearGradient></defs><path d="M0 12 Q27.5 4 55 12 T110 12 T165 12 T220 12 T275 12 T330 12 T385 12 T440 12 V30 H0Z" fill="url(#aguaLado)" stroke="#0A1030" stroke-width="5"/><path d="M0 12 Q27.5 4 55 12 T110 12 T165 12 T220 12 T275 12 T330 12 T385 12 T440 12" fill="none" stroke="#F5F3FB" stroke-width="2.5"/></svg>
     </div>
-    <a class="volver" href="../" title="Imágenes y conexiones siguen allí por ahora">← Estudio 2026</a>
+    <a class="volver" href="../" title="El Estudio 2026 sigue disponible">← Estudio 2026</a>
   </aside>
 
   <main class="vista">
@@ -602,7 +624,7 @@ footer{text-align:center;padding-bottom:10px}
             <a class="atajo" href="#marca"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c5 0 9 3.6 9 8 0 2.5-2 4-4.5 4H15a2 2 0 0 0-1.5 3.3A2 2 0 0 1 12 21a9 9 0 0 1 0-18z"/><circle cx="7.5" cy="11" r="1"/><circle cx="11" cy="7.5" r="1"/><circle cx="16" cy="9" r="1"/></svg><b>Marca</b><span>Logos, colores y fuentes</span></a>
             <a class="atajo" href="#aletabot"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 15c3-1 5-6 9-9 0 4 2 7 6 8-2 2-6 3-9 3-2 0-4-.6-6-2z"/></svg><b>AletaBot</b><span>Comandos, sorteo, encuesta y predicción</span></a>
             <a class="atajo" href="#ia"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4a3 3 0 0 0-3 3 3 3 0 0 0-2 5 3 3 0 0 0 2 5 3 3 0 0 0 6 1V5a2 2 0 0 0-3-1zM15 4a3 3 0 0 1 3 3 3 3 0 0 1 2 5 3 3 0 0 1-2 5 3 3 0 0 1-6 1"/></svg><b>IA</b><span>Personalidad, viewers y vínculo</span></a>
-            <a class="atajo" href="../"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg><b>Estudio 2026</b><span>Anuncios, imágenes, músicas, paneles, prensa y conexiones</span></a>
+            <a class="atajo" href="#ajustes"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></svg><b>Conexiones y copia</b><span>Spotify, bot, canal y copia de seguridad</span></a>
           </div>
         </div>
       </div>
@@ -825,16 +847,26 @@ footer{text-align:center;padding-bottom:10px}
       </section>
     </section>
 
+    <!-- AJUSTES · CONEXIONES Y COPIA -->
+    <section data-vista="ajustes" id="v-ajustes" aria-labelledby="h-ajustes" hidden>
+      <header class="vhead">
+        <span class="eyebrow">Ajustes</span>
+        <h1 id="h-ajustes" tabindex="-1">Conexiones y copia</h1>
+        <p>Las cuentas que usan tus widgets y tu bot, la copia de seguridad de este navegador y tu acceso. Son las mismas conexiones del Estudio 2026: si ya estaban conectadas allí, aquí también.</p>
+      </header>
+      <div class="aj27-lista" id="ajustesApp"><p class="nota">Cargando…</p></div>
+    </section>
+
     <footer>SHARK STUDIO · TEMPORADA 2027 · EN CONSTRUCCIÓN</footer>
   </main>
 </div>
 <div id="aviso" role="status" hidden></div>
 <!-- ?v=: súbelo al cambiar los scripts o estilos del panel, para que el navegador no use los de la caché -->
-<script src="perfiles.js?v=2027.17"></script>
-<script src="miniaturas.js?v=2027.17"></script>
-<script src="escenas.js?v=2027.17"></script>
-<script src="widgets.js?v=2027.17"></script>
-<script src="panel.js?v=2027.17"></script>
-<script src="ambiente.js?v=2027.17"></script>
+<script src="perfiles.js?v=2027.18"></script>
+<script src="miniaturas.js?v=2027.18"></script>
+<script src="escenas.js?v=2027.18"></script>
+<script src="widgets.js?v=2027.18"></script>
+<script src="panel.js?v=2027.18"></script>
+<script src="ambiente.js?v=2027.18"></script>
 </body>
 </html>
