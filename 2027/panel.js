@@ -49,13 +49,14 @@
     ['Perla', '#F5F3FB', 'Texto principal y borde pegatina'], ['Coral', '#FF6F61', 'Lo importante (5% como máximo)'], ['Coral Pastel', '#FFB4A8', 'Coral suave'],
     ['Menta Byte', '#5EF2B8', 'Datos de juego, progreso y mods'], ['Oro Premio', '#F4C542', 'VIP, metas cumplidas y combos']
   ];
-  const VISTAS = ['inicio', 'aletabot', 'ia', 'contadores', 'meta', 'perfiles', 'videos', 'escenas', 'widgets', 'anuncios', 'animaciones', 'musicas', 'imagenes', 'paneles', 'prensa', 'marca'];
+  const VISTAS = ['inicio', 'aletabot', 'ia', 'contadores', 'meta', 'perfiles', 'videos', 'escenas', 'widgets', 'anuncios', 'animaciones', 'musicas', 'imagenes', 'paneles', 'prensa', 'marca', 'ajustes'];
   // Las herramientas de "En directo" son las mismas piezas del Estudio 2026 (bot.js, ia.js…): se cargan al abrirlas
-  const V = '2027.17';
+  const V = '2027.18';
   const MODULOS = { aletabot: ['../bot.js', 'kyoBot', 'botApp'], ia: ['../ia.js', 'kyoIA', 'iaApp'], contadores: ['../contadores.js', 'kyoContadores', 'ctApp'], meta: ['../meta.js', 'kyoMeta', 'mtApp'],
     // herramientas del Estudio 2026 que se usan igual en 2027 (el 4.º dato es la función que las abre, si no es «abrir»)
     anuncios: ['../overlays.js', 'kyoOverlays', 'anunciosApp', 'abrirAnuncios'], musicas: ['../animaciones.js', 'kyoAnim', 'musicaApp', 'abrirMusica'], prensa: ['../prensa.js', 'kyoPrensa', 'prensaApp'],
-    paneles: ['./paneles-2027.js', 'kyoPaneles27', 'panelesApp'], imagenes: ['./imagenes-2027.js', 'kyoImagenes27', 'imagenesApp'] };
+    paneles: ['./paneles-2027.js', 'kyoPaneles27', 'panelesApp'], imagenes: ['./imagenes-2027.js', 'kyoImagenes27', 'imagenesApp'],
+    ajustes: ['./ajustes-2027.js', 'kyoAjustes27', 'ajustesApp'] };
   // Enlaces de OBS de Contadores y Meta: los widgets 2027 (en 2026 los arma su propia vista previa)
   window.kyoWidgetUrl = (id, extra) => {
     const base = new URL('../overlays/', location.href);
@@ -158,6 +159,9 @@
   const abiertas = {};
   function ir() {
     let v = location.hash.slice(1);
+    // vuelta de Spotify o Twitch tras conectar (#spotify=ok, #bot=error-…, #canal=ok): se avisa en Ajustes
+    const vuelta = /^(spotify|bot|canal)=(.*)$/.exec(v);
+    if (vuelta) { window.kyoVuelta = { que: vuelta[1], estado: decodeURIComponent(vuelta[2]) }; v = 'ajustes'; history.replaceState(null, '', location.pathname + location.search + '#ajustes'); }
     if (!VISTAS.includes(v)) v = 'inicio';
     $$('[data-vista]').forEach((s) => { s.hidden = s.dataset.vista !== v; });
     $$('.nav a').forEach((a) => { if (a.getAttribute('href') === '#' + v) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
