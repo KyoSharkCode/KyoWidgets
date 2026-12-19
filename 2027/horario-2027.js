@@ -19,6 +19,15 @@ export const CATS = {
   multi: { n: 'Multijugador', col: C.bioluz, txt: C.abisal },
   varios: { n: 'Varios', col: C.perla, txt: C.abisal }
 };
+// Ilustraciones de serie (también se puede subir una propia desde el editor). cortada: la render 3D termina en recto
+// por arriba; si ese borde queda a la vista, se funde con el fondo.
+export const PERSONAJES = {
+  piruleta: { n: 'Dibujo · piruleta', src: 'marca/personaje/kyo-piruleta.webp' },
+  chibi: { n: 'Chibi palomitas', src: 'marca/personaje/kyo-chibi-palomitas.webp' },
+  banner: { n: '3D · para banner', src: 'marca/personaje/kyo-3d-banner.webp', cortada: true },
+  guino: { n: '3D · guiño', src: 'marca/personaje/kyo-3d-guino.webp', cortada: true },
+  sonrisa: { n: '3D · sonrisa', src: 'marca/personaje/kyo-3d-sonrisa.webp', cortada: true }
+};
 export const ZONAS = [['America/Bogota', 'COL'], ['Europe/Madrid', 'ESP'], ['America/Mexico_City', 'MÉX']];
 const DIAS = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'];
 const DIAS_C = ['LUN', 'MAR', 'MIÉ', 'JUE', 'VIE', 'SÁB', 'DOM'];
@@ -110,9 +119,65 @@ function corales(ctx, W, H, k) {
     for (let i = 0; i < len; i++) { ctx.fillRect(x0, H - P - i * P, P, P); if (r() < .3) { const d = r() < .5 ? -1 : 1; for (let j = 1; j <= 2; j++) ctx.fillRect(x0 + d * j * P, H - P - i * P - j * P, P, P); } }
   }
 }
+// La ilustración, apoyada en el borde de abajo de «area» (x, y, w, h). aj: {zoom, dx, dy} del editor (dx y dy de −1 a 1).
+function personaje(ctx, pj, area, aj = {}) {
+  if (!pj || !pj.img) return;
+  const im = pj.img, z = Math.max(.5, Math.min(2, Number(aj.zoom) || 1));
+  const h = area.h * z, w = h * im.width / im.height;
+  const x = area.x + area.w / 2 - w / 2 + (Number(aj.dx) || 0) * area.w * .5, y = area.y + area.h - h + (Number(aj.dy) || 0) * area.h * .5;
+  if (pj.cortada && y > -2) {
+    // el borde recto de arriba se funde (como en las escenas): se dibuja aparte y se le aplica un degradado
+    const off = document.createElement('canvas'); off.width = Math.ceil(w); off.height = Math.ceil(h);
+    const o = off.getContext('2d'); o.drawImage(im, 0, 0, w, h);
+    const g = o.createLinearGradient(0, 0, 0, h * .14); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, '#000');
+    o.globalCompositeOperation = 'destination-in'; o.fillStyle = g; o.fillRect(0, 0, w, h);
+    ctx.drawImage(off, x, y);
+  } else ctx.drawImage(im, x, y, w, h);
+}
+// Una fila de día (diseños con ilustración). c = compacta (historia)
+function fila(ctx, d, i, x, y, w, rh, c) {
+  const dia = d.dias[i], on = dia && dia.on, cat = CATS[dia && dia.cat] || CATS.varios, f = fechaDe(d.inicio, i);
+  pegatina(ctx, x, y, w, rh, c ? 24 : 28, c ? .72 : .8, on ? C.abisal2 : 'rgba(17,26,71,.62)');
+  texto(ctx, DIAS_C[i], x + 30, y + rh * .42, '700 ' + (c ? 26 : 28) + 'px "Chakra Petch"', on ? C.bioluz : 'rgba(201,230,242,.5)', { esp: 4 });
+  texto(ctx, String(f.getUTCDate()), x + 30, y + rh * .8, '400 ' + (c ? 38 : 42) + 'px "Cherry Bomb One"', on ? C.perla : 'rgba(245,243,251,.45)', { borde: on ? 10 : 0 });
+  const xh = x + (c ? 122 : 150);
+  if (!on) { texto(ctx, 'Descanso 🫧', xh, y + rh * .6, '700 ' + (c ? 30 : 34) + 'px Fredoka', 'rgba(201,230,242,.6)'); return; }
+  const hs = horas(d.inicio, i, dia.hora);
+  const th = texto(ctx, hs[0].hora, xh, y + rh * .48, '700 ' + (c ? 36 : 44) + 'px Fredoka', C.perla, { borde: 9 });
+  ctx.save(); ctx.font = '700 ' + (c ? 36 : 44) + 'px Fredoka'; const anchoH = ctx.measureText(th).width; ctx.restore();
+  texto(ctx, 'COL', xh + anchoH + 10, y + rh * .48, '700 ' + (c ? 15 : 17) + 'px "Chakra Petch"', C.bioluz, { esp: 2 });
+  texto(ctx, hs.slice(1).map((z) => z.zona + ' ' + z.hora + masUno(z)).join(' · '), xh, y + rh * .8, '600 ' + (c ? 17 : 20) + 'px Fredoka', C.espuma, { max: c ? 236 : 330 });
+  const xd = x + w - 28, maxT = c ? w - (xh - x) - 270 : w - (xh - x) - 380;
+  chip(ctx, cat.n.toUpperCase(), xd, y + (c ? 14 : 16), cat.col, cat.txt, c ? .66 : .8, 'right');
+  texto(ctx, dia.titulo || '', xd, y + rh * (c ? .72 : .7), '700 ' + (c ? 27 : 34) + 'px Fredoka', C.perla, { al: 'right', max: Math.max(160, maxT + (c ? 30 : 0)) });
+  if (dia.nota) texto(ctx, dia.nota, xd, y + rh * .92, '500 ' + (c ? 17 : 20) + 'px "M PLUS Rounded 1c"', C.coralP, { al: 'right', max: Math.max(160, maxT) });
+}
 const masUno = (z) => z.dia > 0 ? ' (+1)' : z.dia < 0 ? ' (−1)' : '';
 
 // ---------- formatos ----------
+function horizontalPj(ctx, d, im) {
+  const W = 1920, H = 1080;
+  fondo(ctx, W, H); corales(ctx, W, H, 1);
+  personaje(ctx, im.pj, { x: 1220, y: 40, w: 700, h: 1040 }, d.pj);
+  if (im.logo) ctx.drawImage(im.logo, 60, 34, 200, 200 * im.logo.height / im.logo.width);
+  texto(ctx, 'Horario semanal', 290, 136, '400 88px "Cherry Bomb One"', C.perla, { borde: 22, sombra: 10 });
+  const cw = chip(ctx, rangoSemana(d.inicio).toUpperCase(), 296, 166, C.bioluz, C.abisal, 1.05);
+  texto(ctx, 'twitch.tv/kyosumivt', 296 + cw + 24, 196, '700 28px Fredoka', C.perla);
+  const x = 60, w = 1180, y0 = 258, rh = 98, gap = 12;
+  d.dias.forEach((_, i) => fila(ctx, d, i, x, y0 + i * (rh + gap), w, rh, false));
+}
+function historiaPj(ctx, d, im) {
+  const W = 1080, H = 1920;
+  fondo(ctx, W, H); corales(ctx, W, H, 1);
+  // la ilustración a la derecha, desde abajo (el ~20 % de abajo lo tapa la app: ahí solo ella y el fondo)
+  personaje(ctx, im.pj, { x: 700, y: 700, w: 500, h: 1220 }, d.pj);
+  if (im.logo) ctx.drawImage(im.logo, W / 2 - 110, 160, 220, 220 * im.logo.height / im.logo.width);
+  texto(ctx, 'Horario semanal', W / 2, 440, '400 88px "Cherry Bomb One"', C.perla, { al: 'center', borde: 22, sombra: 10 });
+  chip(ctx, rangoSemana(d.inicio).toUpperCase(), W / 2, 470, C.bioluz, C.abisal, 1.05, 'center');
+  const x = 46, w = 690, y0 = 560, rh = 118, gap = 14;
+  d.dias.forEach((_, i) => fila(ctx, d, i, x, y0 + i * (rh + gap), w, rh, true));
+  texto(ctx, 'twitch.tv/kyosumivt', x + 10, y0 + 7 * (rh + gap) + 34, '700 32px Fredoka', C.perla, { borde: 8 });
+}
 function horizontal(ctx, d, im) {
   const W = 1920, H = 1080, k = 1;
   fondo(ctx, W, H);
@@ -205,13 +270,22 @@ function partir(ctx, t, fuente, max, n) {
 
 export function dibujarHorario(ctx, fmt, d, im = {}) {
   const F = FORMATOS[fmt]; ctx.clearRect(0, 0, F.w, F.h);
-  if (fmt === 'historia') historia(ctx, d, im); else if (fmt === 'panel') panel(ctx, d, im); else horizontal(ctx, d, im);
+  // con ilustración (im.pj): días en filas y ella al lado; sin ilustración, el diseño de 7 tarjetas
+  if (fmt === 'panel') panel(ctx, d, im);
+  else if (fmt === 'historia') (im.pj ? historiaPj : historia)(ctx, d, im);
+  else (im.pj ? horizontalPj : horizontal)(ctx, d, im);
 }
 
 // Fuentes y logo (desde el repo, sin depender de Google)
 const FUENTES = [['Cherry Bomb One', 'cherry-bomb-one-latin-400-normal', '400'], ['Fredoka', 'fredoka-latin-600-normal', '600'], ['Fredoka', 'fredoka-latin-700-normal', '700'],
   ['Chakra Petch', 'chakra-petch-latin-700-normal', '700'], ['M PLUS Rounded 1c', 'm-plus-rounded-1c-latin-500-normal', '500']];
 let listos = null;
+const cargadas = {};
+export function cargarPersonaje(id) {
+  const p = PERSONAJES[id]; if (!p) return Promise.resolve(null);
+  if (!cargadas[id]) cargadas[id] = new Promise((res) => { const im = new Image(); im.onload = () => res({ img: im, cortada: !!p.cortada }); im.onerror = () => res(null); im.src = new URL(p.src, import.meta.url).href; });
+  return cargadas[id];
+}
 export function cargarRecursos() {
   if (listos) return listos;
   const fuentes = Promise.all(FUENTES.map(([n, f, w]) => new FontFace(n, 'url(' + new URL('../fonts/' + f + '.woff2', import.meta.url).href + ')', { weight: w }).load().then((x) => document.fonts.add(x)).catch(() => {})));
