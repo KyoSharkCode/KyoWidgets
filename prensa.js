@@ -47,7 +47,7 @@ let abierto = false;
 function abrir() {
   if (abierto) return; abierto = true;
   const app = $('#prensaApp');
-  const enlacePublico = new URL('prensa.html', location.href).href;
+  const enlacePublico = new URL('prensa.html', import.meta.url).href; // junto a este archivo, se abra desde donde se abra
   let st = normalizar(null), pendiente = false, lang = 'es';
   let borrador = null; try { borrador = JSON.parse(localStorage.getItem(BORRADOR) || 'null'); } catch (e) {}
 
@@ -88,7 +88,7 @@ function abrir() {
       '</div>' +
       '<div class="ovprev ovcol"><div class="card">' +
         '<div class="acciones"><div class="chips"><label><input type="radio" name="prLang" value="es" checked>ES</label><label><input type="radio" name="prLang" value="en">EN</label></div><span class="nota">Vista previa (2 hojas A4)</span></div>' +
-        '<div class="prmarco" id="prMarco"><iframe title="Vista previa del kit de prensa" src="prensa.html?preview=1"></iframe></div>' +
+        '<div class="prmarco" id="prMarco"><iframe title="Vista previa del kit de prensa" src="' + new URL('prensa.html?preview=1', import.meta.url).href + '"></iframe></div>' +
       '</div></div>' +
     '</div>';
 
