@@ -6,13 +6,13 @@
 <title>Shark Studio</title>
 <meta name="robots" content="noindex">
 <link rel="icon" type="image/svg+xml" href="2027/marca/logo/kyosumi-isotipo-color.svg">
-<link rel="stylesheet" href="2027/marca/coral-stream.css?v=2027.23">
-<link rel="stylesheet" href="2027/modulos.css?v=2027.23">
-<script src="config.js?v=2027.23"></script>
-<script src="acceso.js?v=2027.23"></script>
-<script src="2027/puerta.js?v=2027.23"></script>
-<script src="overlays/sondeo.js?v=2027.23"></script>
-<script src="overlays/iconos-contador.js?v=2027.23"></script>
+<link rel="stylesheet" href="2027/marca/coral-stream.css?v=2027.24">
+<link rel="stylesheet" href="2027/modulos.css?v=2027.24">
+<script src="config.js?v=2027.24"></script>
+<script src="acceso.js?v=2027.24"></script>
+<script src="2027/puerta.js?v=2027.24"></script>
+<script src="overlays/sondeo.js?v=2027.24"></script>
+<script src="overlays/iconos-contador.js?v=2027.24"></script>
 <style>
 /* Panel de la temporada 2027: menú lateral con las secciones y, a la derecha, la sección abierta.
    Lo nuevo se construye aquí y el 11 de enero pasa a ser el Estudio principal. */
@@ -441,6 +441,51 @@ footer{font-family:var(--cs-f-hud);font-size:12px;letter-spacing:.06em;color:#7f
 #iaApp #iaAvisos td:nth-child(2){min-width:180px;overflow-wrap:break-word}
 #iaApp .botvars{grid-template-columns:repeat(auto-fill,minmax(240px,1fr));column-gap:18px}
 
+/* Oído de Aleta (2027/oido-2027.js) */
+.oi27{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px;align-items:start}
+.oi27-izq,.oi27-der{display:grid;gap:18px;min-width:0}
+.oi27-card{display:grid;gap:12px;padding:18px;border-radius:20px;background:rgba(10,16,48,.6);border:2px solid rgba(111,227,240,.18);min-width:0}
+.oi27-card h2{margin:0;font:400 26px var(--cs-f-titulo);color:var(--cs-perla);-webkit-text-stroke:5px var(--cs-abisal);paint-order:stroke fill}
+.oi27-card .nota{margin:0}
+.oi27-soporte{margin:0;font:700 14px var(--cs-f-nombre)}
+.oi27-soporte.ok{color:var(--cs-menta)}.oi27-soporte.mal{color:var(--cs-coral-pastel)}
+.oi27-boton{font-size:17px!important;padding:12px 22px!important}
+.oi27-estado{display:flex;align-items:center;gap:10px;margin:0;font:700 15px var(--cs-f-nombre);color:#c9cfee}
+.oi27-estado i{width:12px;height:12px;border-radius:50%;background:#7c86b8}
+.oi27-estado.on{color:var(--cs-menta)}.oi27-estado.on i{background:var(--cs-menta);box-shadow:0 0 0 0 rgba(94,242,184,.6);animation:oi27-pulso 1.6s ease-out infinite}
+.oi27-estado.atento{color:var(--cs-oro)}.oi27-estado.atento i{background:var(--cs-oro)}
+.oi27-estado.mal{color:var(--cs-coral-pastel)}.oi27-estado.mal i{background:var(--cs-coral)}
+@keyframes oi27-pulso{70%{box-shadow:0 0 0 10px rgba(94,242,184,0)}100%{box-shadow:0 0 0 0 rgba(94,242,184,0)}}
+.oi27-oigo{display:grid;gap:4px;padding:12px 14px;border-radius:14px;background:var(--cs-abisal);border:1px dashed rgba(111,227,240,.3)}
+.oi27-oigo span{font:700 11px var(--cs-f-hud);letter-spacing:.12em;text-transform:uppercase;color:#9aa6d6}
+.oi27-oigo p{margin:0;font:600 17px var(--cs-f-nombre);color:#9aa6d6;min-height:1.5em}
+.oi27-oigo p.final{color:var(--cs-perla)}
+.oi27-pend{display:grid;gap:8px;padding:12px 14px;border-radius:14px;background:rgba(244,197,66,.1);border:2px solid var(--cs-oro)}
+.oi27-pend[hidden]{display:none}
+.oi27-pend b{font:700 16px var(--cs-f-nombre);color:var(--cs-perla)}
+.oi27-pend span{font-size:13px;color:#c9cfee}
+.oi27-fila{display:flex;flex-wrap:wrap;gap:10px}
+.oi27-campo{display:grid;gap:4px;flex:1 1 220px;font-family:var(--cs-f-hud);font-weight:600;font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:#9aa6d6}
+.oi27-campo select{font:600 14px var(--cs-f-nombre);letter-spacing:0;text-transform:none;color:var(--cs-perla);background:var(--cs-abisal);border:1px solid rgba(111,227,240,.25);border-radius:10px;padding:8px 10px;color-scheme:dark}
+.oi27-check{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font:600 13.5px var(--cs-f-nombre);color:#c9cfee;cursor:pointer}
+.oi27-check small{flex-basis:100%;padding-left:26px;font:500 12px var(--cs-f-texto);color:#9aa6d6}
+.oi27-check input{accent-color:var(--cs-bioluz)}
+.oi27-log{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.oi27-log li{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;padding:9px 12px;border-radius:12px;background:rgba(10,16,48,.7);border-left:4px solid #7c86b8}
+.oi27-log li.ok{border-left-color:var(--cs-menta)}.oi27-log li.mal{border-left-color:var(--cs-coral)}
+.oi27-log time{grid-row:span 2;font:700 12px var(--cs-f-hud);color:#9aa6d6;padding-top:2px}
+.oi27-log b{font:700 14px var(--cs-f-nombre);color:var(--cs-perla)}
+.oi27-log span{font-size:12.5px;color:#9aa6d6}
+.oi27-chuleta{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.oi27-chuleta b{font:700 14px var(--cs-f-nombre);color:var(--cs-bioluz)}
+.oi27-chuleta ul{margin:4px 0 0;padding-left:18px;font-size:13px;color:#c9cfee}
+#oidoApp .acciones{display:flex;flex-wrap:wrap;gap:8px}
+#oidoApp .btn{display:inline-flex;align-items:center;font:700 14px var(--cs-f-nombre);border-radius:999px;padding:8px 14px;cursor:pointer;border:1px solid rgba(111,227,240,.3);background:transparent;color:var(--cs-espuma)}
+#oidoApp .btn.pri{background:var(--cs-coral);border-color:var(--cs-coral);color:var(--cs-abisal)}
+#oidoApp .btn:disabled{opacity:.5;cursor:not-allowed}
+@media (max-width:1100px){.oi27{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){.oi27-estado.on i{animation:none}}
+
 /* Horario semanal (2027/horario-2027.js): el editor a la izquierda, la imagen a la derecha */
 .hz27{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:22px;align-items:start}
 .hz27-izq{display:grid;gap:18px;min-width:0}
@@ -684,6 +729,7 @@ footer{text-align:center;padding-bottom:10px}
       <a href="#ia"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4a3 3 0 0 0-3 3 3 3 0 0 0-2 5 3 3 0 0 0 2 5 3 3 0 0 0 6 1V5a2 2 0 0 0-3-1zM15 4a3 3 0 0 1 3 3 3 3 0 0 1 2 5 3 3 0 0 1-2 5 3 3 0 0 1-6 1"/></svg>IA</a>
       <a href="#contadores"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="6"/><path d="M8 12h3M9.5 10.5v3M14 12h2.5"/></svg>Contadores</a>
       <a href="#meta"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 18h16"/><rect x="4" y="10" width="16" height="5" rx="2.5"/><path d="M7 12.5h6"/><path d="M12 3l1.2 2.4 2.6.4-1.9 1.8.5 2.6L12 9l-2.4 1.2.5-2.6-1.9-1.8 2.6-.4z"/></svg>Meta de donaciones</a>
+      <a href="#oido"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/></svg>Oído de Aleta</a>
       <span class="navgrupo">Para OBS</span>
       <a href="#escenas"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>Escenas<span class="sn"><i class="punto" data-punto="3"></i>3</span></a>
       <a href="#widgets"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/></svg>Widgets<span class="sn"><i class="punto" data-punto="4"></i>4</span></a>
@@ -867,6 +913,16 @@ footer{text-align:center;padding-bottom:10px}
       <p class="nota">Los widgets son públicos: OBS los abre sin entrar con Google. La vista previa usa datos de ejemplo.</p>
     </section>
 
+    <!-- EN DIRECTO · OÍDO DE ALETA -->
+    <section data-vista="oido" id="v-oido" aria-labelledby="h-oido" hidden>
+      <header class="vhead">
+        <span class="eyebrow">En directo</span>
+        <h1 id="h-oido" tabindex="-1">Oído de Aleta</h1>
+        <p>Órdenes por voz durante el directo: di «Aleta, …» y suma contadores, haz clips, abre encuestas, predicciones y sorteos o escribe en el chat sin soltar el mando.</p>
+      </header>
+      <div id="oidoApp"><p class="nota">Cargando…</p></div>
+    </section>
+
     <!-- PARA OBS · ANUNCIOS EN VIVO -->
     <section data-vista="anuncios" id="v-anuncios" aria-labelledby="h-anuncios" hidden>
       <header class="vhead">
@@ -994,11 +1050,11 @@ footer{text-align:center;padding-bottom:10px}
 </div>
 <div id="aviso" role="status" hidden></div>
 <!-- ?v=: súbelo al cambiar los scripts o estilos del panel, para que el navegador no use los de la caché -->
-<script src="2027/perfiles.js?v=2027.23"></script>
-<script src="2027/miniaturas.js?v=2027.23"></script>
-<script src="2027/escenas.js?v=2027.23"></script>
-<script src="2027/widgets.js?v=2027.23"></script>
-<script src="2027/panel.js?v=2027.23"></script>
-<script src="2027/ambiente.js?v=2027.23"></script>
+<script src="2027/perfiles.js?v=2027.24"></script>
+<script src="2027/miniaturas.js?v=2027.24"></script>
+<script src="2027/escenas.js?v=2027.24"></script>
+<script src="2027/widgets.js?v=2027.24"></script>
+<script src="2027/panel.js?v=2027.24"></script>
+<script src="2027/ambiente.js?v=2027.24"></script>
 </body>
 </html>

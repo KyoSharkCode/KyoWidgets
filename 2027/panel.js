@@ -52,14 +52,14 @@
     ['Perla', '#F5F3FB', 'Texto principal y borde pegatina'], ['Coral', '#FF6F61', 'Lo importante (5% como máximo)'], ['Coral Pastel', '#FFB4A8', 'Coral suave'],
     ['Menta Byte', '#5EF2B8', 'Datos de juego, progreso y mods'], ['Oro Premio', '#F4C542', 'VIP, metas cumplidas y combos']
   ];
-  const VISTAS = ['inicio', 'aletabot', 'ia', 'contadores', 'meta', 'perfiles', 'videos', 'escenas', 'widgets', 'anuncios', 'animaciones', 'musicas', 'imagenes', 'horario', 'paneles', 'links', 'prensa', 'marca', 'ajustes'];
+  const VISTAS = ['inicio', 'aletabot', 'ia', 'contadores', 'meta', 'oido', 'perfiles', 'videos', 'escenas', 'widgets', 'anuncios', 'animaciones', 'musicas', 'imagenes', 'horario', 'paneles', 'links', 'prensa', 'marca', 'ajustes'];
   // Las herramientas de "En directo" son las mismas piezas del Estudio 2026 (bot.js, ia.js…): se cargan al abrirlas
-  const V = '2027.23';
+  const V = '2027.24';
   const MODULOS = { aletabot: ['../bot.js', 'kyoBot', 'botApp'], ia: ['../ia.js', 'kyoIA', 'iaApp'], contadores: ['../contadores.js', 'kyoContadores', 'ctApp'], meta: ['../meta.js', 'kyoMeta', 'mtApp'],
     // herramientas del Estudio 2026 que se usan igual en 2027 (el 4.º dato es la función que las abre, si no es «abrir»)
     anuncios: ['../overlays.js', 'kyoOverlays', 'anunciosApp', 'abrirAnuncios'], musicas: ['../animaciones.js', 'kyoAnim', 'musicaApp', 'abrirMusica'], prensa: ['../prensa.js', 'kyoPrensa', 'prensaApp'],
     paneles: ['./paneles-2027.js', 'kyoPaneles27', 'panelesApp'], imagenes: ['./imagenes-2027.js', 'kyoImagenes27', 'imagenesApp'],
-    ajustes: ['./ajustes-2027.js', 'kyoAjustes27', 'ajustesApp'], links: ['./links-2027.js', 'kyoLinks27', 'linksApp'], horario: ['./horario-2027.js', 'kyoHorario27', 'horarioApp'] };
+    ajustes: ['./ajustes-2027.js', 'kyoAjustes27', 'ajustesApp'], links: ['./links-2027.js', 'kyoLinks27', 'linksApp'], horario: ['./horario-2027.js', 'kyoHorario27', 'horarioApp'], oido: ['./oido-2027.js', 'kyoOido27', 'oidoApp'] };
   // Enlaces de OBS de Contadores y Meta: los widgets 2027 (en 2026 los arma su propia vista previa)
   window.kyoWidgetUrl = (id, extra) => {
     const base = new URL('../overlays/', AQUI);
