@@ -6,13 +6,13 @@
 <title>Shark Studio</title>
 <meta name="robots" content="noindex">
 <link rel="icon" type="image/svg+xml" href="marca/logo/kyosumi-isotipo-color.svg">
-<link rel="stylesheet" href="marca/coral-stream.css?v=2027.16">
-<link rel="stylesheet" href="modulos.css?v=2027.16">
-<script src="../config.js?v=2027.16"></script>
-<script src="../acceso.js?v=2027.16"></script>
-<script src="puerta.js?v=2027.16"></script>
-<script src="../overlays/sondeo.js?v=2027.16"></script>
-<script src="../overlays/iconos-contador.js?v=2027.16"></script>
+<link rel="stylesheet" href="marca/coral-stream.css?v=2027.17">
+<link rel="stylesheet" href="modulos.css?v=2027.17">
+<script src="../config.js?v=2027.17"></script>
+<script src="../acceso.js?v=2027.17"></script>
+<script src="puerta.js?v=2027.17"></script>
+<script src="../overlays/sondeo.js?v=2027.17"></script>
+<script src="../overlays/iconos-contador.js?v=2027.17"></script>
 <style>
 /* Panel de la temporada 2027: menú lateral con las secciones y, a la derecha, la sección abierta.
    Lo nuevo se construye aquí y el 11 de enero pasa a ser el Estudio principal. */
@@ -404,6 +404,28 @@ footer{font-family:var(--cs-f-hud);font-size:12px;letter-spacing:.06em;color:#7f
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 
 /* Paneles de Twitch 2027 (2027/paneles-2027.js) */
+/* Imágenes 2027 */
+.img27-tam{display:grid;gap:8px;margin-bottom:18px}
+.img27-tam>span,.img27-op>span{font-family:var(--cs-f-hud);font-weight:600;font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:#9aa6d6}
+.img27-lista{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:18px;align-items:start}
+.img27{display:grid;gap:12px;padding:14px;border-radius:18px;background:rgba(10,16,48,.55);border:2px solid rgba(111,227,240,.16);min-width:0}
+.img27-mini{display:grid;place-items:center;border-radius:12px;overflow:hidden;background:var(--cs-abisal)}
+.img27-mini canvas{display:block;width:100%;height:auto}
+.img27.alto .img27-mini canvas{width:auto;max-width:100%;max-height:380px}
+.img27-txt{display:grid;gap:4px}
+.img27-txt b{font:700 17px var(--cs-f-nombre);color:var(--cs-perla)}
+.img27-txt span{font-size:13.5px;line-height:1.45;color:#c9cfee}
+.img27-op{display:grid;gap:6px}
+#imagenesApp .chips{display:flex;flex-wrap:wrap;gap:6px}
+#imagenesApp .chips label{position:relative;display:inline-flex;align-items:center;gap:6px;background:rgba(10,16,48,.7);border:1px solid rgba(111,227,240,.22);border-radius:999px;padding:6px 12px;font:600 13.5px var(--cs-f-nombre);color:#c9cfee;cursor:pointer;user-select:none}
+#imagenesApp .chips label:has(input:checked){border-color:var(--cs-bioluz);background:rgba(111,227,240,.14);color:var(--cs-perla)}
+#imagenesApp .chips label:focus-within{outline:2px solid var(--cs-bioluz);outline-offset:2px}
+#imagenesApp .chips input{position:absolute;opacity:0;width:0;height:0;margin:0}
+#imagenesApp .acciones{display:flex;flex-wrap:wrap;gap:8px}
+#imagenesApp .btn{font:700 14px var(--cs-f-nombre);border-radius:999px;padding:8px 14px;cursor:pointer;border:1px solid rgba(111,227,240,.3);background:transparent;color:var(--cs-espuma)}
+#imagenesApp .btn.pri{background:var(--cs-coral);border-color:var(--cs-coral);color:var(--cs-abisal)}
+#imagenesApp .btn:disabled{opacity:.6;cursor:progress}
+#imagenesApp>.nota{margin-top:16px}
 .pan27-lista{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,520px),1fr));gap:18px}
 .pan27{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:center;padding:14px;border-radius:18px;background:rgba(10,16,48,.55);border:2px solid rgba(111,227,240,.16)}
 .pan27 canvas{display:block;width:240px;height:auto}
@@ -539,6 +561,7 @@ footer{text-align:center;padding-bottom:10px}
       <a href="#videos"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9.5v5l4.5-2.5z"/></svg>Videos<span class="sn"><i class="punto" data-punto="2"></i>2</span></a>
       <a href="#animaciones"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.8 4.6L18.5 9l-4.7 1.4L12 15l-1.8-4.6L5.5 9l4.7-1.4z"/><path d="M18 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></svg>Animaciones<span class="sn"><i class="punto" data-punto="5"></i>5</span></a>
       <a href="#musicas"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/></svg>Músicas</a>
+      <a href="#imagenes"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="9.5" r="1.8"/><path d="M3 17l5-4.5 4 3.5 3-2.5 6 4.5"/></svg>Imágenes</a>
       <span class="navgrupo">Mi canal</span>
       <a href="#perfiles"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>Perfiles y banners<span class="sn"><i class="punto" data-punto="1"></i>1</span></a>
       <a href="#paneles"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="6" rx="2.5"/><rect x="3" y="14" width="18" height="6" rx="2.5"/></svg>Paneles de Twitch</a>
@@ -730,6 +753,16 @@ footer{text-align:center;padding-bottom:10px}
       <div class="modulo card" id="musicaApp"><p class="nota">Cargando…</p></div>
     </section>
 
+    <!-- CREAR · IMÁGENES -->
+    <section data-vista="imagenes" id="v-imagenes" aria-labelledby="h-imagenes" hidden>
+      <header class="vhead">
+        <span class="eyebrow">Crear</span>
+        <h1 id="h-imagenes" tabindex="-1">Imágenes</h1>
+        <p>Los fondos de la temporada 2027, sin textos ni personaje, para miniaturas, publicaciones o banners. Elige el tamaño, ajusta cada fondo y pulsa 🎲 para mover los corales y las burbujas.</p>
+      </header>
+      <div class="panel" id="imagenesApp"><p class="nota">Cargando…</p></div>
+    </section>
+
     <!-- MI CANAL · PANELES DE TWITCH -->
     <section data-vista="paneles" id="v-paneles" aria-labelledby="h-paneles" hidden>
       <header class="vhead">
@@ -797,11 +830,11 @@ footer{text-align:center;padding-bottom:10px}
 </div>
 <div id="aviso" role="status" hidden></div>
 <!-- ?v=: súbelo al cambiar los scripts o estilos del panel, para que el navegador no use los de la caché -->
-<script src="perfiles.js?v=2027.16"></script>
-<script src="miniaturas.js?v=2027.16"></script>
-<script src="escenas.js?v=2027.16"></script>
-<script src="widgets.js?v=2027.16"></script>
-<script src="panel.js?v=2027.16"></script>
-<script src="ambiente.js?v=2027.16"></script>
+<script src="perfiles.js?v=2027.17"></script>
+<script src="miniaturas.js?v=2027.17"></script>
+<script src="escenas.js?v=2027.17"></script>
+<script src="widgets.js?v=2027.17"></script>
+<script src="panel.js?v=2027.17"></script>
+<script src="ambiente.js?v=2027.17"></script>
 </body>
 </html>
