@@ -37,7 +37,7 @@
   function mostrarPuerta(info, msg) {
     const google = !!(info && info.googleListo);
     $('#btnGoogle').hidden = !google;
-    $('#puertaTexto').textContent = google ? 'Entra con tu cuenta de Google.' : 'Entra primero en el Estudio; después vuelve aquí.';
+    $('#puertaTexto').textContent = google ? 'Entra con tu cuenta de Google.' : 'Falta configurar el acceso con Google en Supabase (mira LEEME-acceso.txt).';
     $('#errPuerta').textContent = msg || '';
     $('#puerta').hidden = false;
   }

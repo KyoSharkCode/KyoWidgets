@@ -1,19 +1,22 @@
-// Temporada 2027 · Perfiles y banners (sección del panel 2027: 2027/index.html#perfiles)
+// Temporada 2027 · Perfiles y banners (sección de Shark Studio: index.html#perfiles)
 // Dibuja la foto de perfil y los banners de cada plataforma con el estilo Coral Stream
 // y los descarga en PNG al tamaño exacto. Los ajustes (imagen, zoom, posición) se guardan
 // en este navegador; las imágenes subidas también (IndexedDB), así no hay que volver a subirlas.
 (function () {
+  // rutas relativas a este archivo (2027/), no a la página: funciona igual en la raíz y en 2027/perfiles.html
+  const AQUI = (document.currentScript && document.currentScript.src) || location.href;
+  const R = (p) => new URL(p, AQUI).href;
   const $ = (s, r = document) => r.querySelector(s);
   const C = { abisal: '#0A1030', indigo: '#2B2F7A', aleta: '#3A7BD5', bioluz: '#6FE3F0', espuma: '#C9E6F2', perla: '#F5F3FB', coral: '#FF6F61', coralP: '#FFB4A8', menta: '#5EF2B8', oro: '#F4C542' };
 
   // Imágenes de serie. foco = dónde está la cara (0–1), para centrarla en la foto de perfil.
   const BIBLIO = {
-    piruleta: { nombre: 'Dibujo · piruleta', src: 'marca/personaje/kyo-piruleta.webp', foco: [0.45, 0.45] },
+    piruleta: { nombre: 'Dibujo · piruleta', src: R('marca/personaje/kyo-piruleta.webp'), foco: [0.45, 0.45] },
     // cortada: la render 3D termina en recto por arriba; si ese borde queda a la vista se funde con el fondo
-    sonrisa: { nombre: '3D · sonrisa', src: 'marca/personaje/kyo-3d-sonrisa.webp', foco: [0.66, 0.40], cortada: true },
-    guino: { nombre: '3D · guiño', src: 'marca/personaje/kyo-3d-guino.webp', foco: [0.47, 0.30], cortada: true },
-    banner: { nombre: '3D · para banner', src: 'marca/personaje/kyo-3d-banner.webp', foco: [0.50, 0.34], cortada: true },
-    chibi: { nombre: 'Chibi palomitas', src: 'marca/personaje/kyo-chibi-palomitas.webp', foco: [0.52, 0.30] }
+    sonrisa: { nombre: '3D · sonrisa', src: R('marca/personaje/kyo-3d-sonrisa.webp'), foco: [0.66, 0.40], cortada: true },
+    guino: { nombre: '3D · guiño', src: R('marca/personaje/kyo-3d-guino.webp'), foco: [0.47, 0.30], cortada: true },
+    banner: { nombre: '3D · para banner', src: R('marca/personaje/kyo-3d-banner.webp'), foco: [0.50, 0.34], cortada: true },
+    chibi: { nombre: 'Chibi palomitas', src: R('marca/personaje/kyo-chibi-palomitas.webp'), foco: [0.52, 0.30] }
   };
 
   // seguro = zona que se ve en todos los dispositivos (YouTube recorta el resto en móvil y escritorio)
@@ -317,8 +320,8 @@
 
   async function iniciar() {
     try { await document.fonts.load('700 40px Fredoka'); await document.fonts.load('700 40px "Chakra Petch"'); } catch (e) {}
-    cargadas._logo = await cargar('marca/logo/kyosumi-isologo-decorado.svg');
-    cargadas._iso = await cargar('marca/logo/kyosumi-isotipo-color.svg');
+    cargadas._logo = await cargar(R('marca/logo/kyosumi-isologo-decorado.svg'));
+    cargadas._iso = await cargar(R('marca/logo/kyosumi-isotipo-color.svg'));
     for (const [k, blob] of await bdTodo()) { try { await anadirPropia(k, blob); } catch (e) {} }
     PIEZAS.forEach(tarjeta);
   }

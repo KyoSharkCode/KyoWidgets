@@ -9,6 +9,9 @@
 // Descarga en PNG o en JPG de menos de 2 MB (el límite de YouTube para miniaturas).
 // Los ajustes se guardan en este navegador; las imágenes subidas, en IndexedDB.
 (function () {
+  // rutas relativas a este archivo (2027/), no a la página: funciona igual en la raíz y en 2027/perfiles.html
+  const AQUI = (document.currentScript && document.currentScript.src) || location.href;
+  const R = (p) => new URL(p, AQUI).href;
   const $ = (s, r = document) => r.querySelector(s);
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const C = { abisal: '#0A1030', indigo: '#2B2F7A', aleta: '#3A7BD5', bioluz: '#6FE3F0', espuma: '#C9E6F2', perla: '#F5F3FB', coral: '#FF6F61', oro: '#F4C542' };
@@ -23,13 +26,13 @@
   };
   const FMT = { h: { W: 1920, H: 1080, n: 'Horizontal · YouTube' }, v: { W: 1080, H: 1920, n: 'Vertical · Shorts y TikTok' } };
   const PERSONAJES = {
-    banner: { n: '3D · para banner', src: 'marca/personaje/kyo-3d-banner.webp', cortada: true },
-    sonrisa: { n: '3D · sonrisa', src: 'marca/personaje/kyo-3d-sonrisa.webp', cortada: true },
-    guino: { n: '3D · guiño', src: 'marca/personaje/kyo-3d-guino.webp', cortada: true },
-    piruleta: { n: 'Dibujo · piruleta', src: 'marca/personaje/kyo-piruleta.webp' },
-    chibi: { n: 'Chibi palomitas', src: 'marca/personaje/kyo-chibi-palomitas.webp' }
+    banner: { n: '3D · para banner', src: R('marca/personaje/kyo-3d-banner.webp'), cortada: true },
+    sonrisa: { n: '3D · sonrisa', src: R('marca/personaje/kyo-3d-sonrisa.webp'), cortada: true },
+    guino: { n: '3D · guiño', src: R('marca/personaje/kyo-3d-guino.webp'), cortada: true },
+    piruleta: { n: 'Dibujo · piruleta', src: R('marca/personaje/kyo-piruleta.webp') },
+    chibi: { n: 'Chibi palomitas', src: R('marca/personaje/kyo-chibi-palomitas.webp') }
   };
-  const ISOTIPO = 'marca/logo/kyosumi-isotipo-color.svg';
+  const ISOTIPO = R('marca/logo/kyosumi-isotipo-color.svg');
   const VISTAS = [['1', '100 %'], ['0.8', '80 %'], ['0.6', '60 %']]; // tamaño del lienzo dentro de la mesa de trabajo
 
   const nid = () => 'c' + Math.random().toString(36).slice(2, 9);

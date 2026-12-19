@@ -3,7 +3,7 @@
 //   - Arrecife: el fondo de las escenas de OBS 2027 (agua profunda, rejilla, rayos, corales de píxel y burbujas).
 //   - Mar de la intro: el agua de la intro y la outro 2027 (rayos de luz y corrientes discontinuas).
 //   - Superficie: la línea del agua con borde pegatina, la aleta y los corales de píxel en el fondo.
-// Se dibujan a cualquier tamaño y se descargan en JPG o PNG. Los fondos 2026 siguen en el Estudio 2026.
+// Se dibujan a cualquier tamaño y se descargan en JPG o PNG.
 import { azar } from '../animaciones/base/utilidades.js';
 import { FIN, pintar } from '../animaciones/generales/coral-2027.js';
 
@@ -157,8 +157,7 @@ function abrir(caja) {
       '<div class="img27-txt"><b>' + f.nombre + '</b><span>' + f.desc + '</span></div>' +
       f.opciones.map((x) => '<div class="img27-op"><span>' + x.label + '</span>' + chips(x.k, x.opciones, st.op[f.id][x.k]) + '</div>').join('') +
       '<div class="acciones"><button class="btn" type="button" data-dado title="Otra versión" aria-label="Otra versión">🎲</button><button class="btn pri" type="button" data-jpg>⬇ JPG</button><button class="btn" type="button" data-png>⬇ PNG</button></div></form>').join('') +
-    '</div>' +
-    '<p class="nota">Los fondos de 2026 (Marea Nocturna, Halloween y Navidad) siguen en el Estudio 2026, en Crear → Imágenes.</p>';
+    '</div>';
 
   const dibujar = (f, cv, Wr, Hr) => {
     const F = FORMATOS[st.fmt]; cv.width = Wr; cv.height = Hr;

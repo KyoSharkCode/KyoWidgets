@@ -3,6 +3,9 @@
 // En la vista previa, las escenas con chat lo muestran de ejemplo (?demo=1); el enlace para OBS va limpio.
 // Las escenas viven en overlays/escenas/2027/ (públicas, sin entrar con Google, como las de 2026).
 (function () {
+  // rutas relativas a este archivo (2027/), no a la página: funciona igual en la raíz y en 2027/perfiles.html
+  const AQUI = (document.currentScript && document.currentScript.src) || location.href;
+  const R = (p) => new URL(p, AQUI).href;
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const ESCENAS = [
@@ -11,14 +14,14 @@
       extra: (v) => 'El chat va en otra fuente de navegador (el chat del Estudio) de ' + (v ? '960 × 570 en x 60, y 1080' : '520 × 770 en x 62, y 176') + '.' },
     { id: 'gameplay', n: 'Gameplay', d: 'El fondo del arrecife para poner debajo de la captura del juego, con el logo pequeño en la esquina. En la vista previa, la guía marca dónde suele ir el juego.', lista: true, guias: true },
     { id: 'ya-regreso', n: 'Ya regreso', d: 'La pausa: tu mensaje con frases que van cambiando, la cuenta atrás de 5 minutos para volver y la chibi con palomitas.', lista: true,
-      extra: () => 'Los anuncios rotativos que actives en el Estudio actual (Overlays) salen en el sitio de la chibi.' },
+      extra: () => 'Los anuncios rotativos que actives en Anuncios en vivo salen en el sitio de la chibi.' },
     { id: 'terminando', n: 'Terminando', d: 'El cierre: el agradecimiento con tus redes, frases que van cambiando y tu personaje guiñando el ojo.', lista: true,
-      extra: () => 'Los anuncios rotativos que actives en el Estudio actual (Overlays) salen en el sitio de Kyo.' },
+      extra: () => 'Los anuncios rotativos que actives en Anuncios en vivo salen en el sitio de Kyo.' },
     { id: 'transicion', n: 'Transición', d: 'El stinger de OBS: la ola sube, aparece tu aleta y al bajar ya estás en la otra escena. Es un vídeo con transparencia: descárgalo aquí en .webm o en .mov.', lista: true, anim: 'transicion-2027' }
   ];
   const CLAVE = 'kyo2027_escenas_fmt';
   let fmts = {}; try { fmts = JSON.parse(localStorage.getItem(CLAVE) || '{}') || {}; } catch (e) {}
-  const url = (id, v) => new URL('../overlays/escenas/2027/' + id + (v ? '-vertical' : '') + '.html', location.href).href;
+  const url = (id, v) => new URL('../overlays/escenas/2027/' + id + (v ? '-vertical' : '') + '.html', AQUI).href;
   const aviso = (t) => { const el = $('#aviso'); if (!el) return; el.textContent = t; el.hidden = false; clearTimeout(aviso.t); aviso.t = setTimeout(() => { el.hidden = true; }, 2600); };
 
   function tarjeta(e) {

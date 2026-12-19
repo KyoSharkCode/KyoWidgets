@@ -1,9 +1,9 @@
 // Shark Studio · Ajustes: conexiones (Spotify, el bot del espacio y el canal), copia de seguridad y acceso.
-// Es la misma lógica que la pestaña Conexiones del Estudio 2026 y usa las mismas funciones de Supabase
-// (spotify-auth, twitch-bot-auth, twitch-bot-decir, twitch-bot-subscribe), así que da igual conectar desde aquí o desde allí.
+// Usa las funciones de Supabase de siempre
+// (spotify-auth, twitch-bot-auth, twitch-bot-decir, twitch-bot-subscribe): lo conectado en el Estudio 2026 sigue conectado.
 // Sirve para cualquier espacio: el nombre del bot y del canal llegan de twitch-bot-auth (?estado=1 → espacio),
 // y si una versión antigua de la función no los manda, se usan los de Kyo.
-// Las copias tienen el mismo formato que las del Estudio 2026 (app "kyo-estudio"): se pueden restaurar en cualquiera de los dos.
+// Las copias tienen el mismo formato que las del Estudio 2026 (app "kyo-estudio"): las antiguas se restauran aquí.
 
 const $ = (s, r = document) => r.querySelector(s);
 const K = window.KYO || {};
@@ -61,7 +61,7 @@ function tarjetas() {
     '<p class="nota">Para abrir predicciones con los puntos del canal y para que <code>!clip</code> cree los clips a tu nombre. Esta vez entra en Twitch con <b data-esp="canal">KyoSumiVT</b>. Solo pide permiso para predicciones y clips.</p></section>' +
 
     '<section class="aj27" aria-labelledby="ajCopT"><h2 id="ajCopT">💾 Copia de seguridad</h2>' +
-    '<p class="nota">Guarda en un archivo todo lo que el Estudio recuerda en este navegador: ajustes de los widgets, animaciones y anuncios, paneles, fondos, músicas e imágenes propias. Si cambias de navegador o se borran los datos, lo recuperas con «Restaurar». Sirve igual para Shark Studio y para el Estudio 2026. Tu acceso no se guarda en la copia.</p>' +
+    '<p class="nota">Guarda en un archivo todo lo que el Estudio recuerda en este navegador: ajustes de los widgets, animaciones y anuncios, paneles, fondos, músicas e imágenes propias. Si cambias de navegador o se borran los datos, lo recuperas con «Restaurar». Las copias del Estudio 2026 también se restauran aquí. Tu acceso no se guarda en la copia.</p>' +
     '<label class="aj27-check"><input type="checkbox" id="ajCopImg" checked> Incluir mis imágenes (fotos de merch, avatar…)</label>' +
     '<div class="acciones"><button class="btn pri" type="button" id="ajCopB">⬇ Descargar copia</button><button class="btn" type="button" id="ajResB">⬆ Restaurar copia…</button><input type="file" id="ajResF" accept=".json,application/json" hidden></div>' +
     '<div class="aj27-confirma" id="ajResC" hidden><p class="nota" id="ajResTxt"></p><div class="acciones"><button class="btn pri" type="button" id="ajResSi">Restaurar ahora</button><button class="btn" type="button" id="ajResNo">Cancelar</button></div></div>' +
