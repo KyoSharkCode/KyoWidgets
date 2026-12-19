@@ -1,8 +1,11 @@
 // Temporada 2027 · Widgets de OBS (sección Widgets del panel 2027)
 // Una tarjeta por widget: vista previa en vivo (con datos de ejemplo), sus opciones y el enlace para la
 // fuente de navegador de OBS. Los widgets viven en overlays/2027/ (públicos, como los de 2026) y usan los
-// mismos datos y controles del Estudio actual.
+// mismos datos y controles de Shark Studio.
 (function () {
+  // rutas relativas a este archivo (2027/), no a la página: funciona igual en la raíz y en 2027/perfiles.html
+  const AQUI = (document.currentScript && document.currentScript.src) || location.href;
+  const R = (p) => new URL(p, AQUI).href;
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -15,7 +18,7 @@
     { id: 'anuncios', n: 'Anuncios', archivo: 'anuncios.html', lista: true,
       tam: (v) => v.diseno === 'cinta' ? [1834, 74] : [640, 190],
       nota: (v) => v.diseno === 'cinta' ? 'En OBS: fuente de navegador de 1834 × 74 abajo en Just Chatting, en x 43, y 984. En la vertical, 1018 × 74 en x 31, y 1820.' : 'En OBS: fuente de navegador de 640 × 190, sobre el juego.',
-      d: 'Los anuncios que editas en el Estudio actual (Overlays → Anuncios), todos los activos. La tarjeta los muestra de uno en uno sobre el juego; la cinta los recorre en bucle continuo abajo en Just Chatting.',
+      d: 'Los anuncios que editas en Anuncios en vivo, todos los activos. La tarjeta los muestra de uno en uno sobre el juego; la cinta los recorre en bucle continuo abajo en Just Chatting.',
       opciones: [['diseno', 'Diseño', [['tarjeta', 'Tarjeta compacta'], ['cinta', 'Cinta de Just Chatting']]],
                  ['cada', 'Descanso entre vueltas', [['0', 'Siempre en pantalla'], ['5', '5 min'], ['10', '10 min'], ['15', '15 min']], (v) => v.diseno !== 'cinta']] },
     { id: 'prediccion', n: 'Predicción compacta', archivo: 'prediccion.html', lista: true, tam: [540, 330],
@@ -38,7 +41,7 @@
                  ['seg', 'Los mensajes se van', [['0', 'Nunca'], ['30', 'A los 30 s'], ['60', 'Al minuto']]]],
       acciones: [['Mensaje', 'mensaje'], ['Limpiar', 'limpiar']] },
     { id: 'contador', n: 'Contador', archivo: '../contador.html', fijo: { tema: '2027' }, lista: true, tam: [440, 140],
-      nota: () => 'En OBS: fuente de navegador de 440 × 140. Sin más, muestra tu contador principal; para otro, añade &id= con el id que ves en el Estudio actual (En directo → Contadores).',
+      nota: () => 'En OBS: fuente de navegador de 440 × 140. Sin más, muestra tu contador principal; para otro, añade &id= con el id que ves en Contadores.',
       d: 'Tus contadores del Estudio (muertes, rage quits…) en la píldora 2027: el número rebota al subir, tiembla al bajar y el icono gira al reiniciar. Los cambios llegan al momento.',
       opciones: [['etiqueta', 'Nombre del contador', [['si', 'Mostrar'], ['no', 'Ocultar']]]],
       acciones: [['+1', 'sumar'], ['−1', 'restar'], ['+5', 'cinco'], ['Reiniciar', 'reiniciar']] },
@@ -73,7 +76,7 @@
       const [k, , vals, si] = o; if (si && !si(v)) return; if (v[k] && v[k] !== vals[0][0]) p.set(k, v[k]);
     });
     const qs = p.toString();
-    return new URL('../overlays/2027/' + w.archivo + (qs ? '?' + qs : ''), location.href).href;
+    return new URL('../overlays/2027/' + w.archivo + (qs ? '?' + qs : ''), AQUI).href;
   }
 
   function tarjeta(w) {

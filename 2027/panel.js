@@ -3,6 +3,9 @@
 // que se pueden marcar, y la marca a mano (copiar colores, descargar logos).
 // Las tareas marcadas se guardan en este navegador (kyo2027_plan) y entran en la copia de seguridad del Estudio.
 (function () {
+  // rutas relativas a este archivo (2027/), no a la página: funciona igual en la raíz y en 2027/perfiles.html
+  const AQUI = (document.currentScript && document.currentScript.src) || location.href;
+  const R = (p) => new URL(p, AQUI).href;
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -37,10 +40,10 @@
       ['s5-sigueme', '¡Sígueme!', 1], ['s5-sub-barra', '¡Suscríbete! en barra', 1], ['s5-barra-codigo', 'Barra del código', 1], ['s5-pegatina-codigo', 'Pegatina del código', 1],
       ['s5-merch', '¡Nueva merch!', 1], ['s5-anuncio-cuenta', 'Anuncio con cuenta atrás', 1], ['s5-anuncio-directo', '¡Directo especial!', 1], ['s5-anuncio-hoy', '¡Hoy hay directo!', 1],
       ['s5-ensayo', 'Ensayo en OBS (9 o 10 de enero)', 0]] },
-    { n: 6, titulo: 'El cambio', desc: 'El 11 de enero esta sección pasa a ser el Estudio principal.', tareas: [
-      ['s6-principal', 'Shark Studio pasa a ser el Estudio principal', 0], ['s6-archivar', 'Archivar la sección de 2026', 0]] },
+    { n: 6, titulo: 'El cambio', desc: 'Shark Studio es el Estudio principal y el Estudio 2026 se despide.', tareas: [
+      ['s6-principal', 'Shark Studio pasa a ser el Estudio principal', 1], ['s6-archivar', 'Apagar el Estudio 2026', 1]] },
     { n: 7, titulo: 'Después del regreso', desc: 'Lo que llega con la temporada ya en marcha.', tareas: [
-      ['s7-paneles', 'Paneles', 0], ['s7-emotes', 'Emotes e insignias', 0], ['s7-discord', 'Discord', 0],
+      ['s7-paneles', 'Paneles', 1], ['s7-emotes', 'Emotes e insignias', 0], ['s7-discord', 'Discord', 0],
       ['s7-tematicas', 'Ediciones temáticas', 0], ['s7-merch', 'Merch', 0]] }
   ];
   const COLORES = [
@@ -51,7 +54,7 @@
   ];
   const VISTAS = ['inicio', 'aletabot', 'ia', 'contadores', 'meta', 'perfiles', 'videos', 'escenas', 'widgets', 'anuncios', 'animaciones', 'musicas', 'imagenes', 'paneles', 'prensa', 'marca', 'ajustes'];
   // Las herramientas de "En directo" son las mismas piezas del Estudio 2026 (bot.js, ia.js…): se cargan al abrirlas
-  const V = '2027.18';
+  const V = '2027.19';
   const MODULOS = { aletabot: ['../bot.js', 'kyoBot', 'botApp'], ia: ['../ia.js', 'kyoIA', 'iaApp'], contadores: ['../contadores.js', 'kyoContadores', 'ctApp'], meta: ['../meta.js', 'kyoMeta', 'mtApp'],
     // herramientas del Estudio 2026 que se usan igual en 2027 (el 4.º dato es la función que las abre, si no es «abrir»)
     anuncios: ['../overlays.js', 'kyoOverlays', 'anunciosApp', 'abrirAnuncios'], musicas: ['../animaciones.js', 'kyoAnim', 'musicaApp', 'abrirMusica'], prensa: ['../prensa.js', 'kyoPrensa', 'prensaApp'],
@@ -59,7 +62,7 @@
     ajustes: ['./ajustes-2027.js', 'kyoAjustes27', 'ajustesApp'] };
   // Enlaces de OBS de Contadores y Meta: los widgets 2027 (en 2026 los arma su propia vista previa)
   window.kyoWidgetUrl = (id, extra) => {
-    const base = new URL('../overlays/', location.href);
+    const base = new URL('../overlays/', AQUI);
     const u = id === 'contador' ? new URL('contador.html?tema=2027', base) : id === 'meta' ? new URL('2027/meta.html', base) : null;
     if (!u) return '';
     Object.entries(extra || {}).forEach(([k, v]) => (v ? u.searchParams.set(k, v) : u.searchParams.delete(k)));
@@ -223,7 +226,7 @@
       const b = e.target.closest('[data-agua]'); if (!b) return;
       b.disabled = true;
       try {
-        const im = new Image(); im.src = 'marca/logo/kyosumi-isotipo-color.svg'; await im.decode();
+        const im = new Image(); im.src = R('marca/logo/kyosumi-isotipo-color.svg'); await im.decode();
         const L = 800, m = L * .06, k = Math.min((L - 2 * m) / im.width, (L - 2 * m) / im.height), w = im.width * k, h = im.height * k;
         const cv = document.createElement('canvas'); cv.width = L; cv.height = L;
         cv.getContext('2d').drawImage(im, (L - w) / 2, (L - h) / 2, w, h);

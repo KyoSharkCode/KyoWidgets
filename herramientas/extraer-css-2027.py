@@ -1,10 +1,10 @@
-"""Saca del <style> del Estudio 2026 (index.html) las reglas que usan los módulos compartidos
+"""Saca de los estilos del Estudio 2026 (herramientas/estilos-estudio-2026.css) las reglas que usan los módulos compartidos
 y las escribe en 2027/modulos.css, limitadas a .modulo y con los colores de 2027.
 Uso (desde la raíz del repo): python3 herramientas/extraer-css-2027.py . bot.js ia.js contadores.js meta.js"""
 import re, sys
 repo = sys.argv[1]; mods = sys.argv[2:]
-html = open(repo + '/index.html').read()
-css = html[html.index('<style>') + 7: html.index('</style>')]
+# el Estudio 2026 ya no existe como página: sus estilos están guardados en herramientas/estilos-estudio-2026.css
+css = open(repo + '/herramientas/estilos-estudio-2026.css').read()
 css = re.sub(r'/\*.*?\*/', '', css, flags=re.S)
 
 clases = set(); ids = set()
