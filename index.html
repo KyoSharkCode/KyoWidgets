@@ -6,13 +6,13 @@
 <title>Shark Studio</title>
 <meta name="robots" content="noindex">
 <link rel="icon" type="image/svg+xml" href="2027/marca/logo/kyosumi-isotipo-color.svg">
-<link rel="stylesheet" href="2027/marca/coral-stream.css?v=2027.19">
-<link rel="stylesheet" href="2027/modulos.css?v=2027.19">
-<script src="config.js?v=2027.19"></script>
-<script src="acceso.js?v=2027.19"></script>
-<script src="2027/puerta.js?v=2027.19"></script>
-<script src="overlays/sondeo.js?v=2027.19"></script>
-<script src="overlays/iconos-contador.js?v=2027.19"></script>
+<link rel="stylesheet" href="2027/marca/coral-stream.css?v=2027.20">
+<link rel="stylesheet" href="2027/modulos.css?v=2027.20">
+<script src="config.js?v=2027.20"></script>
+<script src="acceso.js?v=2027.20"></script>
+<script src="2027/puerta.js?v=2027.20"></script>
+<script src="overlays/sondeo.js?v=2027.20"></script>
+<script src="overlays/iconos-contador.js?v=2027.20"></script>
 <style>
 /* Panel de la temporada 2027: menú lateral con las secciones y, a la derecha, la sección abierta.
    Lo nuevo se construye aquí y el 11 de enero pasa a ser el Estudio principal. */
@@ -404,6 +404,29 @@ footer{font-family:var(--cs-f-hud);font-size:12px;letter-spacing:.06em;color:#7f
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 
 /* Paneles de Twitch 2027 (2027/paneles-2027.js) */
+/* Barras de scroll con la estética del Studio (página, menú, listas y textos largos) */
+::-webkit-scrollbar{width:12px;height:12px}
+::-webkit-scrollbar-track{background:rgba(10,16,48,.55);border-radius:999px}
+::-webkit-scrollbar-thumb{background:linear-gradient(180deg,var(--cs-bioluz),var(--cs-aleta));border:3px solid var(--cs-abisal);border-radius:999px;min-height:40px}
+::-webkit-scrollbar-thumb:hover{background:linear-gradient(180deg,#9ff0f7,var(--cs-bioluz))}
+::-webkit-scrollbar-thumb:active{background:var(--cs-coral)}
+::-webkit-scrollbar-corner,::-webkit-scrollbar-button{display:none;background:transparent}
+.nav::-webkit-scrollbar,textarea::-webkit-scrollbar{width:8px;height:8px}
+.nav::-webkit-scrollbar-thumb,textarea::-webkit-scrollbar-thumb{border-width:2px}
+@supports not selector(::-webkit-scrollbar){*{scrollbar-width:thin;scrollbar-color:var(--cs-bioluz) rgba(10,16,48,.55)}}
+
+/* AletaBot: comandos por páginas, del alto de Sorteo + Encuesta + Predicción; el resto debajo, en columnas */
+#botApp .botarriba{align-items:stretch}
+#botApp .botarriba .ovprev{position:static;align-self:start}
+#botApp .botizq{display:flex;flex-direction:column;gap:12px;min-width:0}
+#botApp .botlista{max-height:none;overflow:visible;flex:1;align-content:start;margin:0}
+#botApp .botpags{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px}
+#botApp .botpags .btn{min-width:40px;justify-content:center}
+#botApp .botpags[hidden]{display:none}
+.botpagsx{color:#9aa6d6;font-weight:700;padding:0 2px}
+#botApp .botabajo{columns:2 420px;column-gap:18px;margin-top:18px}
+#botApp .botabajo>.card{break-inside:avoid;margin:0 0 18px}
+
 /* Ajustes 2027 */
 .aj27-lista{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:18px;align-items:start}
 .aj27-col{display:grid;gap:18px;min-width:0}
@@ -861,11 +884,11 @@ footer{text-align:center;padding-bottom:10px}
 </div>
 <div id="aviso" role="status" hidden></div>
 <!-- ?v=: súbelo al cambiar los scripts o estilos del panel, para que el navegador no use los de la caché -->
-<script src="2027/perfiles.js?v=2027.19"></script>
-<script src="2027/miniaturas.js?v=2027.19"></script>
-<script src="2027/escenas.js?v=2027.19"></script>
-<script src="2027/widgets.js?v=2027.19"></script>
-<script src="2027/panel.js?v=2027.19"></script>
-<script src="2027/ambiente.js?v=2027.19"></script>
+<script src="2027/perfiles.js?v=2027.20"></script>
+<script src="2027/miniaturas.js?v=2027.20"></script>
+<script src="2027/escenas.js?v=2027.20"></script>
+<script src="2027/widgets.js?v=2027.20"></script>
+<script src="2027/panel.js?v=2027.20"></script>
+<script src="2027/ambiente.js?v=2027.20"></script>
 </body>
 </html>
