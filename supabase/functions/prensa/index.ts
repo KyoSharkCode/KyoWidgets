@@ -26,7 +26,9 @@ const json = (b: unknown, s = 200) =>
 const txt = (v: unknown, max: number) => String(v ?? "").trim().slice(0, max);
 const bi = (o: any, max: number) => ({ es: txt(o?.es, max), en: txt(o?.en, max) });
 const lista = (a: unknown, n: number, f: (x: any) => unknown) => (Array.isArray(a) ? a.slice(0, n) : []).map(f);
-const imagen = (v: unknown) => { const s = String(v ?? ""); return s === "kyo" || s === "kyo3d" || s === "" ? s : (/^https:\/\//.test(s) ? s.slice(0, 300) : ""); };
+// imágenes de serie: las de siempre (prensa/) y las de la marca 2027 (2027/marca/personaje/); o una propia por https
+const IMAGENES = ["", "kyo", "kyo3d", "piruleta", "chibi", "guino", "sonrisa", "banner"];
+const imagen = (v: unknown) => { const s = String(v ?? ""); return IMAGENES.includes(s) ? s : (/^https:\/\//.test(s) ? s.slice(0, 300) : ""); };
 const enlace = (v: unknown) => (/^https:\/\//.test(String(v ?? "")) ? txt(v, 200) : "");
 const ICONOS = ["directo", "nota", "play", "chat", "grupo", "web", "aleta"];
 function limpiar(d: any) {

@@ -12,8 +12,8 @@ window.KYO_PRENSA_DEF = {
     en: 'The shark girl swimming through streams, laughs and LoL matches 🦈'
   },
   bio: {
-    es: 'Soy Kyo, una VTuber chica tiburón que hace directos en español. En mi canal hay League of Legends, Fortnite y otros juegos, charlas tranquilas, música y, sobre todo, mucha comunidad. Todo lo que se ve en pantalla —escenas, alertas, widgets y hasta mi propio bot, AletaBot— está hecho a medida con mi estilo Marea Nocturna: el mar de noche, con luna, estrellas y burbujas.',
-    en: 'I\'m Kyo, a shark girl VTuber streaming in Spanish. My channel is all about League of Legends, Fortnite and other games, cozy chats, music and, above all, community. Everything on screen —scenes, alerts, widgets and even my own bot, AletaBot— is custom-made in my Marea Nocturna style: the sea at night, with the moon, stars and bubbles.'
+    es: 'Soy Kyo, una VTuber chica tiburón que hace directos en español. En mi canal hay League of Legends, Fortnite y otros juegos, charlas tranquilas, música y, sobre todo, mucha comunidad. Todo lo que se ve en pantalla —escenas, alertas, widgets y hasta mi propio bot, AletaBot— está hecho a medida con mi propio estilo: un arrecife vivo con corales de píxel, burbujas y mucha aleta.',
+    en: 'I\'m Kyo, a shark girl VTuber streaming in Spanish. My channel is all about League of Legends, Fortnite and other games, cozy chats, music and, above all, community. Everything on screen —scenes, alerts, widgets and even my own bot, AletaBot— is custom-made in my own style: a living reef with pixel corals, bubbles and plenty of fin.'
   },
   datos: [
     { valor: '', es: 'Seguidores en total', en: 'Total followers' },

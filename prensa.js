@@ -19,7 +19,7 @@ const errTexto = d => d.error === 'bloqueado' ? 'Demasiados intentos fallidos co
   : 'Error: ' + (d.error || 'sin respuesta');
 
 const ICONOS = [['directo', '📺 Directo'], ['play', '▶ Vídeo'], ['nota', '🎵 Música'], ['chat', '💬 Mensajes'], ['grupo', '👥 Comunidad'], ['web', '🌐 Web'], ['aleta', '🦈 Aleta']];
-const IMAGENES = [['kyo', '🎨 Ilustración de Kyo'], ['kyo3d', '🧊 Modelo 3D'], ['url', '🔗 Una imagen mía (enlace https)'], ['', '🚫 Sin imagen']];
+const IMAGENES = [['kyo', '🎨 Ilustración de Kyo'], ['kyo3d', '🧊 Modelo 3D'], ['piruleta', '🍭 2027 · Dibujo piruleta'], ['chibi', '🍿 2027 · Chibi palomitas'], ['guino', '😉 2027 · 3D guiño'], ['sonrisa', '😊 2027 · 3D sonrisa'], ['banner', '🦈 2027 · 3D banner'], ['url', '🔗 Una imagen mía (enlace https)'], ['', '🚫 Sin imagen']];
 
 // Listas editables: qué campos tiene cada fila
 const LISTAS = {
