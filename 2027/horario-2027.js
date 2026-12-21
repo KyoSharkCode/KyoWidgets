@@ -3,6 +3,7 @@
 //   horizontal 1920×1080 (X, Discord, YouTube), historia 1080×1920 (deja libres las zonas que tapa la app)
 //   y panel de Twitch 640 de ancho (mismo estilo que los paneles).
 // La hora se escribe en hora de Colombia y se calcula sola la de España y México para ese día
+// (en el espacio de Namy, que vive en España: hora de España, y debajo Venezuela y México)
 // (con el cambio de hora de España incluido), con «+1» si allí ya es el día siguiente.
 import { hacerZip } from './zip.js';
 
@@ -51,7 +52,12 @@ export const PERSONAJES = NAMY ? {} : {
   guino: { n: '3D · guiño', src: 'marca/personaje/kyo-3d-guino.webp', cortada: true },
   sonrisa: { n: '3D · sonrisa', src: 'marca/personaje/kyo-3d-sonrisa.webp', cortada: true }
 };
-export const ZONAS = [['America/Bogota', 'COL'], ['Europe/Madrid', 'ESP'], ['America/Mexico_City', 'MÉX']];
+export const ZONAS = NAMY ? [['Europe/Madrid', 'ESP'], ['America/Caracas', 'VEN'], ['America/Mexico_City', 'MÉX']]
+  : [['America/Bogota', 'COL'], ['Europe/Madrid', 'ESP'], ['America/Mexico_City', 'MÉX']];
+const ZP = ZONAS[0][1]; // la zona principal (COL o ESP)
+// las frases que nombran las zonas
+const Z_TXT = NAMY ? { cab: 'Hora de España · debajo, Venezuela y México', pie: 'Hora de España · VEN = Venezuela · MÉX = México', nota: 'La hora es la de España: la de Venezuela y México se calculan solas para ese día (con el cambio de hora de España incluido).' }
+  : { cab: 'Hora de Colombia · debajo, España y México', pie: 'Hora de Colombia · ESP = España · MÉX = México', nota: 'La hora es la de Colombia: la de España y México se calculan solas para ese día.' };
 const DIAS = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'];
 const DIAS_C = ['LUN', 'MAR', 'MIÉ', 'JUE', 'VIE', 'SÁB', 'DOM'];
 const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
@@ -76,10 +82,20 @@ export function rangoSemana(inicio) {
   return a.getUTCMonth() === b.getUTCMonth() ? 'Del ' + a.getUTCDate() + ' al ' + b.getUTCDate() + ' de ' + MESES[b.getUTCMonth()]
     : 'Del ' + a.getUTCDate() + ' de ' + MESES[a.getUTCMonth()] + ' al ' + b.getUTCDate() + ' de ' + MESES[b.getUTCMonth()];
 }
-// Hora de Colombia (UTC−5 todo el año) → el instante real
+// Diferencia con UTC (en ms) de una zona en un instante: sirve para las que cambian de hora (España)
+function desfase(tz, t) {
+  const p = Object.fromEntries(new Intl.DateTimeFormat('en-GB', { timeZone: tz, year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric', hourCycle: 'h23' }).formatToParts(new Date(t)).map((x) => [x.type, x.value]));
+  return Date.UTC(+p.year, +p.month - 1, +p.day, +p.hour, +p.minute) - Math.floor(t / 60000) * 60000;
+}
+// La hora escrita (en la zona principal) → el instante real.
+// Colombia es UTC−5 todo el año; España (espacio de Namy) cambia de hora, así que se mira su desfase de ese día.
 function instante(inicio, i, hora) {
   const f = fechaDe(inicio, i), [h, mi] = String(hora || '0:0').split(':').map(Number);
-  return new Date(Date.UTC(f.getUTCFullYear(), f.getUTCMonth(), f.getUTCDate(), (h || 0) + 5, mi || 0));
+  if (!NAMY) return new Date(Date.UTC(f.getUTCFullYear(), f.getUTCMonth(), f.getUTCDate(), (h || 0) + 5, mi || 0));
+  const local = Date.UTC(f.getUTCFullYear(), f.getUTCMonth(), f.getUTCDate(), h || 0, mi || 0);
+  let t = local - desfase(ZONAS[0][0], local);
+  t = local - desfase(ZONAS[0][0], t); // segunda vuelta por si el cambio de hora cae justo entre medias
+  return new Date(t);
 }
 const fmt12 = (h, m) => ((h % 12) || 12) + ':' + String(m).padStart(2, '0') + (h < 12 ? ' AM' : ' PM');
 // [{zona:'COL', hora:'8:00 PM', dia:0}, …]  (dia: +1 si allí ya es el día siguiente)
@@ -217,7 +233,7 @@ function fila(ctx, d, i, x, y, w, rh, c) {
     chip(ctx, cat.n.toUpperCase(), xd, y + rh * .1, cat.col, cat.txt, kc, 'right');
     const th = texto(ctx, hs[0].hora, xh, y + rh * .38, fH, C.perla, { borde: 9 });
     ctx.save(); ctx.font = fH; const anchoH = ctx.measureText(th).width; ctx.restore();
-    texto(ctx, 'COL', xh + anchoH + 10, y + rh * .38, '700 ' + px(15) + 'px "Chakra Petch"', C.bioluz, { esp: 2 });
+    texto(ctx, ZP, xh + anchoH + 10, y + rh * .38, '700 ' + px(15) + 'px "Chakra Petch"', C.bioluz, { esp: 2 });
     texto(ctx, hs.slice(1).map((z) => z.zona + ' ' + z.hora + masUno(z)).join(' · '), xh, y + rh * .58, '600 ' + px(17) + 'px Fredoka', C.espuma, { max: xd - xh });
     let anchoN = 0;
     if (dia.nota) { const fN = '500 ' + px(17) + 'px "M PLUS Rounded 1c"', n = texto(ctx, dia.nota, xd, y + rh * .86, fN, C.coralP, { al: 'right', max: 200 }); ctx.save(); ctx.font = fN; anchoN = ctx.measureText(n).width + 16; ctx.restore(); }
@@ -226,7 +242,7 @@ function fila(ctx, d, i, x, y, w, rh, c) {
   }
   const th = texto(ctx, hs[0].hora, xh, y + rh * .5, fH, C.perla, { borde: 9 });
   ctx.save(); ctx.font = fH; const anchoH = ctx.measureText(th).width; ctx.restore();
-  texto(ctx, 'COL', xh + anchoH + 10, y + rh * .5, '700 ' + px(17) + 'px "Chakra Petch"', C.bioluz, { esp: 2 });
+  texto(ctx, ZP, xh + anchoH + 10, y + rh * .5, '700 ' + px(17) + 'px "Chakra Petch"', C.bioluz, { esp: 2 });
   texto(ctx, hs.slice(1).map((z) => z.zona + ' ' + z.hora + masUno(z)).join(' · '), xh, y + rh * .5 + px(34), '600 ' + px(20) + 'px Fredoka', C.espuma, { max: 340 * k });
   const maxT = Math.max(160, w - (xh - x) - 380 * Math.min(k, 1.1));
   // a la derecha, de arriba abajo: categoría, juego y nota (si hay nota, todo sube un poco para que quepa)
@@ -247,7 +263,7 @@ function tarjetaDia(ctx, d, i, x, y, w, h, k0) {
   yb += px(60);
   const fH = '700 ' + px(54) + 'px Fredoka', th = texto(ctx, hs[0].hora, x + pad, yb, fH, C.perla, { borde: 10 });
   ctx.save(); ctx.font = fH; const aH = ctx.measureText(th).width; ctx.restore();
-  texto(ctx, 'COL', x + pad + aH + 12, yb, '700 ' + px(19) + 'px "Chakra Petch"', C.bioluz, { esp: 2 });
+  texto(ctx, ZP, x + pad + aH + 12, yb, '700 ' + px(19) + 'px "Chakra Petch"', C.bioluz, { esp: 2 });
   yb += px(34);
   texto(ctx, hs.slice(1).map((z) => z.zona + ' ' + z.hora + masUno(z)).join(' · '), x + pad, yb, '600 ' + px(20) + 'px Fredoka', C.espuma, { max: w - pad * 2 });
   yb += px(46);
@@ -320,7 +336,7 @@ function horizontal(ctx, d, im) {
   if (im.logo) ctx.drawImage(im.logo, 70, 40, 230, 230 * im.logo.height / im.logo.width);
   texto(ctx, 'Horario semanal', 340, 150, '400 96px "Cherry Bomb One"', C.perla, { borde: 22, sombra: 10 });
   chip(ctx, rangoSemana(d.inicio).toUpperCase(), 346, 182, C.bioluz, C.abisal, 1.1);
-  texto(ctx, 'Hora de Colombia · debajo, España y México', W - 80, 120, '500 24px "M PLUS Rounded 1c"', C.espuma, { al: 'right' });
+  texto(ctx, Z_TXT.cab, W - 80, 120, '500 24px "M PLUS Rounded 1c"', C.espuma, { al: 'right' });
   texto(ctx, CANAL, W - 80, 160, '700 30px Fredoka', C.perla, { al: 'right' });
   const x0 = 70, gap = 20, y = 300, ch = 610, on = d.dias.map((x) => !!(x && x.on)), n = on.filter(Boolean).length, rw = 128;
   const cw = n ? Math.min(420, (W - x0 * 2 - gap * 6 - (7 - n) * rw) / n) : 0;
@@ -402,7 +418,7 @@ function panel(ctx, d) {
     ctx.save(); ctx.fillStyle = cat.col; ctx.beginPath(); ctx.arc(372, y + 40, 8, 0, Math.PI * 2); ctx.fill(); ctx.restore();
     texto(ctx, dia.titulo || '', 390, y + 48, '700 22px Fredoka', C.perla, { max: W - 50 - 390 });
   });
-  texto(ctx, 'Hora de Colombia · ESP = España · MÉX = México', W / 2, H - 70, '500 15px "M PLUS Rounded 1c"', C.espuma, { al: 'center' });
+  texto(ctx, Z_TXT.pie, W / 2, H - 70, '500 15px "M PLUS Rounded 1c"', C.espuma, { al: 'center' });
   ctx.restore();
   void k;
 }
@@ -491,7 +507,7 @@ function abrir(caja) {
           '<div class="acciones"><button class="btn" type="button" data-sem="0">Esta semana</button><button class="btn" type="button" data-sem="7">La próxima</button></div></div>' +
           '<p class="nota" id="hzRango"></p>' +
         '</section>' +
-        '<section class="hz27-card"><h2>🎮 Los días</h2><p class="nota">La hora es la de Colombia: la de España y México se calculan solas para ese día.</p><div id="hzDias" class="hz27-dias"></div></section>' +
+        '<section class="hz27-card"><h2>🎮 Los días</h2><p class="nota">' + Z_TXT.nota + '</p><div id="hzDias" class="hz27-dias"></div></section>' +
         '<section class="hz27-card" id="hzImgCard"><h2>' + (NAMY ? '🦇' : '🦈') + ' Tu imagen</h2>' +
           '<div class="hz27-fila"><label class="hz27-campo"><span>Ilustración</span><select id="hzPj">' + opPj() + '</select></label>' +
           '<div class="acciones"><button class="btn" type="button" id="hzSubir">📁 Subir la mía</button><input type="file" id="hzArchivo" accept="image/png,image/webp,image/jpeg" hidden></div></div>' +
@@ -518,7 +534,7 @@ function abrir(caja) {
       return '<div class="hz27-dia' + (d.on ? ' on' : '') + '" data-i="' + i + '">' +
         '<label class="hz27-check"><input type="checkbox" data-k="on"' + (d.on ? ' checked' : '') + '><b>' + ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'][i] + ' ' + f.getUTCDate() + '</b><span>' + (d.on ? 'Hay directo' : 'Descanso') + '</span></label>' +
         (d.on ? '<div class="hz27-fila">' +
-          '<label class="hz27-campo hz27-hora"><span>Hora (COL)</span><input type="time" data-k="hora" value="' + esc(d.hora) + '"></label>' +
+          '<label class="hz27-campo hz27-hora"><span>Hora (' + ZP + ')</span><input type="time" data-k="hora" value="' + esc(d.hora) + '"></label>' +
           '<label class="hz27-campo"><span>Categoría</span><select data-k="cat">' + opCats(d.cat) + '</select></label></div>' +
           '<div class="hz27-fila"><label class="hz27-campo"><span>Juego o actividad</span><input type="text" data-k="titulo" maxlength="40" value="' + esc(d.titulo) + '"></label>' +
           '<label class="hz27-campo"><span>Nota (opcional)</span><input type="text" data-k="nota" maxlength="30" placeholder="' + (NAMY ? 'con Kyo' : 'con Namy') + ', Especial…" value="' + esc(d.nota) + '"></label></div>' : '') +
