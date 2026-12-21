@@ -8,19 +8,24 @@ import { hacerZip } from './zip.js';
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-const CLAVE = 'kyo_paneles_2027';
+// el espacio abierto (2027/espacio.js): en el de Namy, los paneles de Vampiland
+const NAMY = window.KYO_ESPACIO === 'namy';
+const CLAVE = (window.kyoClave || ((k) => k))('kyo_paneles_2027');
 const leer = () => { try { return JSON.parse(localStorage.getItem(CLAVE) || 'null'); } catch (e) { return null; } };
 const guardar = (v) => { try { localStorage.setItem(CLAVE, JSON.stringify(v)); } catch (e) {} };
 
 const C = { abisal: '#0A1030', perla: '#F5F3FB', aleta: '#3A7BD5', indigo: '#2B2F7A', bioluz: '#6FE3F0', coral: '#FF6F61' };
 export const W = 640, H = 228;
-const DEF = [
+const DEF = NAMY ? [
+  { titulo: 'Sobre mí', etiqueta: 'LA REINA' }, { titulo: 'Horario', etiqueta: 'DIRECTOS' }, { titulo: 'Reglas', etiqueta: 'LA CORTE' },
+  { titulo: 'Redes', etiqueta: 'SÍGUEME' }, { titulo: 'Apoyo', etiqueta: 'GRACIAS', clave: true },
+] : [
   { titulo: 'Sobre mí', etiqueta: 'SOBRE MÍ' }, { titulo: 'Horario', etiqueta: 'DIRECTOS' }, { titulo: 'Reglas', etiqueta: 'EL CHAT' },
   { titulo: 'Merch', etiqueta: 'TIENDA' }, { titulo: 'Código KYOSUMI', etiqueta: 'FORTNITE', clave: true }, { titulo: 'Redes', etiqueta: 'SÍGUEME' },
 ];
 
 // Las fuentes de la marca, cargadas una vez (si fallan, se dibuja igual con las del sistema)
-const FUENTES = [['Cherry Bomb One', '../fonts/cherry-bomb-one-latin-400-normal.woff2', '400'], ['Chakra Petch', '../fonts/chakra-petch-latin-700-normal.woff2', '700']];
+const FUENTES = NAMY ? [['Grenze Gotisch', './espacios/namy/fuentes/grenze-gotisch-latin-700-normal.woff2', '700'], ['Nunito', './espacios/namy/fuentes/nunito-latin-800-normal.woff2', '800']] : [['Cherry Bomb One', '../fonts/cherry-bomb-one-latin-400-normal.woff2', '400'], ['Chakra Petch', '../fonts/chakra-petch-latin-700-normal.woff2', '700']];
 let fuentes = null;
 const fuentesListas = () => (fuentes = fuentes || Promise.all(FUENTES.map(([n, u, w]) =>
   new FontFace(n, 'url(' + new URL(u, import.meta.url).href + ')', { weight: w }).load().then((f) => document.fonts.add(f)).catch(() => {}))));
@@ -44,7 +49,71 @@ function aleta(ctx, x, yBase) {
 }
 const ola = (x0, xb, yb) => yb + Math.sin(((xb - x0) / 80) * Math.PI * 2) * 6;
 
+// ---------- Vampiland (espacio de Namy) ----------
+// Marco gótico (arco arriba, borde magenta oscuro con brillo), retícula de rombos, guirnalda de perlas,
+// la estrellita sobre el arco, un murciélago que en cada panel vuela en otro sitio y el encaje abajo.
+function murcielago(ctx, cx, cy, t, ala) {
+  ctx.save(); ctx.translate(cx, cy); ctx.scale(t, t);
+  const alas = () => { ctx.beginPath(); ctx.moveTo(-6, -2); ctx.bezierCurveTo(-14, -14 * ala, -30, -12 * ala, -38, -4); ctx.quadraticCurveTo(-33, -1, -32, 5); ctx.quadraticCurveTo(-26, 1, -21, 5); ctx.quadraticCurveTo(-15, 1, -8, 6);
+    ctx.lineTo(8, 6); ctx.quadraticCurveTo(15, 1, 21, 5); ctx.quadraticCurveTo(26, 1, 32, 5); ctx.quadraticCurveTo(33, -1, 38, -4); ctx.bezierCurveTo(30, -12 * ala, 14, -14 * ala, 6, -2); ctx.closePath(); };
+  ctx.lineJoin = 'round'; alas(); ctx.fillStyle = '#3a0c28'; ctx.fill(); ctx.lineWidth = 2.4; ctx.strokeStyle = '#ff2d7a'; ctx.stroke();
+  ctx.beginPath(); ctx.ellipse(0, 2, 9, 10, 0, 0, Math.PI * 2); ctx.fillStyle = '#2a0a1d'; ctx.fill(); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(-7, -5); ctx.lineTo(-6, -13); ctx.lineTo(-2, -7); ctx.moveTo(7, -5); ctx.lineTo(6, -13); ctx.lineTo(2, -7); ctx.fillStyle = '#2a0a1d'; ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#fff2f7'; ctx.beginPath(); ctx.arc(-3.4, 0, 2.2, 0, Math.PI * 2); ctx.arc(3.4, 0, 2.2, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = 'rgba(255,45,122,.6)'; ctx.beginPath(); ctx.ellipse(-6, 5, 2.4, 1.4, 0, 0, Math.PI * 2); ctx.ellipse(6, 5, 2.4, 1.4, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.restore();
+}
+function dibujarPanelNamy(ctx, p, n) {
+  const x = 16, y = 16, w = W - 32, h = 190, rA = 86, rB = 24;
+  ctx.clearRect(0, 0, W, H);
+  ctx.save(); ctx.lineJoin = 'round';
+  // sombra oscura alrededor y brillo magenta
+  forma(ctx, x, y, w, h, rA, rB); ctx.shadowColor = 'rgba(255,45,122,.35)'; ctx.shadowBlur = 18; ctx.lineWidth = 14; ctx.strokeStyle = 'rgba(22,4,15,.95)'; ctx.stroke(); ctx.shadowBlur = 0;
+  const g = ctx.createLinearGradient(0, y, 0, y + h); g.addColorStop(0, '#4a0f31'); g.addColorStop(1, '#2a0a1d'); ctx.fillStyle = g; ctx.fill();
+  ctx.save(); forma(ctx, x, y, w, h, rA, rB); ctx.clip();
+  // luz magenta y retícula de rombos
+  const luz = ctx.createRadialGradient(x + w * .85, y, 0, x + w * .85, y, w * .6); luz.addColorStop(0, 'rgba(255,45,122,.22)'); luz.addColorStop(1, 'rgba(255,45,122,0)'); ctx.fillStyle = luz; ctx.fillRect(x, y, w, h);
+  ctx.strokeStyle = 'rgba(255,45,122,.07)'; ctx.lineWidth = 1.5; ctx.beginPath();
+  for (let i = -h; i < w + h; i += 26) { ctx.moveTo(x + i, y); ctx.lineTo(x + i + h, y + h); ctx.moveTo(x + i + h, y); ctx.lineTo(x + i, y + h); } ctx.stroke();
+  // guirnalda de perlas colgando de lado a lado
+  ctx.fillStyle = 'rgba(255,242,247,.85)';
+  for (let i = 0; i <= 34; i++) { const t = i / 34, px = x + 40 + t * (w - 80), py = y + 16 + Math.sin(t * Math.PI) * 22; ctx.beginPath(); ctx.arc(px, py, 2.6, 0, Math.PI * 2); ctx.fill(); }
+  // el encaje de abajo
+  const ye = y + h - 14; ctx.strokeStyle = '#ff2d7a'; ctx.lineWidth = 2.5; ctx.beginPath();
+  for (let xx = x - 10; xx < x + w + 30; xx += 30) { ctx.moveTo(xx, ye); ctx.arc(xx + 15, ye, 15, Math.PI, 0); } ctx.stroke();
+  ctx.fillStyle = '#fff2f7'; for (let xx = x - 10; xx < x + w + 30; xx += 30) { ctx.beginPath(); ctx.arc(xx, ye + 3, 2.6, 0, Math.PI * 2); ctx.fill(); }
+  ctx.restore();
+  // borde magenta oscuro
+  forma(ctx, x, y, w, h, rA, rB); ctx.lineWidth = 3; ctx.strokeStyle = '#d8125f'; ctx.stroke();
+  // la estrellita sobre el arco
+  ctx.save(); ctx.translate(W / 2, y); ctx.fillStyle = '#ff2d7a'; ctx.shadowColor = '#ff2d7a'; ctx.shadowBlur = 10; const t = 13;
+  ctx.beginPath(); ctx.moveTo(0, -t); ctx.quadraticCurveTo(t * .14, -t * .14, t, 0); ctx.quadraticCurveTo(t * .14, t * .14, 0, t); ctx.quadraticCurveTo(-t * .14, t * .14, -t, 0); ctx.quadraticCurveTo(-t * .14, -t * .14, 0, -t); ctx.fill(); ctx.restore();
+  // el murciélago: en cada panel vuela en otro sitio (a un lado u otro del título)
+  const lado = n % 2 ? 1 : -1, mx = W / 2 + lado * (w / 2 - 70 - (n * 23) % 40), my = y + 62 + (n * 17) % 26;
+  murcielago(ctx, mx, my, 1.2, n % 3 === 1 ? .6 : 1);
+  // etiqueta
+  const et = String(p.etiqueta || '').toUpperCase().trim();
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  if (et) {
+    ctx.font = '800 17px Nunito, sans-serif'; if ('letterSpacing' in ctx) ctx.letterSpacing = '4px';
+    ctx.fillStyle = '#ffd3e4'; ctx.fillText(et, W / 2 + 2, y + 52);
+    if ('letterSpacing' in ctx) ctx.letterSpacing = '0px';
+  }
+  // título en su gótica, con sombra vino y brillo magenta; se encoge si no cabe
+  const tt = String(p.titulo || '').trim();
+  if (tt) {
+    let fs = 66; ctx.font = '700 ' + fs + 'px "Grenze Gotisch", serif';
+    const max = w - 190, tw = ctx.measureText(tt).width; if (tw > max) { fs = Math.max(28, fs * max / tw); ctx.font = '700 ' + fs + 'px "Grenze Gotisch", serif'; }
+    const ty = y + (et ? 110 : 96);
+    ctx.fillStyle = '#2a0618'; ctx.fillText(tt, W / 2, ty + 4);
+    ctx.shadowColor = 'rgba(255,45,122,.75)'; ctx.shadowBlur = 18; ctx.fillStyle = p.clave ? '#ff2d7a' : '#fff2f7'; ctx.fillText(tt, W / 2, ty);
+    ctx.shadowBlur = 0;
+  }
+  ctx.restore();
+}
+
 export function dibujarPanel(ctx, p, n = 0) {
+  if (NAMY) return dibujarPanelNamy(ctx, p, n);
   const x = 14, y = 14, w = W - 28, h = 186, rA = 48, rB = 36;
   ctx.clearRect(0, 0, W, H);
   ctx.save(); ctx.lineJoin = 'round';
@@ -112,7 +181,7 @@ function abrir(caja) {
         '<div class="pan27-ctl">' +
         '<label class="f"><span>Título</span><input type="text" data-k="titulo" maxlength="24" value="' + esc(p.titulo) + '"></label>' +
         '<label class="f"><span>Etiqueta de arriba</span><input type="text" data-k="etiqueta" maxlength="18" value="' + esc(p.etiqueta) + '" placeholder="Opcional"></label>' +
-        '<label class="pan27-clave"><input type="checkbox" data-k="clave"' + (p.clave ? ' checked' : '') + '> Destacado (título en coral)</label>' +
+        '<label class="pan27-clave"><input type="checkbox" data-k="clave"' + (p.clave ? ' checked' : '') + '> Destacado (título en ' + (NAMY ? 'magenta' : 'coral') + ')</label>' +
         '<div class="acciones"><button class="btn" type="button" data-png>⬇ PNG</button><button class="btn" type="button" data-sube title="Subir" aria-label="Subir panel">↑</button><button class="btn" type="button" data-quita title="Quitar" aria-label="Quitar panel">✕</button></div>' +
         '</div></div>').join('') + '</div>' +
       '<div class="acciones"><button class="btn" type="button" data-nuevo>＋ Añadir panel</button><button class="btn pri" type="button" data-zip>⬇ Descargar todos (.zip)</button><button class="btn" type="button" data-def>↺ Volver a los de ejemplo</button></div>';
@@ -136,7 +205,7 @@ function abrir(caja) {
       b.disabled = true;
       const arch = [];
       for (let k = 0; k < lista.length; k++) arch.push({ nombre: String(k + 1).padStart(2, '0') + '-' + slug(lista[k].titulo) + '.png', datos: new Uint8Array(await (await png(lista[k], k)).arrayBuffer()) });
-      bajar(hacerZip(arch), 'paneles-kyosumi-2027.zip'); b.disabled = false;
+      bajar(hacerZip(arch), NAMY ? 'paneles-namy.zip' : 'paneles-kyosumi-2027.zip'); b.disabled = false;
     }
   });
   fuentesListas().then(pintar);

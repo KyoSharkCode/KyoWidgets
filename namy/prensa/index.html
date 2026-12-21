@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Namy · Kit de prensa</title>
+<meta name="description" content="Kit de prensa de Namy, la Reina Vampira · Media kit">
+<link rel="icon" type="image/webp" href="../../2027/espacios/namy/namy-isotipo.webp">
+<!--
+  Shark Studio · espacio de Namy · Kit de prensa (ES / EN) con el aspecto de Vampiland. Página pública para enviar
+  a marcas y botón para descargarla en PDF (2 hojas A4). Los datos se editan en su Studio → Kit de prensa y se leen
+  de la función «prensa» de SU proyecto; si no hay nada guardado, usa prensa/datos-namy.js.
+  El motor es el mismo que el de Kyo (prensa/kit.js); aquí solo cambian el aspecto y los datos. Logos © Namy.
+  Parámetros:  lang=es|en   imprimir=1 (abre la ventana de PDF sola)   preview=1 (vista previa del Studio)
+-->
+<script src="../../overlays/namy/config.js"></script>
+<script src="../../prensa/datos-namy.js"></script>
+<style>
+:root{--abisal:#16040f;--abisal2:#2a0a1d;--indigo:#3a0c28;--aleta:#d8125f;--bioluz:#ff2d7a;--espuma:#ffd3e4;--perla:#fff2f7;--coral:#ff2d7a;--coralp:#ffd3e4;--oro:#3ff0c8;--sobre:#2a0618}
+*{box-sizing:border-box}
+html{background:#0d0208}
+body{margin:0;font-family:"Nunito",system-ui,sans-serif;color:var(--perla);-webkit-print-color-adjust:exact;print-color-adjust:exact}
+/* barra (solo en pantalla) */
+.barra{position:sticky;top:0;z-index:20;display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-items:center;padding:12px 16px;background:rgba(22,4,15,.9);backdrop-filter:blur(8px);border-bottom:2px solid rgba(255,45,122,.2)}
+.barra b{display:flex;align-items:center;gap:8px;font:700 20px "Grenze Gotisch",Georgia,serif;margin-right:6px}
+.barra b img{width:30px;height:auto}
+.idiomas{display:flex;border-radius:999px;overflow:hidden;box-shadow:0 0 0 2px var(--bioluz)}
+.idiomas button{font:800 14px "Nunito",sans-serif;letter-spacing:.1em;border:0;padding:8px 16px;background:transparent;color:var(--bioluz);cursor:pointer}
+.idiomas button[aria-pressed="true"]{background:var(--bioluz);color:var(--abisal)}
+.pdf{font:700 15px "Nunito",sans-serif;border:0;border-radius:999px;padding:9px 20px;background:var(--coral);color:var(--perla);cursor:pointer;box-shadow:0 0 0 3px var(--abisal),0 4px 0 3px var(--abisal)}
+.pdf:active{transform:translateY(2px);box-shadow:0 0 0 3px var(--abisal),0 2px 0 3px var(--abisal)}
+.hojas{display:grid;justify-content:center;gap:28px;padding:24px 16px 60px}
+/* hoja A4: el arrecife (degradado, rejilla, rayos de luz, corrientes y burbujas) */
+.hoja{position:relative;width:210mm;height:297mm;overflow:hidden;border-radius:14px;box-shadow:0 24px 60px rgba(0,0,0,.55);
+  background:radial-gradient(110mm 80mm at 70% 16%,rgba(216,18,95,.34),transparent 70%),radial-gradient(90mm 70mm at 100% 100%,rgba(255,45,122,.12),transparent 70%),linear-gradient(180deg,#4a0f31 0%,#2a0a1d 55%,#16040f 100%)}
+.hoja::before{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(rgba(255,45,122,.05) 1px,transparent 1px) 0 0/12mm 12mm,linear-gradient(90deg,rgba(255,45,122,.05) 1px,transparent 1px) 0 0/12mm 12mm;-webkit-mask-image:linear-gradient(180deg,#000,transparent 65%);mask-image:linear-gradient(180deg,#000,transparent 65%)}
+.deco{position:absolute;inset:0;pointer-events:none}
+.dentro{position:relative;z-index:2;height:100%;padding:13mm 14mm 0;display:flex;flex-direction:column;gap:6mm}
+/* elementos */
+.chip{display:inline-block;font:800 11.5px "Nunito",sans-serif;letter-spacing:.18em;text-transform:uppercase;color:var(--abisal);background:var(--bioluz);padding:5px 14px 5px 16px;border-radius:999px;white-space:nowrap;box-shadow:0 0 0 2.5px var(--perla),0 0 0 5px var(--abisal)}
+.chip.rosa{background:var(--coralp)}
+.chip.perla{background:var(--perla)}
+.pega{position:relative;box-shadow:0 0 0 4px var(--perla),0 0 0 8px var(--abisal),0 7px 0 8px var(--abisal)}
+/* esquinas HUD (arriba a la izquierda y abajo a la derecha) */
+.pega::before,.pega::after{content:"";position:absolute;width:9mm;height:9mm;pointer-events:none;border:2.5px solid var(--bioluz)}
+.pega::before{top:2.6mm;left:2.6mm;border-right:0;border-bottom:0;border-top-left-radius:6px}
+.pega::after{bottom:2.6mm;right:2.6mm;border-left:0;border-top:0;border-bottom-right-radius:6px}
+.tarjeta{background:var(--abisal2);border-radius:22px;padding:5mm 6mm}
+.titulo{margin:0 0 3mm;font:700 24px/1.1 "Grenze Gotisch",Georgia,serif;color:var(--perla);display:flex;align-items:center;gap:8px}
+.titulo svg{width:20px;height:20px;flex:none}
+.arriba{display:flex;justify-content:space-between;align-items:center}
+.arriba .marca{display:flex;align-items:center;gap:10px}
+.arriba .marca img{width:13mm;height:auto}
+.arriba small{font:800 11px "Nunito",sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--espuma);opacity:.85}
+/* hoja 1 */
+.hero{display:grid;grid-template-columns:1fr 82mm;gap:4mm;align-items:end;min-height:108mm}
+.hero > div:first-child{padding-bottom:18mm}
+.nombre{margin:0;font:700 64px/.95 "Grenze Gotisch",Georgia,serif;color:var(--perla);letter-spacing:.01em;text-shadow:0 6px 0 var(--abisal)}
+.nombre span{color:var(--bioluz)}
+.rol{margin:5mm 0 4mm}
+.lema{margin:0;font:600 19px/1.35 "Nunito",sans-serif;color:var(--espuma)}
+.handle{margin-top:4mm;display:flex;flex-wrap:wrap;gap:6px}
+.handle span{font:800 12px "Nunito",sans-serif;letter-spacing:.06em;color:var(--perla);background:rgba(255,45,122,.12);border:1px solid rgba(255,45,122,.4);border-radius:999px;padding:4px 11px}
+.arte{position:relative;height:124mm;margin-bottom:-16mm;display:flex;align-items:flex-end;justify-content:center;z-index:1}
+.arte .brillo{position:absolute;width:86mm;height:86mm;border-radius:50%;top:6mm;left:50%;transform:translateX(-50%);background:radial-gradient(circle,rgba(255,45,122,.32) 0,rgba(216,18,95,.2) 40%,transparent 70%)}
+.arte img{position:relative;max-height:124mm;max-width:100%;object-fit:contain;filter:drop-shadow(0 0 0 #fff) drop-shadow(0 6px 14px rgba(0,0,0,.45))}
+.bio{position:relative;z-index:3}
+.bio p{margin:0;font:400 13.5px/1.6 "Nunito",sans-serif;color:var(--perla)}
+.datos{display:grid;grid-template-columns:repeat(var(--n,4),1fr);gap:5mm}
+.dato{text-align:center;padding:4.5mm 3mm}
+.dato b{display:block;font:700 34px/1 "Nunito",sans-serif;color:var(--perla);}
+.dato span{display:block;margin-top:2mm;font:800 10px "Nunito",sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--bioluz)}
+.pie-ola{margin-top:auto;position:relative;height:34mm;margin-left:-14mm;margin-right:-14mm}
+.pie-ola svg{position:absolute;inset:0;width:100%;height:100%}
+.pie-ola p{position:absolute;left:0;right:0;bottom:8mm;margin:0;text-align:center;font:700 17px "Grenze Gotisch",Georgia,serif;color:var(--perla);}
+/* hoja 2 */
+.redes{display:grid;grid-template-columns:repeat(3,1fr);gap:4mm}
+.red{display:grid;grid-template-columns:38px 1fr;gap:3mm;align-items:center;padding:3.5mm 4mm;border-radius:18px;background:var(--abisal2);box-shadow:0 0 0 2.5px var(--perla),0 0 0 5px var(--abisal),0 4px 0 5px var(--abisal)}
+.red .ic{width:38px;height:38px;border-radius:12px;background:var(--bioluz);display:grid;place-items:center}
+.red .ic svg{width:22px;height:22px}
+.red b{display:block;font:700 15px "Nunito",sans-serif}
+.red small{display:block;font:400 11.5px "Nunito",sans-serif;color:var(--espuma);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.red em{font:700 13px "Nunito",sans-serif;font-style:normal;color:var(--bioluz)}
+.dos{display:grid;grid-template-columns:1.25fr 1fr;gap:5mm}
+.chips{display:flex;flex-wrap:wrap;gap:2.5mm}
+.chips span{font:700 12.5px "Nunito",sans-serif;padding:5px 12px;border-radius:999px;background:rgba(255,45,122,.12);border:1.5px solid rgba(255,45,122,.55);color:var(--perla)}
+.aud{display:grid;gap:2.5mm}
+.aud div{display:flex;justify-content:space-between;gap:3mm;align-items:baseline;border-bottom:1.5px dashed rgba(255,45,122,.3);padding-bottom:2mm}
+.aud span{font:800 10px "Nunito",sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--bioluz)}
+.aud b{font:700 15px "Nunito",sans-serif;color:var(--perla);text-align:right}
+.lista{margin:0;padding:0;list-style:none;display:grid;gap:2.2mm}
+.lista li{display:grid;grid-template-columns:16px 1fr;gap:3mm;font:400 13px/1.45 "Nunito",sans-serif}
+.lista svg{width:16px;height:16px;margin-top:2px}
+.servicios span{background:transparent;border-color:var(--bioluz)}
+.tarifa{margin-top:4mm;display:flex;align-items:center;gap:3mm;flex-wrap:wrap}
+.tarifa p{margin:0;font:400 12px "Nunito",sans-serif;color:var(--espuma)}
+.marcas span{background:rgba(255,242,247,.08);border-color:rgba(255,242,247,.55)}
+.contacto{margin-top:auto;position:relative;display:grid;grid-template-columns:1fr 46mm;align-items:end;gap:4mm;min-height:52mm;margin-bottom:16mm}
+.contacto .tarjeta{align-self:stretch;display:flex;flex-direction:column;justify-content:center;gap:2.5mm}
+.contacto h3{margin:0;font:700 30px/1 "Grenze Gotisch",Georgia,serif;color:var(--coral);}
+.contacto .mail{display:flex;align-items:center;gap:3mm;font:700 18px "Nunito",sans-serif;color:var(--perla);word-break:break-all}
+.contacto .mail svg{width:24px;height:24px;flex:none}
+.contacto .mail.falta{color:var(--coralp);font-size:14px;font-style:italic}
+.contacto small{font:400 12px "Nunito",sans-serif;color:var(--espuma)}
+.contacto img{max-height:60mm;max-width:100%;justify-self:center;filter:drop-shadow(0 6px 12px rgba(0,0,0,.45))}
+.actualizado{position:absolute;left:14mm;bottom:4mm;z-index:3;font:800 9.5px "Nunito",sans-serif;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,211,228,.7)}
+[hidden]{display:none!important}
+@media print{
+  @page{size:A4;margin:0}
+  html,body{background:none}
+  .barra{display:none}
+  .hojas{display:block;padding:0}
+  .hoja{border-radius:0;box-shadow:none;break-after:page;page-break-after:always;zoom:1!important;margin:0}
+  .hoja:last-child{break-after:auto;page-break-after:auto}
+}
+
+/* ---------- Vampiland ---------- */
+@font-face{font-family:"Grenze Gotisch";font-weight:700;src:url(../../2027/espacios/namy/fuentes/grenze-gotisch-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:"Pinyon Script";font-weight:400;src:url(../../2027/espacios/namy/fuentes/pinyon-script-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"Nunito";font-weight:400;src:url(../../2027/espacios/namy/fuentes/nunito-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"Nunito";font-weight:700;src:url(../../2027/espacios/namy/fuentes/nunito-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:"Nunito";font-weight:800;src:url(../../2027/espacios/namy/fuentes/nunito-latin-800-normal.woff2) format("woff2")}
+body{font-family:"Nunito",system-ui,sans-serif}
+.hoja{background:radial-gradient(110mm 80mm at 85% 8%,rgba(255,45,122,.26),transparent 70%),radial-gradient(110mm 90mm at 10% 70%,rgba(140,10,70,.3),transparent 70%),
+  repeating-linear-gradient(45deg,rgba(255,45,122,.05) 0 1px,transparent 1px 9mm),repeating-linear-gradient(-45deg,rgba(255,45,122,.05) 0 1px,transparent 1px 9mm),#16040f}
+.hoja::before{display:none}
+.barra{border-bottom-color:rgba(255,45,122,.3)}
+.barra b{font:700 24px "Grenze Gotisch",Georgia,serif}
+.pdf{background:var(--bioluz);color:var(--sobre);box-shadow:0 0 16px rgba(255,45,122,.45)}
+.idiomas button[aria-pressed="true"]{color:var(--sobre)}
+.chip{color:var(--sobre);box-shadow:0 0 12px rgba(255,45,122,.45)}
+.chip.rosa,.chip.perla{color:var(--sobre)}
+/* marco gótico en lugar de la pegatina: arco arriba, borde magenta oscuro y la estrellita */
+.pega{box-shadow:0 0 0 2px var(--aleta),0 0 0 6px rgba(22,4,15,.9),0 0 22px rgba(255,45,122,.2)}
+.pega::after{display:none}
+.pega::before{content:"✦";top:-10px;left:50%;transform:translateX(-50%);width:auto;height:auto;border:0;font-size:16px;line-height:1;color:var(--bioluz);text-shadow:0 0 10px var(--bioluz),0 0 2px #16040f}
+.tarjeta{border-radius:30px 30px 12px 12px;background:linear-gradient(180deg,rgba(74,15,49,.92),rgba(42,10,29,.95))}
+.titulo{color:var(--espuma);text-shadow:0 0 12px rgba(255,45,122,.5)}
+.nombre{font-size:84px;text-shadow:0 0 26px rgba(255,45,122,.6),0 5px 0 var(--sobre)}
+.dato b{font-family:"Grenze Gotisch",Georgia,serif;font-size:40px;text-shadow:0 0 14px rgba(255,45,122,.55),0 3px 0 var(--sobre)}
+.arte .brillo{background:radial-gradient(circle,rgba(255,45,122,.34) 0,rgba(216,18,95,.18) 40%,transparent 70%)}
+.arte .emblema{position:relative;width:70mm;height:auto;margin-bottom:22mm;filter:drop-shadow(0 0 18px rgba(255,45,122,.45))}
+.red{border-radius:24px 24px 10px 10px;background:linear-gradient(180deg,rgba(74,15,49,.92),rgba(42,10,29,.95));box-shadow:0 0 0 2px var(--aleta),0 0 0 5px rgba(22,4,15,.9)}
+.red .ic{border-radius:50%}
+.contacto h3{color:var(--bioluz);text-shadow:0 0 16px rgba(255,45,122,.6),0 3px 0 var(--sobre)}
+.pie-ola p{font:400 30px "Pinyon Script",cursive;color:var(--espuma);text-shadow:0 0 12px rgba(255,45,122,.55)}
+.aud div{border-bottom-style:dotted}
+.pie-ola p{bottom:13mm}
+.actualizado{bottom:15.5mm;color:rgba(255,211,228,.7)}
+</style>
+</head>
+<body>
+<div class="barra" id="barra">
+  <b><img src="../../2027/espacios/namy/namy-isotipo.webp" alt="" width="512" height="388">Namy</b>
+  <div class="idiomas" role="group" aria-label="Idioma"><button type="button" data-lang="es" aria-pressed="true">ES</button><button type="button" data-lang="en" aria-pressed="false">EN</button></div>
+  <button class="pdf" type="button" id="pdf">⬇ Descargar PDF</button>
+</div>
+<div class="hojas" id="hojas"></div>
+<script>
+// El aspecto de Vampiland para el motor del kit (prensa/kit.js)
+(function () {
+  let s0 = 0; const rnd = (s) => { s0 = s; return () => (s0 = (s0 * 9301 + 49297) % 233280) / 233280; };
+  const MARIPOSA = (x, y, t, o) => '<g transform="translate(' + x + ' ' + y + ') scale(' + t + ')" fill="#ff2d7a" opacity="' + o + '"><ellipse cx="7.5" cy="8.5" rx="5.5" ry="6" transform="rotate(-25 7.5 8.5)"/><ellipse cx="16.5" cy="8.5" rx="5.5" ry="6" transform="rotate(25 16.5 8.5)"/><ellipse cx="8.6" cy="16.6" rx="3.4" ry="4.2" transform="rotate(25 8.6 16.6)"/><ellipse cx="15.4" cy="16.6" rx="3.4" ry="4.2" transform="rotate(-25 15.4 16.6)"/></g>';
+  // guirnalda de perlas arriba, cruces colgando, mariposas y destellos; en la hoja 2, el encaje abajo
+  function deco(semilla, encaje) {
+    const r = rnd(semilla); let svg = '<g fill="#fff2f7" opacity=".85">';
+    for (let i = 0; i <= 60; i++) { const t = i / 60; svg += '<circle cx="' + (t * 794).toFixed(1) + '" cy="' + (8 + Math.sin(t * Math.PI) * 30).toFixed(1) + '" r="2.4"/>'; }
+    svg += '</g>';
+    [[28, 64], [766, 52]].forEach(([x, l]) => { svg += '<g stroke="#fff2f7" stroke-width="2" opacity=".75"><line x1="' + x + '" y1="0" x2="' + x + '" y2="' + l + '" stroke-dasharray="2 5"/></g><path d="M' + x + ' ' + (l + 2) + 'v22M' + (x - 7) + ' ' + (l + 9) + 'h14" stroke="#ff2d7a" stroke-width="3.2" stroke-linecap="round"/>'; });
+    for (let i = 0; i < 5; i++) svg += MARIPOSA(60 + r() * 680, 160 + r() * 800, 1 + r() * .6, .35 + r() * .3);
+    for (let i = 0; i < 14; i++) { const x = r() * 794, y = 100 + r() * 950, t = 3 + r() * 5; svg += '<path d="M' + x + ' ' + (y - t) + 'Q' + x + ' ' + y + ' ' + (x + t) + ' ' + y + 'Q' + x + ' ' + y + ' ' + x + ' ' + (y + t) + 'Q' + x + ' ' + y + ' ' + (x - t) + ' ' + y + 'Q' + x + ' ' + y + ' ' + x + ' ' + (y - t) + 'Z" fill="#ffd3e4" opacity=".55"/>'; }
+    if (encaje) svg += encajeSvg(1123 - 30);
+    return '<svg class="deco" viewBox="0 0 794 1123" preserveAspectRatio="none" aria-hidden="true">' + svg + '</svg>';
+  }
+  function encajeSvg(y) {
+    let p = '<rect x="0" y="' + y + '" width="794" height="40" fill="rgba(22,4,15,.92)"/><g fill="none" stroke="#ff2d7a" stroke-width="3">';
+    for (let x = 0; x < 820; x += 34) p += '<path d="M' + x + ' ' + y + 'a17 17 0 0 1 34 0"/>';
+    p += '</g><g fill="#fff2f7">'; for (let x = 0; x < 820; x += 34) p += '<circle cx="' + x + '" cy="' + (y + 5) + '" r="3"/>';
+    return p + '</g>';
+  }
+  // pie de la hoja 1: el encaje con dos murciélagos tiernos volando
+  const MURCI = (x, y, t) => '<g transform="translate(' + x + ' ' + y + ') scale(' + t + ')"><path d="M0 -2C-8 -14 -26 -14 -36 -6c4 2 6 6 5 10 6-3 12-2 15 2 3-4 8-5 16-3 8-2 13-1 16 3 3-4 9-5 15-2-1-4 1-8 5-10-10-8-28-8-36 4z" fill="#3a0c28" stroke="#ff2d7a" stroke-width="2.4" stroke-linejoin="round"/><ellipse cx="0" cy="2" rx="8" ry="9" fill="#2a0a1d" stroke="#ff2d7a" stroke-width="2.4"/><circle cx="-3" cy="0" r="2" fill="#fff2f7"/><circle cx="3" cy="0" r="2" fill="#fff2f7"/></g>';
+  const PIE = '<svg viewBox="0 0 794 129" preserveAspectRatio="none" aria-hidden="true">' + MURCI(110, 40, 1.3) + MURCI(690, 30, 1.1) + encajeSvg(99) + '</svg>';
+  window.KYO_PRENSA_TEMA = {
+    raiz: '../../', nombre: 'Namy', isotipo: '../../2027/espacios/namy/namy-isotipo.webp', imgs: {},
+    // sin imagen propia, en el hueco del personaje sale su emblema (la N con corona y alas)
+    emblema: '../../2027/espacios/namy/namy-isotipo.webp',
+    deco, pie: PIE, emoji: '🦇', gracias: { es: '¡Gracias por visitar Vampiland!', en: 'Thanks for visiting Vampiland!' }, oro: '#3ff0c8', acento: '#ff2d7a', suave: '#ffd3e4', tinta: '#2a0618'
+  };
+})();
+</script>
+<script src="../../prensa/kit.js"></script>
+</body>
+</html>

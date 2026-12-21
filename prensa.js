@@ -10,7 +10,9 @@ const FN = n => (K.SUPABASE_URL || '') + '/functions/v1/' + n;
 const HDR = { apikey: K.SUPABASE_ANON_KEY || '', Authorization: 'Bearer ' + (K.SUPABASE_ANON_KEY || '') };
 const aviso = (t, ms = 3200) => { const el = $('#toast'); if (!el) return; el.textContent = t; el.classList.add('on'); clearTimeout(aviso.t); aviso.t = setTimeout(() => el.classList.remove('on'), ms); };
 const clave = () => { try { return localStorage.getItem('kyo_codigo') || ''; } catch (e) { return ''; } };
-const BORRADOR = 'kyo_prensa_borrador';
+// el espacio abierto en Shark Studio (2027/espacio.js): Namy tiene su página (namy/prensa/) y sus textos de ejemplo
+const NAMY = window.KYO_ESPACIO === 'namy';
+const BORRADOR = (window.kyoClave || ((k) => k))('kyo_prensa_borrador');
 const copia = o => JSON.parse(JSON.stringify(o));
 const errTexto = d => d.error === 'bloqueado' ? 'Demasiados intentos fallidos con el código. Espera ' + Math.ceil((d.espera || 60) / 60) + ' min.'
   : d.error === 'clave' ? 'El código de acceso no es válido. Vuelve a entrar al Estudio.'
@@ -18,8 +20,10 @@ const errTexto = d => d.error === 'bloqueado' ? 'Demasiados intentos fallidos co
   : d.error === 'tabla' ? 'Falta la tabla kyo_ajustes (02_anuncios.sql).'
   : 'Error: ' + (d.error || 'sin respuesta');
 
-const ICONOS = [['directo', '📺 Directo'], ['play', '▶ Vídeo'], ['nota', '🎵 Música'], ['chat', '💬 Mensajes'], ['grupo', '👥 Comunidad'], ['web', '🌐 Web'], ['aleta', '🦈 Aleta']];
-const IMAGENES = [['kyo', '🎨 Ilustración de Kyo'], ['kyo3d', '🧊 Modelo 3D'], ['piruleta', '🍭 2027 · Dibujo piruleta'], ['chibi', '🍿 2027 · Chibi palomitas'], ['guino', '😉 2027 · 3D guiño'], ['sonrisa', '😊 2027 · 3D sonrisa'], ['banner', '🦈 2027 · 3D banner'], ['url', '🔗 Una imagen mía (enlace https)'], ['', '🚫 Sin imagen']];
+const ICONOS = [['directo', '📺 Directo'], ['play', '▶ Vídeo'], ['nota', '🎵 Música'], ['chat', '💬 Mensajes'], ['grupo', '👥 Comunidad'], ['web', '🌐 Web']].concat(NAMY ? [] : [['aleta', '🦈 Aleta']]);
+const IMAGENES_KYO = [['kyo', '🎨 Ilustración de Kyo'], ['kyo3d', '🧊 Modelo 3D'], ['piruleta', '🍭 2027 · Dibujo piruleta'], ['chibi', '🍿 2027 · Chibi palomitas'], ['guino', '😉 2027 · 3D guiño'], ['sonrisa', '😊 2027 · 3D sonrisa'], ['banner', '🦈 2027 · 3D banner'], ['url', '🔗 Una imagen mía (enlace https)'], ['', '🚫 Sin imagen']];
+// Namy aún no tiene arte subido: sin imagen sale su emblema; con un enlace https, su imagen
+const IMAGENES = NAMY ? [['', '👑 Mi emblema (sin imagen)'], ['url', '🔗 Una imagen mía (enlace https)']] : IMAGENES_KYO;
 
 // Listas editables: qué campos tiene cada fila
 const LISTAS = {
@@ -43,11 +47,18 @@ function normalizar(d) {
   return n;
 }
 
+// Los textos de ejemplo (window.KYO_PRENSA_DEF) los pone prensa/datos.js (o datos-namy.js en el espacio de Namy):
+// en Shark Studio no están en la página, así que se cargan aquí antes de pintar el editor.
+const defListos = () => (window.KYO_PRENSA_DEF ? Promise.resolve() : new Promise((res) => {
+  const s = document.createElement('script'); s.src = new URL(NAMY ? 'prensa/datos-namy.js' : 'prensa/datos.js', import.meta.url).href; s.onload = s.onerror = res; document.head.appendChild(s);
+}));
+
 let abierto = false;
-function abrir() {
+async function abrir() {
   if (abierto) return; abierto = true;
+  await defListos();
   const app = $('#prensaApp');
-  const enlacePublico = new URL('prensa.html', import.meta.url).href; // junto a este archivo, se abra desde donde se abra
+  const enlacePublico = new URL(NAMY ? 'namy/prensa/' : 'prensa.html', import.meta.url).href; // junto a este archivo, se abra desde donde se abra
   let st = normalizar(null), pendiente = false, lang = 'es';
   let borrador = null; try { borrador = JSON.parse(localStorage.getItem(BORRADOR) || 'null'); } catch (e) {}
 
@@ -88,7 +99,7 @@ function abrir() {
       '</div>' +
       '<div class="ovprev ovcol"><div class="card">' +
         '<div class="acciones"><div class="chips"><label><input type="radio" name="prLang" value="es" checked>ES</label><label><input type="radio" name="prLang" value="en">EN</label></div><span class="nota">Vista previa (2 hojas A4)</span></div>' +
-        '<div class="prmarco" id="prMarco"><iframe title="Vista previa del kit de prensa" src="' + new URL('prensa.html?preview=1', import.meta.url).href + '"></iframe></div>' +
+        '<div class="prmarco" id="prMarco"><iframe title="Vista previa del kit de prensa" src="' + new URL(NAMY ? 'namy/prensa/?preview=1' : 'prensa.html?preview=1', import.meta.url).href + '"></iframe></div>' +
       '</div></div>' +
     '</div>';
 
@@ -197,7 +208,7 @@ function abrir() {
   });
   $$('[data-pdf]', app).forEach(b => b.addEventListener('click', () => {
     if (pendiente) { aviso('Guarda primero: el PDF sale de la versión guardada.', 5000); return; }
-    window.open(enlacePublico + '?lang=' + b.dataset.pdf + '&imprimir=1', '_blank');
+    window.open(enlacePublico + (enlacePublico.includes('?') ? '&' : '?') + 'lang=' + b.dataset.pdf + '&imprimir=1', '_blank');
   }));
 
   // ---------- carga ----------
