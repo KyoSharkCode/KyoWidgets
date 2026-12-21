@@ -69,7 +69,12 @@ function tarjetas() {
 
     '<section class="aj27" aria-labelledby="ajAccT"><h2 id="ajAccT">🔐 Acceso</h2>' +
     '<p class="nota" id="ajAccE">Comprobando…</p><p class="nota" id="ajAccN"></p>' +
-    '<div class="acciones"><button class="btn" type="button" id="ajSalir">Cerrar sesión en este navegador</button></div></section></div>';
+    '<div class="acciones"><button class="btn" type="button" id="ajSalir">Cerrar sesión en este navegador</button></div></section>' +
+
+    // solo sale si esta cuenta también puede entrar en otro estudio (Kyo en el de Namy)
+    '<section class="aj27" aria-labelledby="ajOtrT" id="ajOtr" hidden><h2 id="ajOtrT">🏰 Otros estudios</h2>' +
+    '<p class="nota">Tu cuenta también tiene acceso a estos estudios de Shark Studio. Al cambiar, todo pasa a usar los datos, el bot y los widgets de ese estudio.</p>' +
+    '<div class="acciones" id="ajOtrL" data-sin-nombres></div></section></div>';
 }
 
 function pintarEstado(id, ok, txt) { const el = $(id); el.classList.toggle('ok', ok === true); el.classList.toggle('bad', ok === false); $('span', el).textContent = txt; }
@@ -154,6 +159,16 @@ function pintarAcceso(d) {
 }
 
 let abierto = false;
+// Ajustes → Otros estudios: la lista la busca la puerta al entrar (window.kyoOtrosEspacios); sin ella, no sale nada
+async function pintarOtros() {
+  const caja = document.getElementById('ajOtr');
+  if (!caja || !window.kyoEspacio || !window.kyoOtrosEspacios) return;
+  const lista = await window.kyoOtrosEspacios;
+  caja.hidden = !lista.length;
+  document.getElementById('ajOtrL').innerHTML = lista.map((o) => '<button class="btn pri" type="button" data-estudio="' + o.id + '">⇄ Ir al estudio de ' + String(o.nombre).replace(/[<>&"]/g, '') + '</button>').join('');
+  caja.querySelectorAll('[data-estudio]').forEach((b) => b.addEventListener('click', () => window.kyoEspacio.ir(b.dataset.estudio, '#inicio')));
+}
+
 function abrir(caja) {
   const app = caja || $('#ajustesApp');
   if (abierto) { comprobarSpotify(); comprobarBot(app); return; }
@@ -161,6 +176,7 @@ function abrir(caja) {
   app.innerHTML = tarjetas();
   pintarNombres(app);
   pintarAcceso(window.kyoDentro);
+  pintarOtros();
   ultimaCopia();
 
   $('#ajSpotB').addEventListener('click', () => conectar('spotify-auth', {}, 'Spotify'));
