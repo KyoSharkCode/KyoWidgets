@@ -53,8 +53,12 @@
     ['Menta Byte', '#5EF2B8', 'Datos de juego, progreso y mods'], ['Oro Premio', '#F4C542', 'VIP, metas cumplidas y combos']
   ];
   const VISTAS = ['inicio', 'aletabot', 'ia', 'contadores', 'meta', 'oido', 'perfiles', 'videos', 'escenas', 'widgets', 'anuncios', 'animaciones', 'musicas', 'imagenes', 'horario', 'paneles', 'links', 'prensa', 'marca', 'ajustes'];
+  // el espacio abierto (2027/espacio.js): Kyo ve todas las secciones; otro espacio, solo las suyas
+  const ESP = window.KYO_ESPACIO || 'kyo', EK = window.kyoEspacio || {};
+  const PERMITIDAS = EK.vistas || VISTAS;
+  const delEspacio = (el) => !el.dataset.espacio || el.dataset.espacio === ESP;
   // Las herramientas de "En directo" son las mismas piezas del Estudio 2026 (bot.js, ia.js…): se cargan al abrirlas
-  const V = '2027.26';
+  const V = '2027.27';
   const MODULOS = { aletabot: ['../bot.js', 'kyoBot', 'botApp'], ia: ['../ia.js', 'kyoIA', 'iaApp'], contadores: ['../contadores.js', 'kyoContadores', 'ctApp'], meta: ['../meta.js', 'kyoMeta', 'mtApp'],
     // herramientas del Estudio 2026 que se usan igual en 2027 (el 4.º dato es la función que las abre, si no es «abrir»)
     anuncios: ['../overlays.js', 'kyoOverlays', 'anunciosApp', 'abrirAnuncios'], musicas: ['../animaciones.js', 'kyoAnim', 'musicaApp', 'abrirMusica'], prensa: ['../prensa.js', 'kyoPrensa', 'prensaApp'],
@@ -165,8 +169,8 @@
     // vuelta de Spotify o Twitch tras conectar (#spotify=ok, #bot=error-…, #canal=ok): se avisa en Ajustes
     const vuelta = /^(spotify|bot|canal)=(.*)$/.exec(v);
     if (vuelta) { window.kyoVuelta = { que: vuelta[1], estado: decodeURIComponent(vuelta[2]) }; v = 'ajustes'; history.replaceState(null, '', location.pathname + location.search + '#ajustes'); }
-    if (!VISTAS.includes(v)) v = 'inicio';
-    $$('[data-vista]').forEach((s) => { s.hidden = s.dataset.vista !== v; });
+    if (!PERMITIDAS.includes(v)) v = 'inicio';
+    $$('[data-vista]').forEach((s) => { s.hidden = s.dataset.vista !== v || !delEspacio(s); });
     $$('.nav a').forEach((a) => { if (a.getAttribute('href') === '#' + v) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
     // en el móvil el menú es una fila que se desliza: se centra la sección abierta
     const nav = $('.nav'), act = $('.nav a[aria-current]');
@@ -206,7 +210,45 @@
 
   function aviso(t) { const el = $('#aviso'); el.textContent = t; el.hidden = false; clearTimeout(aviso.t); aviso.t = setTimeout(() => { el.hidden = true; }, 2600); }
 
+  // En otro espacio: fuera lo que no es suyo, sus nombres en las cabeceras y en las herramientas compartidas
+  function prepararEspacio() {
+    $$('[data-espacio]').forEach((el) => { if (!el.matches('[data-vista]')) el.hidden = !delEspacio(el); });
+    if (ESP === 'kyo') return;
+    $$('.nav a').forEach((a) => { a.hidden = !PERMITIDAS.includes(a.getAttribute('href').slice(1)); });
+    // los títulos de grupo sin ninguna sección debajo se esconden
+    $$('.nav .navgrupo').forEach((g) => {
+      let n = g.nextElementSibling, alguna = false;
+      while (n && !n.classList.contains('navgrupo')) { if (n.tagName === 'A' && !n.hidden) alguna = true; n = n.nextElementSibling; }
+      g.hidden = !alguna;
+    });
+    $$('[data-' + ESP + ']').forEach((el) => { el.textContent = el.dataset[ESP]; });
+    // las herramientas (bot.js, ia.js…) son las mismas para todas: se cambian los nombres al pintarse
+    const N = EK.nombres || [];
+    if (!N.length) return;
+    const cambiar = (t) => N.reduce((acc, [re, por]) => acc.replace(re, por), t);
+    const attr = (el, a) => { const v = el.getAttribute(a); if (v) { const n = cambiar(v); if (n !== v) el.setAttribute(a, n); } };
+    const repasar = (nodo) => {
+      if (nodo.nodeType === 3) {
+        const p = nodo.parentElement;
+        if (p && !p.closest('textarea,script,style')) { const n = cambiar(nodo.nodeValue); if (n !== nodo.nodeValue) nodo.nodeValue = n; }
+        return;
+      }
+      if (nodo.nodeType !== 1 || nodo.matches('script,style')) return;
+      ['placeholder', 'aria-label', 'title', 'alt'].forEach((a) => attr(nodo, a));
+      if (!nodo.matches('textarea,input,select')) nodo.childNodes.forEach(repasar);
+    };
+    ['botApp', 'iaApp', 'oidoApp', 'ajustesApp'].forEach((id) => {
+      const caja = document.getElementById(id); if (!caja) return;
+      repasar(caja);
+      new MutationObserver((ms) => ms.forEach((m) => {
+        if (m.type === 'characterData') repasar(m.target);
+        else m.addedNodes.forEach(repasar);
+      })).observe(caja, { childList: true, subtree: true, characterData: true });
+    });
+  }
+
   function iniciar() {
+    prepararEspacio();
     pintar();
     document.addEventListener('change', (e) => {
       const c = e.target.closest('[data-tarea]'); if (!c) return;

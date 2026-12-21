@@ -127,7 +127,9 @@ const BOT_ERR = () => ({ sin_bot: ESP.bot + ' aún no está conectada.', sin_can
 const errBot = (d, que) => BOT_ERR()[d.error] || (ERR_ACCESO.includes(d.error) ? errCodigo(d) : 'No se pudo ' + que + ': ' + (d.error || 'error'));
 
 // ---------- copia de seguridad (localStorage kyo_* + imágenes de IndexedDB) ----------
-const NO = ['kyo_codigo', 'kyo_sesion', 'kyo_ultima_copia'];
+const NO = ['kyo_codigo', 'kyo_sesion', 'kyo_ultima_copia', 'kyo_espacio'];
+// cada espacio (Kyo, Namy…) guarda y restaura solo lo suyo
+const mia = (k) => k.startsWith('kyo_') && !NO.includes(k) && (window.kyoClaveMia ? window.kyoClaveMia(k) : true);
 const abrirBD = () => new Promise((res) => { try { const r = indexedDB.open('kyo_estudio', 1); r.onupgradeneeded = () => r.result.createObjectStore('imagenes'); r.onsuccess = () => res(r.result); r.onerror = () => res(null); } catch (e) { res(null); } });
 const bdTodo = async () => { const db = await abrirBD(); if (!db) return {}; return new Promise((res) => { const out = {}; try { const rq = db.transaction('imagenes').objectStore('imagenes').openCursor(); rq.onsuccess = () => { const c = rq.result; if (c) { out[c.key] = c.value; c.continue(); } else res(out); }; rq.onerror = () => res(out); } catch (e) { res(out); } }); };
 const bdPoner = async (k, v) => { const db = await abrirBD(); if (!db) return; await new Promise((res) => { try { const tx = db.transaction('imagenes', 'readwrite'); tx.objectStore('imagenes').put(v, k); tx.oncomplete = res; tx.onerror = res; } catch (e) { res(); } }); };
@@ -184,7 +186,7 @@ function abrir(caja) {
     const b = e.currentTarget; b.disabled = true;
     try {
       const ajustes = {};
-      for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && k.startsWith('kyo_') && !NO.includes(k)) ajustes[k] = localStorage.getItem(k); }
+      for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && mia(k)) ajustes[k] = localStorage.getItem(k); }
       const imagenes = {};
       if ($('#ajCopImg').checked) { const todo = await bdTodo(); for (const [k, v] of Object.entries(todo)) if (v instanceof Blob) { const t = await aTexto(v); if (t) imagenes[k] = t; } }
       const blob = new Blob([JSON.stringify({ app: 'kyo-estudio', version: 1, fecha: new Date().toISOString(), ajustes, imagenes })], { type: 'application/json' });
@@ -207,7 +209,7 @@ function abrir(caja) {
   $('#ajResNo').addEventListener('click', () => { pendiente = null; $('#ajResC').hidden = true; });
   $('#ajResSi').addEventListener('click', async () => {
     if (!pendiente) return;
-    for (const [k, v] of Object.entries(pendiente.ajustes)) if (k.startsWith('kyo_') && !NO.includes(k) && typeof v === 'string') guardar(k, v);
+    for (const [k, v] of Object.entries(pendiente.ajustes)) if (mia(k) && typeof v === 'string') guardar(k, v);
     for (const [k, v] of Object.entries(pendiente.imagenes || {})) if (typeof v === 'string' && v.startsWith('data:image/')) await bdPoner(k, await (await fetch(v)).blob());
     toast('Copia restaurada. Recargando…', 2500); setTimeout(() => location.reload(), 1200);
   });

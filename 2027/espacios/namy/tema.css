@@ -1,0 +1,79 @@
+/* Shark Studio · espacio de Namy (Vampiland). Se carga solo con ?espacio=namy (2027/espacio.js añade
+   la clase .esp-namy a <html>). Cambia las variables de color y letra del Studio por las de su marca:
+   noche y vino de fondo, magenta como protagonista, menta gema para lo vivo, letra gótica en títulos. */
+@font-face{font-family:"Grenze Gotisch";font-weight:700;font-display:swap;src:url(fuentes/grenze-gotisch-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:"Pinyon Script";font-weight:400;font-display:swap;src:url(fuentes/pinyon-script-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"Nunito";font-weight:400;font-display:swap;src:url(fuentes/nunito-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"Nunito";font-weight:700;font-display:swap;src:url(fuentes/nunito-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:"Nunito";font-weight:800;font-display:swap;src:url(fuentes/nunito-latin-800-normal.woff2) format("woff2")}
+
+:root.esp-namy{
+  /* las variables de la marca 2027 de Kyo, con los colores de Namy */
+  --cs-abisal:#16040f; --cs-abisal-2:#2a0a1d; --cs-indigo:#3a0c28; --cs-aleta:#d8125f; --cs-coral:#ff2d7a; --cs-coral-pastel:#ffd3e4;
+  --cs-bioluz:#ff2d7a; --cs-espuma:#ffd3e4; --cs-perla:#fff2f7; --cs-menta:#3ff0c8; --cs-oro:#3ff0c8;
+  --cs-f-titulo:"Grenze Gotisch",Georgia,serif; --cs-f-nombre:"Nunito",system-ui,sans-serif;
+  --cs-f-hud:"Nunito",system-ui,sans-serif; --cs-f-texto:"Nunito",system-ui,sans-serif;
+  --cs-pegatina:0 0 0 2px #d8125f,0 12px 30px rgba(0,0,0,.55),0 0 26px rgba(255,45,122,.16);
+  /* las del panel (en RGB para usarlas con transparencia) */
+  --t-bioluz:255,45,122; --t-abisal:22,4,15; --t-abisal2:42,10,29; --t-coral:255,45,122; --t-espuma:255,211,228; --t-menta:63,240,200;
+  --t-perla:255,242,247; --t-coralp:255,211,228; --t-aleta:216,18,95; --t-indigo:58,12,40; --t-oro:63,240,200;
+  --t-tenue:#c88aa6; --t-suave:#ecc4d6; --t-apagado:#a06a85;
+}
+
+/* fondo: noche con brillo magenta y su retícula de rombos */
+.esp-namy body{background:
+  radial-gradient(700px 420px at 92% -6%,rgba(255,45,122,.24),transparent 60%),
+  radial-gradient(800px 500px at 18% 60%,rgba(140,10,70,.32),transparent 65%),
+  repeating-linear-gradient(45deg,rgba(255,45,122,.045) 0 1px,transparent 1px 26px),
+  repeating-linear-gradient(-45deg,rgba(255,45,122,.045) 0 1px,transparent 1px 26px),
+  #16040f;background-attachment:fixed}
+
+/* lateral y textos tenues */
+.esp-namy .lado{background:linear-gradient(180deg,rgba(58,12,40,.92),rgba(42,10,29,.94));box-shadow:inset -2px 0 0 rgba(216,18,95,.55)}
+.esp-namy .navgrupo,.esp-namy .nav .sn,.esp-namy footer{color:#c88aa6}
+.esp-namy .logo-mini{border-bottom-color:rgba(255,45,122,.25)}
+.esp-namy .logo-mini .isologo{width:150px;filter:drop-shadow(0 0 14px rgba(255,45,122,.35));animation:none}
+.esp-namy .logo-mini b{font-family:"Grenze Gotisch",Georgia,serif;font-weight:700;font-size:24px}
+.esp-namy .logo-mini b span{color:#ff2d7a}
+
+/* títulos: su gótica, con brillo magenta (solo en tamaño grande) */
+.esp-namy .vhead h1,.esp-namy #puertaCaja h1{font-family:"Grenze Gotisch",Georgia,serif;font-weight:700;letter-spacing:.01em;
+  -webkit-text-stroke:0;text-shadow:0 0 18px rgba(255,45,122,.45),0 3px 0 #2a0618}
+.esp-namy .vhead h1 span{color:#ff2d7a}
+.esp-namy .eyebrow{font-weight:800;letter-spacing:.2em}
+
+/* marco gótico: arriba en arco, abajo más recto, borde magenta oscuro y una estrellita encima */
+.esp-namy .panel,.esp-namy .tile,.esp-namy .modulo .card,.esp-namy .aj27,.esp-namy #puertaCaja{
+  border-radius:34px 34px 14px 14px;background:linear-gradient(180deg,rgba(74,15,49,.88),rgba(42,10,29,.92));
+  box-shadow:0 0 0 2px #d8125f,0 12px 30px rgba(0,0,0,.55),0 0 26px rgba(255,45,122,.14);border:0}
+.esp-namy .panel,.esp-namy #puertaCaja{position:relative}
+/* las esquinas HUD son de Kyo: en Vampiland, la estrellita sobre el arco */
+.esp-namy .tile::before,.esp-namy .tile::after,.esp-namy .panel::after,.esp-namy .esc::before,.esp-namy .esc::after,.esp-namy .herr .card::before,.esp-namy .herr .card::after{display:none}
+.esp-namy .panel::before,.esp-namy #puertaCaja::before{content:"✦";position:absolute;top:-12px;left:50%;right:auto;bottom:auto;width:auto;height:auto;transform:translateX(-50%);
+  border:0;border-radius:0;font-size:20px;line-height:1;color:#ff2d7a;text-shadow:0 0 10px #ff2d7a,0 0 2px #16040f;background:none;padding:0}
+.esp-namy .panel h2,.esp-namy .aj27 h2{color:#ffd3e4}
+
+/* botones: magenta con texto vino oscuro (se lee mejor que el blanco) */
+.esp-namy #btnGoogle,.esp-namy .modulo .btn.pri,.esp-namy .aj27 .btn.pri{background:#ff2d7a;color:#2a0618;border-color:#ff2d7a}
+.esp-namy .cambio-esp{border-color:rgba(255,45,122,.5);background:rgba(22,4,15,.6)}
+.esp-namy .pasos-esp a::before{background:#ff2d7a;color:#2a0618}
+.esp-namy .pasos-esp a{background:rgba(22,4,15,.5);border-color:rgba(255,45,122,.22)}
+
+/* las herramientas compartidas (bot, IA, oído, ajustes) */
+.esp-namy .modulo{--panel2:#3a0c28;--line:rgba(255,45,122,.2);--line2:rgba(255,45,122,.42);--dim:#ecc4d6;--faint:#c88aa6}
+.esp-namy .modulo .chips label:has(input:checked),.esp-namy .modulo .ovsw input:checked + span{background:rgba(255,45,122,.16)}
+.esp-namy .modulo .ovtag,.esp-namy .modulo .guianota,.esp-namy .modulo .btn.activo{background:rgba(255,45,122,.1)}
+.esp-namy .modulo .ovtag{border-color:rgba(255,45,122,.35)}
+.esp-namy .modulo .ovestado.pend,.esp-namy .modulo .url input{color:#ffd3e4}
+.esp-namy .modulo .ctico,.esp-namy .modulo .cticonos button[aria-pressed="true"],.esp-namy .modulo .cticonos button:hover,.esp-namy .modulo .subtabs button[aria-pressed="true"]{color:#2a0618}
+.esp-namy .modulo .ctico{box-shadow:0 0 0 3px #fff2f7,0 0 0 5px #16040f}
+.esp-namy .modulo .versiones{background:rgba(63,240,200,.05)}
+.esp-namy .modulo .prmarco,.esp-namy .modulo .ovmarco{background:#16040f}
+.esp-namy .modulo .grupo h3{font-family:"Nunito",system-ui,sans-serif;font-weight:800}
+.esp-namy ::-webkit-scrollbar-thumb:hover{background:linear-gradient(180deg,#ffd3e4,#ff2d7a)}
+
+@media (max-width:860px){
+  .esp-namy .lado{box-shadow:0 2px 0 #d8125f}
+  .esp-namy .tile,.esp-namy .panel{box-shadow:0 0 0 2px #d8125f,0 10px 24px rgba(0,0,0,.5)}
+}
+@media (prefers-reduced-motion:reduce){.esp-namy .logo-mini .isologo{animation:none}}
