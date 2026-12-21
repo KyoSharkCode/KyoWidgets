@@ -14,7 +14,7 @@
   var NAMY = TEMA === 'namy';
   var sc = document.querySelector('.scene') || (NAMY && document.querySelector('.stage')); if (!sc) return;
   // lo que se aparta mientras sale un anuncio: el personaje (en Namy, su arte o el ataúd con sus zzz)
-  var VERT = sc.classList.contains('v'), ARTS = [].slice.call(sc.querySelectorAll(NAMY ? '.pj,.ataud,.zzz' : '.art'));
+  var VERT = sc.classList.contains('v'), ARTS = [].slice.call(sc.querySelectorAll(NAMY ? '.pj,.ataud,.luna,.zzz' : '.art'));
   var q = new URLSearchParams(location.search), PREVIEW = q.get('preview') === '1';
   var WIDGET = ESC === 'widget', CINTA = WIDGET && q.get('diseno') === 'cinta', DEMO = WIDGET && q.get('demo') === '1';
   var PAUSA = WIDGET ? Math.max(0, Math.min(120, Number(q.get('cada')) || 0)) * (DEMO ? 1000 : 60000) : 0;
@@ -49,7 +49,7 @@
   // Zona que ocupa la imagen de Kyo (centro y ancho máximo de la tarjeta)
   var Z = CINTA ? { cx: 450, cy: 124, w: 840 } : WIDGET ? { cx: 480, cy: 350, w: 880 } : NAMY ? { cx: 1420, cy: 520, w: 760 } : VERT ? { cx: 540, cy: 1330, w: 880 } : { cx: 1475, cy: 530, w: 760 };
   var css = '' +
-    '.art,.pj,.ataud,.zzz{transition:opacity .7s ease,filter .7s ease}.kad-fuera{opacity:0!important;filter:blur(6px)}' +
+    '.art,.pj,.ataud,.luna,.zzz{transition:opacity .7s ease,filter .7s ease}.kad-fuera{opacity:0!important;filter:blur(6px)}' +
     '.kad{position:absolute;z-index:6;left:' + Z.cx + 'px;top:' + Z.cy + 'px;width:' + Z.w + 'px;transform:translate(-50%,-50%);font-family:"Fredoka","M PLUS Rounded 1c",system-ui,sans-serif;pointer-events:none;display:flex;justify-content:center}' +
     '.kad[hidden]{display:none}' +
     '.kad-flota{animation:kadFlota 4.2s ease-in-out infinite;max-width:100%}' +

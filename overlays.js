@@ -210,7 +210,7 @@ function abrir(o = {}) {
 let anunciosAbierto = false;
 function abrirAnuncios(caja) {
   if (anunciosAbierto) return; anunciosAbierto = true;
-  if (NAMY) abrir({ app: caja || $('#anunciosApp'), soloAnuncios: true, temas: [['namy', '🦇 Vampiland']], escenasPrev: [['ya-regreso', 'Ya regreso']] });
+  if (NAMY) abrir({ app: caja || $('#anunciosApp'), soloAnuncios: true, temas: [['namy', '🦇 Vampiland']], escenasPrev: [['ya-regreso', 'Ya regreso'], ['terminando', 'Terminando']] });
   else abrir({ app: caja || $('#anunciosApp'), soloAnuncios: true, temas: [['2027', '🦈 Temporada 2027'], ['marea', '🌊 Marea Nocturna']] });
 }
 window.kyoOverlays = { abrir, abrirAnuncios };
