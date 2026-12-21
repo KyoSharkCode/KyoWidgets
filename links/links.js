@@ -33,6 +33,17 @@ export const DEF = {
   ]
 };
 
+// Los de ejemplo del espacio de Namy (namy/links/): solo lo que se sabe seguro; el resto lo añade ella en su Studio
+export const DEF_NAMY = {
+  v: 1,
+  frase: 'Reina Vampira · VTuber por diversión 🦇 ¡Bienvenida a Vampiland!',
+  codigo: { ver: false, etiqueta: 'Código de creadora', texto: '' },
+  grupos: [
+    { titulo: 'Directos', adulto: false, enlaces: [
+      { titulo: 'Twitch', sub: 'twitch.tv/namy_38', url: 'https://twitch.tv/namy_38', icono: 'directo', principal: true }] }
+  ]
+};
+
 // Iconos propios (sin logos de otras marcas). El nombre es lo que se guarda; la etiqueta, lo que se ve en el editor.
 export const ICONOS = {
   directo: ['Directo', '<rect x="3" y="5" width="18" height="12" rx="3"/><path d="M10 9l4 2-4 2z"/><path d="M8 21h8"/>'],
@@ -58,8 +69,9 @@ const seguro = (u) => { try { return new URL(u).protocol === 'https:' ? u : ''; 
 // Pinta la frase, el código y las secciones dentro de la página (los textos van como texto, nunca como HTML)
 // o.mayor: si ya confirmó que tiene 18 años o más (las secciones +18 salen abiertas)
 // o.alConfirmar: se llama al pulsar «Tengo 18 años o más»
+// o.def: lo de ejemplo si aún no hay nada guardado (por defecto, el de Kyo)
 export function pintar(d, o = {}) {
-  d = d && Array.isArray(d.grupos) ? d : DEF;
+  d = d && Array.isArray(d.grupos) ? d : (o.def || DEF);
   const frase = document.getElementById('frase');
   frase.textContent = d.frase || ''; frase.hidden = !d.frase;
   const c = d.codigo || {}, cod = document.getElementById('codigo');

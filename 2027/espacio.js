@@ -12,7 +12,7 @@
     id = localStorage.getItem('kyo_espacio') || 'kyo';
   } catch (e) {}
   // lo que ve cada espacio (Kyo lo ve todo) y los nombres que cambian en las herramientas compartidas
-  const VISTAS = { namy: ['inicio', 'aletabot', 'ia', 'contadores', 'oido', 'escenas', 'widgets', 'anuncios', 'ajustes'] };
+  const VISTAS = { namy: ['inicio', 'aletabot', 'ia', 'contadores', 'oido', 'escenas', 'widgets', 'anuncios', 'horario', 'paneles', 'links', 'prensa', 'ajustes'] };
   const NOMBRES = {
     namy: [[/AletaBot/g, 'VampiBot'], [/Aleta/g, 'Vampi'], [/aleta/g, 'vampi'], [/KyoSumiVT/g, 'Namy'], [/\bKyo\b/g, 'Namy'], [/🦈/g, '🦇'], [/💙/g, '💖']]
   };

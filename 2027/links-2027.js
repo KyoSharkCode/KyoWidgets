@@ -3,7 +3,10 @@
 // con una sección +18 que sale cerrada tras un aviso. Al guardar se publica en la función «links» de Supabase.
 // La vista previa de la derecha es la propia página (links/?vista=1) dentro de un marco de móvil: recibe los datos al escribir.
 
-import { DEF, ICONOS } from '../links/links.js';
+import { DEF as DEF_KYO, DEF_NAMY, ICONOS } from '../links/links.js';
+// el espacio abierto (2027/espacio.js): Namy tiene su propia página (namy/links/) con sus enlaces de ejemplo
+const NAMY = window.KYO_ESPACIO === 'namy';
+const DEF = NAMY ? DEF_NAMY : DEF_KYO;
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -11,9 +14,9 @@ const K = window.KYO || {};
 const FN = (n) => (K.SUPABASE_URL || '') + '/functions/v1/' + n;
 const HDR = { apikey: K.SUPABASE_ANON_KEY || '', Authorization: 'Bearer ' + (K.SUPABASE_ANON_KEY || '') };
 const clave = () => { try { return localStorage.getItem('kyo_codigo') || ''; } catch (e) { return ''; } };
-const BORRADOR = 'kyo_links_borrador';
-const PAGINA = new URL('../links/', import.meta.url).href;
-const VISTA = new URL('../links/?vista=1', import.meta.url).href;
+const BORRADOR = (window.kyoClave || ((k) => k))('kyo_links_borrador');
+const PAGINA = new URL(NAMY ? '../namy/links/' : '../links/', import.meta.url).href;
+const VISTA = new URL((NAMY ? '../namy/links/' : '../links/') + '?vista=1', import.meta.url).href;
 const copia = (o) => JSON.parse(JSON.stringify(o));
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const urlOk = (u) => /^https:\/\/[^\s<>"']+$/i.test(String(u || '').trim());

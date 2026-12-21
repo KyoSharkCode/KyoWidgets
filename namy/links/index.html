@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Namy · Links</title>
+<meta name="description" content="Todos los enlaces de Namy, la Reina Vampira: directos, comunidad y más.">
+<meta name="theme-color" content="#16040f">
+<meta property="og:title" content="Namy · Links">
+<meta property="og:description" content="Reina Vampira · VTuber por diversión. Todos sus enlaces.">
+<meta property="og:image" content="../../2027/espacios/namy/namy-logo.webp">
+<link rel="icon" type="image/webp" href="../../2027/espacios/namy/namy-isotipo.webp">
+<!-- Página de links de Namy (Vampiland). Los enlaces se editan en su espacio de Shark Studio → Página de links
+     y se leen de la función «links» de SU proyecto (NamyWidgets); si no responde, salen los de ejemplo (DEF_NAMY de links.js).
+     Comparte la lógica con la de Kyo (../../links/links.js); solo cambia el aspecto. Los logos son © Namy. -->
+<style>
+@font-face{font-family:"Grenze Gotisch";font-weight:700;font-display:swap;src:url(../../2027/espacios/namy/fuentes/grenze-gotisch-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:"Pinyon Script";font-weight:400;font-display:swap;src:url(../../2027/espacios/namy/fuentes/pinyon-script-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"Nunito";font-weight:400;font-display:swap;src:url(../../2027/espacios/namy/fuentes/nunito-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"Nunito";font-weight:700;font-display:swap;src:url(../../2027/espacios/namy/fuentes/nunito-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:"Nunito";font-weight:800;font-display:swap;src:url(../../2027/espacios/namy/fuentes/nunito-latin-800-normal.woff2) format("woff2")}
+:root{
+  --noche:#16040f;--vino:#2a0a1d;--vino2:#3a0c28;--borde:#6b1745;--magenta:#ff2d7a;--magenta2:#d8125f;--rosa:#ffd3e4;--perla:#fff2f7;--menta:#3ff0c8;--tenue:#c88aa6;--sobre:#2a0618;
+  --gotica:"Grenze Gotisch",Georgia,serif;--script:"Pinyon Script",cursive;--texto:"Nunito",system-ui,sans-serif;--rebote:cubic-bezier(.34,1.56,.64,1);
+}
+*{box-sizing:border-box}
+html{background:var(--noche);color-scheme:dark}
+body{position:relative;margin:0;min-height:100vh;color:var(--perla);font-family:var(--texto);font-size:15px;line-height:1.5;
+  background:
+    radial-gradient(600px 380px at 85% -4%,rgba(255,45,122,.26),transparent 62%),
+    radial-gradient(700px 480px at 10% 55%,rgba(140,10,70,.3),transparent 66%),
+    repeating-linear-gradient(45deg,rgba(255,45,122,.045) 0 1px,transparent 1px 26px),
+    repeating-linear-gradient(-45deg,rgba(255,45,122,.045) 0 1px,transparent 1px 26px),
+    var(--noche);background-attachment:fixed}
+/* guirnalda de perlas arriba y encaje abajo */
+.guirnalda{position:absolute;left:0;right:0;top:0;height:60px;pointer-events:none;z-index:0}
+.encaje{position:absolute;left:0;right:0;bottom:0;height:46px;pointer-events:none;z-index:0;
+  background:radial-gradient(circle at 20px 6px,var(--perla) 0 3.4px,transparent 4px) 0 100%/40px 12px repeat-x,
+             radial-gradient(circle at 20px 24px,transparent 17px,var(--magenta) 17.5px 20px,transparent 20.5px) 0 0/40px 26px repeat-x;
+  filter:drop-shadow(0 0 6px rgba(255,45,122,.6))}
+.mariposa{position:fixed;width:26px;height:26px;fill:var(--magenta);filter:drop-shadow(0 0 8px rgba(255,45,122,.8));opacity:.75;animation:vuela 7s ease-in-out infinite;pointer-events:none;z-index:0}
+@keyframes vuela{50%{transform:translate(8px,-14px) rotate(8deg)}}
+
+main{position:relative;z-index:1;width:min(100% - 32px,520px);margin:0 auto;padding:58px 0 110px;display:grid;gap:22px}
+
+/* cabecera */
+.cab{display:grid;justify-items:center;text-align:center;gap:10px}
+.medallon{width:118px;height:118px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 50% 38%,#4a0f31,var(--vino) 75%);
+  box-shadow:0 0 0 3px var(--magenta2),0 0 0 8px rgba(22,4,15,.92),0 0 30px rgba(255,45,122,.4);animation:flota 5s ease-in-out infinite}
+.medallon img{width:84%;height:auto}
+@keyframes flota{50%{transform:translateY(-5px)}}
+.logo{width:min(70vw,300px);height:auto;filter:drop-shadow(0 0 16px rgba(255,45,122,.35))}
+.chip{font:800 12.5px var(--texto);letter-spacing:.2em;text-transform:uppercase;color:var(--sobre);background:var(--magenta);padding:5px 14px;border-radius:999px;box-shadow:0 0 16px rgba(255,45,122,.45)}
+.bio{margin:0;color:var(--rosa);font-size:15.5px;max-width:34ch}
+
+/* marco gótico: arco arriba, borde magenta oscuro, estrellita encima */
+.marco{position:relative;border-radius:32px 32px 14px 14px;background:linear-gradient(180deg,rgba(74,15,49,.92),rgba(42,10,29,.95));
+  box-shadow:0 0 0 2px var(--magenta2),0 0 0 6px rgba(22,4,15,.9),0 0 22px rgba(255,45,122,.2)}
+
+/* código de creadora */
+.codigo{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;cursor:pointer;border:0;text-align:left;color:inherit;font:inherit;padding:18px 16px 14px 20px}
+.codigo::before{content:"✦";position:absolute;top:-12px;left:50%;transform:translateX(-50%);font-size:18px;line-height:1;color:var(--magenta);text-shadow:0 0 10px var(--magenta),0 0 2px var(--noche)}
+.codigo small{display:block;font:800 11px var(--texto);letter-spacing:.18em;text-transform:uppercase;color:var(--rosa)}
+.codigo b{font:800 30px/1.1 var(--texto);color:var(--perla);letter-spacing:.12em;text-shadow:0 0 14px rgba(255,45,122,.6),0 3px 0 var(--sobre)}
+.codigo .copiar{flex:none;font:800 13px var(--texto);color:var(--sobre);background:var(--magenta);border-radius:999px;padding:7px 14px}
+.codigo.ok .copiar{background:var(--menta)}
+
+/* grupos de enlaces */
+.grupo{display:grid;gap:12px}
+.grupo h2{margin:8px 0 0;display:flex;align-items:center;gap:10px;font:700 26px/1 var(--gotica);color:var(--rosa);text-shadow:0 0 12px rgba(255,45,122,.45)}
+.grupo h2::after{content:"";flex:1;height:0;border-top:2px dotted rgba(255,242,247,.55)}
+a.enl{position:relative;display:flex;align-items:center;gap:14px;min-height:64px;padding:10px 16px 10px 12px;text-decoration:none;color:var(--perla);
+  border-radius:26px 26px 12px 12px;background:linear-gradient(180deg,rgba(74,15,49,.92),rgba(42,10,29,.95));
+  box-shadow:0 0 0 2px var(--magenta2),0 0 0 6px rgba(22,4,15,.9);transition:transform .3s var(--rebote),box-shadow .3s}
+@media (hover:hover) and (pointer:fine){a.enl:hover{transform:translateY(-3px);box-shadow:0 0 0 2px var(--magenta),0 0 0 6px rgba(22,4,15,.9),0 0 22px rgba(255,45,122,.45)}}
+a.enl:active{transform:translateY(2px)}
+a.enl:focus-visible{outline:3px solid var(--menta);outline-offset:8px}
+.ico{flex:none;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:var(--vino2);box-shadow:inset 0 0 0 2px rgba(255,45,122,.55)}
+.ico svg{width:22px;height:22px;fill:none;stroke:var(--rosa);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.txt{display:grid;min-width:0}
+.txt b{font:800 17px var(--texto);line-height:1.2}
+.txt span{font-size:13px;color:var(--rosa);opacity:.85;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.flecha{margin-left:auto;flex:none;width:18px;height:18px;fill:none;stroke:var(--magenta);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+/* el principal: magenta (lo que hay que pulsar), con la gema menta */
+a.enl.top{background:linear-gradient(180deg,#ff4b8f,var(--magenta2));box-shadow:0 0 0 2px var(--magenta),0 0 0 6px rgba(22,4,15,.9),0 0 24px rgba(255,45,122,.5)}
+a.enl.top::before{content:"✦";position:absolute;top:-12px;left:50%;transform:translateX(-50%);font-size:18px;line-height:1;color:var(--magenta);text-shadow:0 0 10px var(--magenta),0 0 2px var(--noche)}
+a.enl.top .ico{background:rgba(42,6,24,.3);box-shadow:inset 0 0 0 2px rgba(255,242,247,.6)}
+a.enl.top .ico svg{stroke:var(--perla)}
+a.enl.top .txt b{color:var(--sobre)}
+a.enl.top .txt span{color:var(--sobre);opacity:.85}
+a.enl.top .flecha{stroke:var(--sobre)}
+.tag{flex:none;margin-left:auto;font:800 10.5px var(--texto);letter-spacing:.14em;text-transform:uppercase;color:var(--sobre);background:var(--menta);border-radius:999px;padding:3px 9px}
+
+/* +18: cerrado tras un aviso; los enlaces se muestran al confirmar la edad */
+.aviso18{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:12px 14px;padding:14px 16px 16px 12px;border-radius:26px 26px 12px 12px;background:var(--vino2);box-shadow:0 0 0 2px var(--magenta2),0 0 0 6px rgba(22,4,15,.9)}
+.aviso18 .ico{background:var(--vino)}
+.aviso18 button{grid-column:1/-1;justify-self:start;font:800 15px var(--texto);color:var(--sobre);background:var(--magenta);border:0;border-radius:999px;padding:9px 18px;cursor:pointer}
+.aviso18 button:focus-visible{outline:3px solid var(--menta);outline-offset:4px}
+.adulto > .grupo[hidden],.aviso18[hidden],.codigo[hidden],.bio[hidden]{display:none}
+footer{text-align:center;color:var(--tenue);font-size:12.5px}
+footer .firma{display:block;font:400 26px var(--script);color:var(--rosa);text-shadow:0 0 12px rgba(255,45,122,.5);margin-bottom:2px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.grupos{display:grid;gap:22px}
+.vista .mariposa{display:none}
+</style>
+<script src="../../overlays/namy/config.js"></script>
+</head>
+<body>
+<svg class="guirnalda" viewBox="0 0 400 60" preserveAspectRatio="none" aria-hidden="true" id="guirnalda"></svg>
+<div class="encaje" aria-hidden="true"></div>
+
+<main>
+  <header class="cab">
+    <span class="medallon"><img src="../../2027/espacios/namy/namy-isotipo.webp" alt="" width="512" height="388"></span>
+    <img class="logo" src="../../2027/espacios/namy/namy-logo.webp" alt="Namy" width="900" height="365">
+    <span class="chip">@namy_38</span>
+    <p class="bio" id="frase" hidden></p>
+  </header>
+
+  <button class="codigo marco" type="button" id="codigo" hidden>
+    <span><small id="codigoEtiqueta"></small><b id="codigoTexto"></b></span>
+    <span class="copiar" id="copiarTxt">Copiar</span>
+  </button>
+
+  <div id="grupos" class="grupos"></div>
+
+  <footer><span class="firma">Con cariño, tu reina</span>🦇 Namy · Vampiland</footer>
+</main>
+
+<script type="module">
+import { DEF_NAMY, pintar } from '../../links/links.js';
+const K = window.KYO || {};
+const vista = new URLSearchParams(location.search).has('vista');
+// lo que recuerda este navegador va aparte del de Kyo (la misma web)
+const C18 = 'kyo_links_18@namy', CACHE = 'kyo_links_cache@namy';
+const leerS = (k) => { try { return sessionStorage.getItem(k); } catch (e) { return null; } };
+const leerL = (k) => { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } };
+let mayor = !vista && leerS(C18) === '1';
+const dibujar = (d) => pintar(d, { def: DEF_NAMY, mayor, alConfirmar: () => { mayor = true; if (!vista) try { sessionStorage.setItem(C18, '1'); } catch (e) {} } });
+
+if (vista) {
+  // Vista previa de Shark Studio: los datos llegan del editor (misma web) y los enlaces no navegan
+  document.body.classList.add('vista');
+  addEventListener('message', (e) => { if (e.origin === location.origin && e.data && e.data.tipo === 'kyo-links') dibujar(e.data.datos); });
+  document.addEventListener('click', (e) => { if (e.target.closest('a')) e.preventDefault(); });
+  if (parent !== window) parent.postMessage({ tipo: 'kyo-links-lista' }, location.origin);
+  dibujar(DEF_NAMY);
+} else {
+  // Primero lo último que vio este navegador (sin esperar), luego lo guardado en Supabase
+  const cache = leerL(CACHE);
+  if (cache) dibujar(cache);
+  const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 3000);
+  try {
+    const r = await fetch(K.SUPABASE_URL + '/functions/v1/links', { headers: { apikey: K.SUPABASE_ANON_KEY, Authorization: 'Bearer ' + K.SUPABASE_ANON_KEY }, signal: ctl.signal });
+    const d = await r.json();
+    if (d.ok && d.datos && Array.isArray(d.datos.grupos)) { dibujar(d.datos); try { localStorage.setItem(CACHE, JSON.stringify(d.datos)); } catch (e) {} }
+    else if (!cache) dibujar(DEF_NAMY);
+  } catch (e) { if (!cache) dibujar(DEF_NAMY); }
+  clearTimeout(t);
+}
+
+// copiar el código de creadora
+document.getElementById('codigo').addEventListener('click', async (e) => {
+  const b = e.currentTarget, t = document.getElementById('copiarTxt');
+  try { await navigator.clipboard.writeText(b.dataset.codigo || ''); } catch (er) {}
+  b.classList.add('ok'); t.textContent = '✓ ¡Copiado!';
+  setTimeout(() => { b.classList.remove('ok'); t.textContent = 'Copiar'; }, 2200);
+});
+
+// guirnalda de perlas con dos cruces colgando, y unas mariposas que brillan
+(function () {
+  const g = document.getElementById('guirnalda'); let p = '';
+  for (let i = 0; i <= 40; i++) { const x = i * 10, y = 10 + Math.sin((i / 40) * Math.PI) * 26; p += '<circle cx="' + x + '" cy="' + y.toFixed(1) + '" r="1.8" fill="#fff2f7"/>'; }
+  g.innerHTML = p;
+  const M = '<ellipse cx="7.5" cy="8.5" rx="5.5" ry="6" transform="rotate(-25 7.5 8.5)"/><ellipse cx="16.5" cy="8.5" rx="5.5" ry="6" transform="rotate(25 16.5 8.5)"/><ellipse cx="8.6" cy="16.6" rx="3.4" ry="4.2" transform="rotate(25 8.6 16.6)"/><ellipse cx="15.4" cy="16.6" rx="3.4" ry="4.2" transform="rotate(-25 15.4 16.6)"/>';
+  [[6, 22, 0], [88, 40, 2.4], [10, 78, 4.1]].forEach(([x, y, d]) => {
+    const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); s.setAttribute('class', 'mariposa'); s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('aria-hidden', 'true');
+    s.style.left = x + '%'; s.style.top = y + '%'; s.style.animationDelay = '-' + d + 's'; s.innerHTML = M; document.body.appendChild(s);
+  });
+})();
+</script>
+</body>
+</html>
