@@ -58,7 +58,7 @@
   const PERMITIDAS = EK.vistas || VISTAS;
   const delEspacio = (el) => !el.dataset.espacio || el.dataset.espacio === ESP;
   // Las herramientas de "En directo" son las mismas piezas del Estudio 2026 (bot.js, ia.js…): se cargan al abrirlas
-  const V = '2027.32';
+  const V = '2027.33';
   const MODULOS = { aletabot: ['../bot.js', 'kyoBot', 'botApp'], ia: ['../ia.js', 'kyoIA', 'iaApp'], contadores: ['../contadores.js', 'kyoContadores', 'ctApp'], meta: ['../meta.js', 'kyoMeta', 'mtApp'],
     // herramientas del Estudio 2026 que se usan igual en 2027 (el 4.º dato es la función que las abre, si no es «abrir»)
     anuncios: ['../overlays.js', 'kyoOverlays', 'anunciosApp', 'abrirAnuncios'], musicas: ['../animaciones.js', 'kyoAnim', 'musicaApp', 'abrirMusica'], prensa: ['../prensa.js', 'kyoPrensa', 'prensaApp'],
@@ -224,6 +224,7 @@
     });
     $$('[data-' + ESP + ']').forEach((el) => { el.textContent = el.dataset[ESP]; });
     // las herramientas (bot.js, ia.js…) son las mismas para todas: se cambian los nombres al pintarse
+    // (menos dentro de [data-sin-nombres]: p. ej. el botón «Ir al estudio de Kyo» de Ajustes)
     const N = EK.nombres || [];
     if (!N.length) return;
     const cambiar = (t) => N.reduce((acc, [re, por]) => acc.replace(re, por), t);
@@ -231,10 +232,10 @@
     const repasar = (nodo) => {
       if (nodo.nodeType === 3) {
         const p = nodo.parentElement;
-        if (p && !p.closest('textarea,script,style')) { const n = cambiar(nodo.nodeValue); if (n !== nodo.nodeValue) nodo.nodeValue = n; }
+        if (p && !p.closest('textarea,script,style,[data-sin-nombres]')) { const n = cambiar(nodo.nodeValue); if (n !== nodo.nodeValue) nodo.nodeValue = n; }
         return;
       }
-      if (nodo.nodeType !== 1 || nodo.matches('script,style')) return;
+      if (nodo.nodeType !== 1 || nodo.matches('script,style,[data-sin-nombres]')) return;
       ['placeholder', 'aria-label', 'title', 'alt'].forEach((a) => attr(nodo, a));
       if (!nodo.matches('textarea,input,select')) nodo.childNodes.forEach(repasar);
     };

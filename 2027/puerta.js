@@ -48,17 +48,20 @@
     } catch (e) { return false; }
   }
   const otros = () => (window.kyoEspacio ? window.kyoEspacio.otros() : []);
-  // ya dentro: si la misma cuenta también tiene otro espacio, aparece el botón para cambiar (Kyo, si está en la lista de Namy)
+  // ya dentro: los otros estudios a los que también puede entrar esta cuenta (Kyo, si está en la lista de Namy).
+  // Se pregunta una sola vez; la lista queda en window.kyoOtrosEspacios para Ajustes → Otros estudios.
+  const nombreDe = (id) => (id === 'kyo' ? 'Kyo' : ((window.KYO_ESPACIOS || {})[id] || {}).nombre || id);
+  async function buscarOtros() {
+    const lista = [];
+    for (const id of otros()) if (await verificarEn(id)) lista.push({ id, nombre: nombreDe(id) });
+    return lista;
+  }
   async function avisarOtros() {
-    const b = $('#cambioEspacio'); if (!b) return;
-    for (const id of otros()) {
-      if (await verificarEn(id)) {
-        const nombre = id === 'kyo' ? 'Kyo' : ((window.KYO_ESPACIOS || {})[id] || {}).nombre || id;
-        b.textContent = '⇄ Ir al espacio de ' + nombre; b.hidden = false;
-        b.onclick = () => window.kyoEspacio.ir(id, '#inicio');
-        return;
-      }
-    }
+    window.kyoOtrosEspacios = window.kyoOtrosEspacios || buscarOtros();
+    const lista = await window.kyoOtrosEspacios, b = $('#cambioEspacio');
+    if (!b || !lista.length) return;
+    b.textContent = '⇄ Ir al estudio de ' + lista[0].nombre; b.hidden = false;
+    b.onclick = () => window.kyoEspacio.ir(lista[0].id, '#inicio');
   }
 
   function mostrarPuerta(info, msg) {
