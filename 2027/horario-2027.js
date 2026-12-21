@@ -104,7 +104,7 @@ export function horas(inicio, i, hora) {
   return ZONAS.map(([tz, n]) => {
     const p = Object.fromEntries(new Intl.DateTimeFormat('en-GB', { timeZone: tz, hour: '2-digit', minute: '2-digit', day: 'numeric', hourCycle: 'h23' }).formatToParts(t).map((x) => [x.type, x.value]));
     const h = Number(p.hour), m = Number(p.minute), d = Number(p.day);
-    return { zona: n, hora: n === 'ESP' ? String(h).padStart(2, '0') + ':' + String(m).padStart(2, '0') : fmt12(h, m), dia: d === base ? 0 : (d > base || d === 1) ? 1 : -1 };
+    return { zona: n, hora: n === 'ESP' && !NAMY ? String(h).padStart(2, '0') + ':' + String(m).padStart(2, '0') : fmt12(h, m), dia: d === base ? 0 : (d > base || d === 1) ? 1 : -1 };
   });
 }
 
