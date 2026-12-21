@@ -58,7 +58,7 @@
   const PERMITIDAS = EK.vistas || VISTAS;
   const delEspacio = (el) => !el.dataset.espacio || el.dataset.espacio === ESP;
   // Las herramientas de "En directo" son las mismas piezas del Estudio 2026 (bot.js, ia.js…): se cargan al abrirlas
-  const V = '2027.27';
+  const V = '2027.28';
   const MODULOS = { aletabot: ['../bot.js', 'kyoBot', 'botApp'], ia: ['../ia.js', 'kyoIA', 'iaApp'], contadores: ['../contadores.js', 'kyoContadores', 'ctApp'], meta: ['../meta.js', 'kyoMeta', 'mtApp'],
     // herramientas del Estudio 2026 que se usan igual en 2027 (el 4.º dato es la función que las abre, si no es «abrir»)
     anuncios: ['../overlays.js', 'kyoOverlays', 'anunciosApp', 'abrirAnuncios'], musicas: ['../animaciones.js', 'kyoAnim', 'musicaApp', 'abrirMusica'], prensa: ['../prensa.js', 'kyoPrensa', 'prensaApp'],
@@ -67,7 +67,8 @@
   // Enlaces de OBS de Contadores y Meta: los widgets 2027 (en 2026 los arma su propia vista previa)
   window.kyoWidgetUrl = (id, extra) => {
     const base = new URL('../overlays/', AQUI);
-    const u = id === 'contador' ? new URL('contador.html?tema=2027', base) : id === 'meta' ? new URL('2027/meta.html', base) : null;
+    // en el espacio de Namy, su contador de Vampiland (lee SU proyecto)
+    const u = id === 'contador' ? new URL(window.KYO_ESPACIO === 'namy' ? 'namy/contador.html' : 'contador.html?tema=2027', base) : id === 'meta' ? new URL('2027/meta.html', base) : null;
     if (!u) return '';
     Object.entries(extra || {}).forEach(([k, v]) => (v ? u.searchParams.set(k, v) : u.searchParams.delete(k)));
     return u.href;
@@ -237,7 +238,7 @@
       ['placeholder', 'aria-label', 'title', 'alt'].forEach((a) => attr(nodo, a));
       if (!nodo.matches('textarea,input,select')) nodo.childNodes.forEach(repasar);
     };
-    ['botApp', 'iaApp', 'oidoApp', 'ajustesApp'].forEach((id) => {
+    ['botApp', 'iaApp', 'oidoApp', 'ajustesApp', 'ctApp', 'anunciosApp'].forEach((id) => {
       const caja = document.getElementById(id); if (!caja) return;
       repasar(caja);
       new MutationObserver((ms) => ms.forEach((m) => {

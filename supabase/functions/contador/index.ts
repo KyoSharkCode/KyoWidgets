@@ -36,7 +36,7 @@ const ipDe = (req: Request) => "ip:" + (req.headers.get("x-forwarded-for") ?? ""
 
 // ---------- Contadores ----------
 type Contador = { id: string; nombre: string; icono: string };
-const ICONOS = ["calavera", "corazon", "estrella", "aleta", "espada", "trofeo", "rayo", "fuego", "risa", "calabaza", "copo", "mando"];
+const ICONOS = ["calavera", "corazon", "estrella", "aleta", "espada", "trofeo", "rayo", "fuego", "risa", "calabaza", "copo", "mando", "murcielago", "corona", "copa", "gema"];
 const MAX = 12;
 const CANAL_RT = "kyo-contadores";
 const fila = (id: string) => "contador:" + id;

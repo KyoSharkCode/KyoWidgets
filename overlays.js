@@ -30,19 +30,28 @@ const DESC_ESC = {
 const SEL = (window.kyoClave || ((k) => k))('kyo_overlays_sel');
 let selGuardada = {}; try { selGuardada = JSON.parse(localStorage.getItem(SEL) || '{}') || {}; } catch (e) {}
 const sel = e => Object.assign({ tema: 'marea', fmt: 'h' }, selGuardada[e] || {});
-const ICONOS = [['bolsa', '🛍️ Bolsa'], ['camiseta', '👕 Camiseta'], ['reloj', '⏱ Reloj'], ['aleta', '🦈 Aleta'], ['estrella', '⭐ Estrella'], ['corazon', '💙 Corazón'], ['regalo', '🎁 Regalo'], ['chat', '💬 Chat'], ['play', '▶ Play'], ['mando', '🎮 Mando'], ['campana', '🔔 Campana']];
-const TIPOS = [['merch', '🛍️ Merch ya disponible'], ['cuenta', '⏱ Cuenta atrás o fecha'], ['codigo', '🦈 Código de creador'], ['libre', '✏️ Texto libre']];
+// el espacio abierto en Shark Studio (2027/espacio.js): en el de Namy, sus iconos, sus ejemplos y sus escenas
+const NAMY = window.KYO_ESPACIO === 'namy';
+const ICONOS_KYO = [['bolsa', '🛍️ Bolsa'], ['camiseta', '👕 Camiseta'], ['reloj', '⏱ Reloj'], ['aleta', '🦈 Aleta'], ['estrella', '⭐ Estrella'], ['corazon', '💙 Corazón'], ['regalo', '🎁 Regalo'], ['chat', '💬 Chat'], ['play', '▶ Play'], ['mando', '🎮 Mando'], ['campana', '🔔 Campana']];
+const ICONOS = NAMY ? ICONOS_KYO.filter(([k]) => k !== 'aleta').map(([k, l]) => [k, k === 'corazon' ? '💖 Corazón' : l])
+  .concat([['murcielago', '🦇 Murciélago'], ['corona', '👑 Corona'], ['copa', '🍷 Copa'], ['gema', '💎 Gema']]) : ICONOS_KYO;
+const TIPOS = [['merch', '🛍️ Merch ya disponible'], ['cuenta', '⏱ Cuenta atrás o fecha'], ['codigo', (NAMY ? '👑' : '🦈') + ' Código de creador'], ['libre', '✏️ Texto libre']];
 const DONDE = [['ambos', 'Ya regreso y Terminando'], ['ya-regreso', 'Solo Ya regreso'], ['terminando', 'Solo Terminando']];
 const nuevoId = () => Math.random().toString(36).slice(2, 9);
 const hoyMas = d => { const f = new Date(Date.now() + d * 864e5); return f.getFullYear() + '-' + String(f.getMonth() + 1).padStart(2, '0') + '-' + String(f.getDate()).padStart(2, '0'); };
-const PLANTILLA = {
+const PLANTILLA = NAMY ? {
+  merch: () => ({ tipo: 'merch', icono: 'bolsa', etiqueta: '¡Nueva merch!', texto: 'Ya disponible', enlace: '' }),
+  cuenta: () => ({ tipo: 'cuenta', icono: 'reloj', etiqueta: 'Nuevo stream en', modo: 'cuenta', fecha: hoyMas(3), hora: '20:00', textoFin: '¡Ya llegó!', enlace: '' }),
+  codigo: () => ({ tipo: 'codigo', icono: 'corona', etiqueta: 'Código de creador', texto: 'NAMY', enlace: '' }),
+  libre: () => ({ tipo: 'libre', icono: 'murcielago', etiqueta: '¡Sígueme!', texto: '@namy_38', enlace: 'Twitch' })
+} : {
   merch: () => ({ tipo: 'merch', icono: 'bolsa', etiqueta: '¡Nueva merch!', texto: 'Ya disponible', enlace: 'kyomerch.shop' }),
   cuenta: () => ({ tipo: 'cuenta', icono: 'reloj', etiqueta: 'Nueva merch en', modo: 'cuenta', fecha: hoyMas(3), hora: '20:00', textoFin: '¡Ya disponible!', enlace: 'kyomerch.shop' }),
   codigo: () => ({ tipo: 'codigo', icono: 'aleta', etiqueta: 'Código de creador', texto: 'KYOSUMI', enlace: 'Tienda de Fortnite' }),
   libre: () => ({ tipo: 'libre', icono: 'corazon', etiqueta: '¡Sígueme!', texto: '@KyoSumiVT', enlace: 'TikTok · YouTube' })
 };
 const nuevo = tipo => Object.assign({ id: nuevoId(), activo: true, donde: 'ambos', seg: 10 }, PLANTILLA[tipo]());
-const DEF = () => ({ anuncios: [nuevo('merch'), Object.assign(nuevo('cuenta'), { activo: false }), nuevo('codigo')] });
+const DEF = () => NAMY ? { anuncios: [nuevo('libre')] } : ({ anuncios: [nuevo('merch'), Object.assign(nuevo('cuenta'), { activo: false }), nuevo('codigo')] });
 // La fecha y la hora se guardan también como instante exacto (tu hora local), para que la cuenta sea igual en cualquier sitio
 const conObjetivo = d => ({ anuncios: d.anuncios.map(a => a.tipo === 'cuenta' && a.fecha ? Object.assign({}, a, { objetivo: new Date(a.fecha + 'T' + (a.hora || '00:00') + ':00').toISOString() }) : a) });
 
@@ -54,6 +63,8 @@ function abrir(o = {}) {
   const app = o.app || $('#overlaysApp');
   const TEMAS_PREV = o.temas || TEMAS, ESCENAS_VER = o.soloAnuncios ? [] : ESCENAS;
   let datos = null, sinFuncion = false, guardado = '', prevTema = TEMAS_PREV[0][0], prevEsc = 'ya-regreso', prevFmt = '';
+  // o.escenasPrev: las escenas que se pueden ver en la vista previa (por defecto Ya regreso y Terminando)
+  const ESC_PREV = o.escenasPrev || [['ya-regreso', 'Ya regreso'], ['terminando', 'Terminando']];
   const url = (tema, e, v) => enRaiz('overlays/escenas/' + tema + '/' + e + (v ? '-vertical' : '') + '.html');
 
   app.innerHTML =
@@ -68,13 +79,13 @@ function abrir(o = {}) {
       (CON_ANUNCIOS.includes(e) ? '<p class="nota">Los anuncios se editan más abajo, en <b>📣 Anuncios</b>; la vista previa ya los muestra.</p>' : '') +
       '</div><div class="ovesc-prev"><div class="ovmarco"><iframe loading="lazy" title="Vista previa: ' + en + '" scrolling="no" tabindex="-1"></iframe></div></div></div></form>').join('') +
     '<div class="card"><h2>📣 Anuncios de "Ya regreso" y "Terminando"</h2>' +
-    '<p class="nota">Salen en grande en el lugar de la imagen de Kyo y van rotando. Si no hay ninguno activo, vuelve Kyo. Pulsa <b>Guardar</b> y en unos 30 segundos OBS los cambia solo, aunque estés en directo. La cuenta atrás usa tu hora local.</p>' +
+    '<p class="nota">Salen en grande en el lugar de la imagen de Kyo y van rotando. Si no hay ninguno activo, vuelve Kyo. Pulsa <b>Guardar</b> y en un par de minutos OBS los cambia solo, aunque estés en directo. La cuenta atrás usa tu hora local.</p>' +
     '<div class="ovestado" id="ovEstado">Cargando anuncios…</div>' +
     '<div class="ovedit"><div class="ovcol"><div id="ovLista" class="ovads"></div>' +
     '<div class="acciones"><select id="ovTipoNuevo" aria-label="Tipo de anuncio nuevo">' + TIPOS.map(([v, l]) => '<option value="' + v + '">' + l + '</option>').join('') + '</select><button class="btn" type="button" id="ovAnadir">＋ Añadir anuncio</button></div></div>' +
     '<div class="ovcol ovprev"><div class="f"><span>Vista previa</span>' +
     '<div class="chips" id="ovPrevTema">' + TEMAS_PREV.map(([t, tn]) => '<label><input type="radio" name="ovpt" value="' + t + '"' + (t === prevTema ? ' checked' : '') + '>' + tn.split(' ')[0] + ' ' + tn.split(' ').slice(1).join(' ') + '</label>').join('') + '</div>' +
-    '<div class="chips" id="ovPrevEsc"><label><input type="radio" name="ovpe" value="ya-regreso" checked>Ya regreso</label><label><input type="radio" name="ovpe" value="terminando">Terminando</label></div></div>' +
+    '<div class="chips" id="ovPrevEsc"' + (ESC_PREV.length < 2 ? ' hidden' : '') + '>' + ESC_PREV.map(([e, en], i) => '<label><input type="radio" name="ovpe" value="' + e + '"' + (i ? '' : ' checked') + '>' + en + '</label>').join('') + '</div></div>' +
     '<div class="ovmarco"><iframe id="ovFrame" title="Vista previa de la escena" scrolling="no"></iframe></div>' +
     '<div class="acciones"><button class="btn pri" type="button" id="ovGuardar">💾 Guardar (en vivo)</button><button class="btn" type="button" id="ovDeshacer">↺ Descartar cambios</button></div></div></div></div>';
 
@@ -125,7 +136,7 @@ function abrir(o = {}) {
             campo('Fecha', '<input type="date" data-k="fecha" value="' + esc(a.fecha) + '">') + campo('Hora (tu hora)', '<input type="time" data-k="hora" value="' + esc(a.hora) + '">') +
             campo('Texto al llegar a cero', inp('textoFin', a.textoFin, 40, '¡Ya disponible!'))
           : campo('Texto grande', inp('texto', a.texto, 40, 'Ya disponible'))) +
-        campo('Chip de abajo (enlace, opcional)', inp('enlace', a.enlace, 50, 'kyomerch.shop')) +
+        campo('Chip de abajo (enlace, opcional)', inp('enlace', a.enlace, 50, NAMY ? 'twitch.tv/namy_38' : 'kyomerch.shop')) +
         campo('Imagen (enlace https, opcional)', inp('imagen', a.imagen, 400, 'https://…/foto.png'), ' ancho') +
         campo('Dónde sale', '<select data-k="donde">' + opts(DONDE, a.donde) + '</select>') +
         campo('Segundos en pantalla', '<input type="number" data-k="seg" min="4" max="120" value="' + (a.seg || 10) + '">') +
@@ -176,7 +187,7 @@ function abrir(o = {}) {
     try {
       const r = await fetch(FN('anuncios'), { method: 'POST', headers: Object.assign({ 'Content-Type': 'application/json' }, HDR), body: JSON.stringify({ clave: localStorage.getItem('kyo_codigo') || '', datos: conObjetivo(datos) }) });
       const d = await r.json().catch(() => ({}));
-      if (d.ok) { sinFuncion = false; guardado = JSON.stringify(datos); marcar(); aviso('¡Guardado! OBS lo mostrará en unos 30 segundos 🦈', 4500); }
+      if (d.ok) { sinFuncion = false; guardado = JSON.stringify(datos); marcar(); aviso('¡Guardado! OBS lo mostrará en un par de minutos ' + (NAMY ? '🦇' : '🦈'), 4500); }
       else aviso(d.error === 'clave' ? 'El código de acceso no coincide con KYO_SETUP_KEY.' : d.error === 'bloqueado' ? 'Demasiados intentos fallidos con el código. Espera ' + Math.ceil((d.espera || 60) / 60) + ' min.' : d.error === 'falta_intentos' ? 'Falta ejecutar 03_intentos.sql en Supabase.' : d.error === 'tabla' ? 'Falta la tabla: ejecuta 02_anuncios.sql en Supabase.' : 'No se pudo guardar (' + (d.error || r.status) + ').', 5000);
     } catch (e) { aviso('No encuentro la función "anuncios" en Supabase. Revisa que esté creada.', 5000); }
     b.disabled = false; b.textContent = '💾 Guardar (en vivo)';
@@ -199,6 +210,7 @@ function abrir(o = {}) {
 let anunciosAbierto = false;
 function abrirAnuncios(caja) {
   if (anunciosAbierto) return; anunciosAbierto = true;
-  abrir({ app: caja || $('#anunciosApp'), soloAnuncios: true, temas: [['2027', '🦈 Temporada 2027'], ['marea', '🌊 Marea Nocturna']] });
+  if (NAMY) abrir({ app: caja || $('#anunciosApp'), soloAnuncios: true, temas: [['namy', '🦇 Vampiland']], escenasPrev: [['ya-regreso', 'Ya regreso']] });
+  else abrir({ app: caja || $('#anunciosApp'), soloAnuncios: true, temas: [['2027', '🦈 Temporada 2027'], ['marea', '🌊 Marea Nocturna']] });
 }
 window.kyoOverlays = { abrir, abrirAnuncios };
