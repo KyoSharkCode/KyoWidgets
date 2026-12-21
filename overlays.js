@@ -11,7 +11,7 @@ const K = window.KYO || {};
 const FN = n => (K.SUPABASE_URL || '') + '/functions/v1/' + n;
 const HDR = { apikey: K.SUPABASE_ANON_KEY || '', Authorization: 'Bearer ' + (K.SUPABASE_ANON_KEY || '') };
 const aviso = (t, ms = 3200) => { const el = $('#toast'); if (!el) return; el.textContent = t; el.classList.add('on'); clearTimeout(aviso.t); aviso.t = setTimeout(() => el.classList.remove('on'), ms); };
-const BORRADOR = 'kyo_anuncios_borrador';
+const BORRADOR = (window.kyoClave || ((k) => k))('kyo_anuncios_borrador');
 // Las rutas salen de dónde está este archivo (la raíz), así funciona igual desde el Estudio y desde /2027/
 const RAIZ = new URL('.', import.meta.url);
 const enRaiz = r => new URL(r, RAIZ).href;
@@ -27,7 +27,7 @@ const DESC_ESC = {
   'ya-regreso': 'La pausa: cuenta atrás de vuelta y tus anuncios en el lugar de Kyo.',
   terminando: 'El final del directo: agradecimiento y tus anuncios en el lugar de Kyo.'
 };
-const SEL = 'kyo_overlays_sel';
+const SEL = (window.kyoClave || ((k) => k))('kyo_overlays_sel');
 let selGuardada = {}; try { selGuardada = JSON.parse(localStorage.getItem(SEL) || '{}') || {}; } catch (e) {}
 const sel = e => Object.assign({ tema: 'marea', fmt: 'h' }, selGuardada[e] || {});
 const ICONOS = [['bolsa', '🛍️ Bolsa'], ['camiseta', '👕 Camiseta'], ['reloj', '⏱ Reloj'], ['aleta', '🦈 Aleta'], ['estrella', '⭐ Estrella'], ['corazon', '💙 Corazón'], ['regalo', '🎁 Regalo'], ['chat', '💬 Chat'], ['play', '▶ Play'], ['mando', '🎮 Mando'], ['campana', '🔔 Campana']];

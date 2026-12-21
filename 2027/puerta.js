@@ -13,7 +13,7 @@
   const ERR = {
     bloqueado: 'Demasiados intentos fallidos. Espera unos minutos y vuelve a probar.',
     google: 'Entra con tu cuenta de Google.',
-    no_permitido: 'Esa cuenta de Google no tiene acceso al Estudio.',
+    no_permitido: 'Esa cuenta de Google no tiene un espacio en Shark Studio.',
     sesion: 'Tu sesión caducó. Vuelve a entrar con Google.'
   };
   const ERR_VUELTA = {
@@ -32,6 +32,33 @@
       const d = await r.json();
       return { ok: !!d.ok, d };
     } catch (e) { return { ok: false, d: { error: 'red' } }; }
+  }
+
+  // ¿Esta sesión de Google tiene acceso al espacio «id» (otro proyecto de Supabase)? Se le pregunta a ese proyecto.
+  async function verificarEn(id) {
+    const c = window.kyoEspacio && window.kyoEspacio.config(id);
+    if (!c || !c.SUPABASE_URL) return false;
+    try {
+      const t = await A.token(); if (!t) return false;
+      const r = await fetch(c.SUPABASE_URL + '/functions/v1/spotify-auth', {
+        method: 'POST', headers: { apikey: c.SUPABASE_ANON_KEY, Authorization: 'Bearer ' + t, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ accion: 'verificar', clave: '' })
+      });
+      return !!(await r.json()).ok;
+    } catch (e) { return false; }
+  }
+  const otros = () => (window.kyoEspacio ? window.kyoEspacio.otros() : []);
+  // ya dentro: si la misma cuenta también tiene otro espacio, aparece el botón para cambiar (Kyo, si está en la lista de Namy)
+  async function avisarOtros() {
+    const b = $('#cambioEspacio'); if (!b) return;
+    for (const id of otros()) {
+      if (await verificarEn(id)) {
+        const nombre = id === 'kyo' ? 'Kyo' : ((window.KYO_ESPACIOS || {})[id] || {}).nombre || id;
+        b.textContent = '⇄ Ir al espacio de ' + nombre; b.hidden = false;
+        b.onclick = () => window.kyoEspacio.ir(id, '#inicio');
+        return;
+      }
+    }
   }
 
   function mostrarPuerta(info, msg) {
@@ -63,7 +90,9 @@
     // 1) Con sesión de Google (se renueva sola si hace falta)
     if (A.haySesion() && await A.token()) {
       const r = await verificar('');
-      if (r.ok) return entrar(r.d);
+      if (r.ok) { entrar(r.d); avisarOtros(); return; }
+      // esta cuenta no es de este espacio: ¿es de otro? (la puerta es la misma para todas: cada una acaba en el suyo)
+      if (r.d.error === 'no_permitido') for (const id of otros()) if (await verificarEn(id)) return window.kyoEspacio.ir(id, '#inicio');
       if (r.d.error === 'no_permitido' || r.d.error === 'sesion') await A.salir();
       return mostrarPuerta(r.d, ERR[r.d.error] || 'No se pudo comprobar el acceso.');
     }

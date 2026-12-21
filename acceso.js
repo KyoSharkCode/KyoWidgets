@@ -8,9 +8,11 @@
 // Los overlays de OBS no cargan este archivo: siguen siendo públicos y sin sesión.
 (function () {
   const K = window.KYO || {};
-  const AUTH = (K.SUPABASE_URL || '') + '/auth/v1';
+  // En el espacio de otra streamer (2027/espacio.js), las funciones son las de SU proyecto, pero la sesión de Google
+  // sigue siendo la del proyecto de Kyo (AUTH_URL / AUTH_ANON): una sola sesión para toda la web.
+  const AUTH = (K.AUTH_URL || K.SUPABASE_URL || '') + '/auth/v1';
   const FUNCIONES = (K.SUPABASE_URL || '') + '/functions/v1/';
-  const ANON = K.SUPABASE_ANON_KEY || '';
+  const ANON = K.AUTH_ANON || K.SUPABASE_ANON_KEY || '';
   const SESION = 'kyo_sesion', PKCE = 'kyo_pkce';
 
   const leer = (donde, k) => { try { return JSON.parse(donde.getItem(k) || 'null'); } catch (e) { return null; } };

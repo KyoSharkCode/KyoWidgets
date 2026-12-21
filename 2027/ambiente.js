@@ -3,7 +3,8 @@
 // creciendo desde el borde de abajo. Se pausan cuando la pestaña no se ve.
 (function () {
   const caja = document.getElementById('ambiente');
-  if (!caja) return;
+  // el fondo de arrecife es de Kyo: en otro espacio (Namy) no se dibuja
+  if (!caja || (window.KYO_ESPACIO && window.KYO_ESPACIO !== 'kyo')) return;
   function semilla(s) { return () => { s = (s * 9301 + 49297) % 233280; return s / 233280; }; }
 
   let burbujas = '';
