@@ -5,7 +5,7 @@
 <title>Namy · Ya regreso</title>
 <!-- Shark Studio · espacio de Namy · Escena de OBS «Ya regreso» · 1920×1080. Fuente de navegador de ese tamaño.
      Cuenta atrás de 5 minutos y frases que rotan. A la derecha, su arte (arte/ya-regreso.png) delante del rosetón;
-     si no está, sale el ataúd dormilón.
+     si no está, sale el ataúd dormilón. Los anuncios en vivo de su Studio ocupan ese sitio mientras estén activos.
 -->
 <link rel="stylesheet" href="escena.css">
 <script src="../pausa-obs.js"></script>
@@ -51,5 +51,8 @@ escenaNamy(document.getElementById('escena'), {
   lineas: ['Fui por un juguito de tomate…', 'Alimentando a los murciélagos…', 'Retocando el delineado…', 'Buscando mis gafas…', 'No te vayas, ¡ya vuelvo!']
 });
 </script>
+<!-- anuncios en vivo de su Studio: mientras haya alguno activo ocupa el sitio de su arte (o del ataúd) -->
+<script src="../../namy/config.js"></script>
+<script src="../anuncios.js" data-escena="ya-regreso" data-tema="namy"></script>
 </body>
 </html>

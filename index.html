@@ -6,14 +6,14 @@
 <title>Shark Studio</title>
 <meta name="robots" content="noindex">
 <link rel="icon" type="image/svg+xml" href="2027/marca/logo/kyosumi-isotipo-color.svg">
-<link rel="stylesheet" href="2027/marca/coral-stream.css?v=2027.27">
-<link rel="stylesheet" href="2027/modulos.css?v=2027.27">
-<script src="config.js?v=2027.27"></script>
-<script src="2027/espacio.js?v=2027.27"></script>
-<script src="acceso.js?v=2027.27"></script>
-<script src="2027/puerta.js?v=2027.27"></script>
-<script src="overlays/sondeo.js?v=2027.27"></script>
-<script src="overlays/iconos-contador.js?v=2027.27"></script>
+<link rel="stylesheet" href="2027/marca/coral-stream.css?v=2027.28">
+<link rel="stylesheet" href="2027/modulos.css?v=2027.28">
+<script src="config.js?v=2027.28"></script>
+<script src="2027/espacio.js?v=2027.28"></script>
+<script src="acceso.js?v=2027.28"></script>
+<script src="2027/puerta.js?v=2027.28"></script>
+<script src="overlays/sondeo.js?v=2027.28"></script>
+<script src="overlays/iconos-contador.js?v=2027.28"></script>
 <style>
 :root{
   /* colores del tema como variables (el espacio de Namy los cambia por los suyos; ver 2027/espacios/namy/tema.css) */
@@ -858,6 +858,8 @@ footer{text-align:center;padding-bottom:10px}
             <a class="atajo" href="#aletabot"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 9c-1.6-2-4.6-3-8.5-2.4 1 1 1.4 2.3 1.2 3.6 1.4-.5 2.8-.2 3.6.8.7-1 1.8-1.3 3.7-.9 1.9-.4 3 0 3.7.9.8-1 2.2-1.3 3.6-.8-.2-1.3.2-2.6 1.2-3.6C16.6 6 13.6 7 12 9z"/><path d="M10 13.5c.6 1.6 1.2 2.4 2 2.4s1.4-.8 2-2.4"/></svg><b>VampiBot</b><span>Comandos, sorteo, encuesta y predicción</span></a>
             <a class="atajo" href="#ia"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4a3 3 0 0 0-3 3 3 3 0 0 0-2 5 3 3 0 0 0 2 5 3 3 0 0 0 6 1V5a2 2 0 0 0-3-1zM15 4a3 3 0 0 1 3 3 3 3 0 0 1 2 5 3 3 0 0 1-2 5 3 3 0 0 1-6 1"/></svg><b>IA</b><span>Personalidad, viewers y vínculo</span></a>
             <a class="atajo" href="#oido"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/></svg><b>Oído de Vampi</b><span>Clips, encuestas y más con la voz</span></a>
+            <a class="atajo" href="#contadores"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="6"/><path d="M8 12h3M9.5 10.5v3M14 12h2.5"/></svg><b>Contadores</b><span>Muertes, rage quits… en vivo en OBS</span></a>
+            <a class="atajo" href="#anuncios"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4a1 1 0 0 0 1 1h2l5 4V5L7 9H5a1 1 0 0 0-1 1z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg><b>Anuncios en vivo</b><span>Lo que rota en «Ya regreso»</span></a>
             <a class="atajo" href="#ajustes"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></svg><b>Conexiones y copia</b><span>Bot, canal y copia de seguridad</span></a>
           </div>
         </div>
@@ -887,7 +889,7 @@ footer{text-align:center;padding-bottom:10px}
       <header class="vhead">
         <span class="eyebrow">En directo</span>
         <h1 id="h-contadores" tabindex="-1">Contadores</h1>
-        <p>Muertes, rage quits… súmalos o réstalos desde aquí o desde el Stream Deck. El widget 2027 está en Widgets → Contador.</p>
+        <p data-namy="Muertes, rage quits… súmalos o réstalos desde aquí, desde el Stream Deck o con la voz («Vampi, suma una muerte»). Cada contador tiene su botón para copiar el enlace de OBS (440 × 140).">Muertes, rage quits… súmalos o réstalos desde aquí o desde el Stream Deck. El widget 2027 está en Widgets → Contador.</p>
       </header>
       <div class="modulo" id="ctApp"><p class="nota">Cargando…</p></div>
     </section>
@@ -987,7 +989,7 @@ footer{text-align:center;padding-bottom:10px}
       <header class="vhead">
         <span class="eyebrow">Para OBS</span>
         <h1 id="h-anuncios" tabindex="-1">Anuncios en vivo</h1>
-        <p>Los anuncios que van rotando en «Ya regreso», «Terminando» y el widget de anuncios. Pulsa Guardar y OBS los cambia solo en unos 30 segundos, aunque estés en directo.</p>
+        <p data-namy="Los anuncios que van rotando en tu escena «Ya regreso», en el sitio de tu arte. Pulsa Guardar y OBS los cambia solo en un par de minutos, aunque estés en directo.">Los anuncios que van rotando en «Ya regreso», «Terminando» y el widget de anuncios. Pulsa Guardar y OBS los cambia solo en un par de minutos, aunque estés en directo.</p>
       </header>
       <div class="modulo" id="anunciosApp"><p class="nota">Cargando…</p></div>
     </section>
@@ -1109,11 +1111,11 @@ footer{text-align:center;padding-bottom:10px}
 </div>
 <div id="aviso" role="status" hidden></div>
 <!-- ?v=: súbelo al cambiar los scripts o estilos del panel, para que el navegador no use los de la caché -->
-<script src="2027/perfiles.js?v=2027.27"></script>
-<script src="2027/miniaturas.js?v=2027.27"></script>
-<script src="2027/escenas.js?v=2027.27"></script>
-<script src="2027/widgets.js?v=2027.27"></script>
-<script src="2027/panel.js?v=2027.27"></script>
-<script src="2027/ambiente.js?v=2027.27"></script>
+<script src="2027/perfiles.js?v=2027.28"></script>
+<script src="2027/miniaturas.js?v=2027.28"></script>
+<script src="2027/escenas.js?v=2027.28"></script>
+<script src="2027/widgets.js?v=2027.28"></script>
+<script src="2027/panel.js?v=2027.28"></script>
+<script src="2027/ambiente.js?v=2027.28"></script>
 </body>
 </html>

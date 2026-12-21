@@ -12,7 +12,8 @@ const HDR = { apikey: K.SUPABASE_ANON_KEY || '', Authorization: 'Bearer ' + (K.S
 const clave = () => { try { return localStorage.getItem('kyo_codigo') || ''; } catch (e) { return ''; } };
 const aviso = (t, ms = 3200) => { const el = $('#toast'); if (!el) return; el.textContent = t; el.classList.add('on'); clearTimeout(aviso.t); aviso.t = setTimeout(() => el.classList.remove('on'), ms); };
 const ICO = id => window.KYO_ICONO_SVG ? window.KYO_ICONO_SVG(id) : '';
-const ICONOS = () => Object.keys(window.KYO_ICONOS || {});
+// en el espacio de Namy no sale la aleta (es de la marca de Kyo)
+const ICONOS = () => Object.keys(window.KYO_ICONOS || {}).filter(k => !(window.KYO_ESPACIO === 'namy' && k === 'aleta'));
 const fmt = n => Number(n || 0).toLocaleString('es');
 const slug = s => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 24);
 const MAX = 12;

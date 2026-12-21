@@ -56,7 +56,9 @@
     }
     function leerJSON(k) { try { return JSON.parse(ls(k) || 'null'); } catch (e) { return null; } }
 
-    var CAB = 'kyo_sondeo_cab:', CACHE = 'kyo_sondeo:', RECUERDA_CAB = 6 * 3600 * 1000;
+    // la caché lleva el proyecto si no es el de Kyo (los widgets de Namy leen el suyo y no deben usar la respuesta del otro)
+    var otro = K.SUPABASE_URL && !/bxiishbktpkqohjebsvj/.test(K.SUPABASE_URL) ? (K.SUPABASE_URL.split('//')[1] || '').split('.')[0] + ':' : '';
+    var CAB = 'kyo_sondeo_cab:' + otro, CACHE = 'kyo_sondeo:' + otro, RECUERDA_CAB = 6 * 3600 * 1000;
     var listo = !!K.SUPABASE_URL && !/TU-PROYECTO/.test(K.SUPABASE_URL);
 
     function bajar(u, cab) {
