@@ -19,9 +19,22 @@
       extra: () => 'Los anuncios rotativos que actives en Anuncios en vivo salen en el sitio de Kyo.' },
     { id: 'transicion', n: 'Transición', d: 'El stinger de OBS: la ola sube, aparece tu aleta y al bajar ya estás en la otra escena. Es un vídeo con transparencia: descárgalo aquí en .webm o en .mov.', lista: true, anim: 'transicion-2027' }
   ];
-  const CLAVE = 'kyo2027_escenas_fmt';
+  // el espacio de Namy: sus escenas de Vampiland (overlays/escenas/namy/), solo en horizontal
+  const NAMY = window.KYO_ESPACIO === 'namy';
+  const CHAT_NAMY = () => 'El chat va en otra fuente de navegador (Widgets → Chat) de 520 × 770 en x 62, y 176.';
+  const ANUN_NAMY = () => 'Los anuncios que actives en Anuncios en vivo salen en ese sitio.';
+  const ESCENAS_NAMY = [
+    { id: 'comenzando', n: 'Comenzando', d: 'Antes de empezar: «la reina está despertando…», frases que van cambiando, la cuenta atrás de 5 minutos y tu arte delante del rosetón.', lista: true },
+    { id: 'just-chatting', n: 'Just Chatting', d: 'Para charlar: el chat a la izquierda y tu sitio a la derecha, con el rosetón detrás.', lista: true, demo: true, extra: CHAT_NAMY },
+    { id: 'pantalla', n: 'Pantalla', d: 'Va ENCIMA de la captura del juego: el centro es transparente, con un marco fino, rosetones en las esquinas y la guirnalda.', lista: true, guias: true },
+    { id: 'ya-regreso', n: 'Ya regreso', d: 'Para cuando te vas un momento: la cuenta atrás de 5 minutos y tu arte (o el ataúd dormilón).', lista: true, extra: ANUN_NAMY },
+    { id: 'regresando', n: 'Regresando', d: '«Su reina regresa en un momento»: el chat, una ventana de 880 × 495 (x 900, y 200) para un video o clips y la cuenta atrás.', lista: true, demo: true, extra: CHAT_NAMY },
+    { id: 'terminando', n: 'Terminando', d: 'El cierre: «¡Gracias!», tus redes, frases de despedida y tu arte (o la luna con el murciélago dormido).', lista: true, extra: ANUN_NAMY }
+  ];
+  if (NAMY) ESCENAS.splice(0, ESCENAS.length, ...ESCENAS_NAMY);
+  const CLAVE = (window.kyoClave || ((k) => k))('kyo2027_escenas_fmt');
   let fmts = {}; try { fmts = JSON.parse(localStorage.getItem(CLAVE) || '{}') || {}; } catch (e) {}
-  const url = (id, v) => new URL('../overlays/escenas/2027/' + id + (v ? '-vertical' : '') + '.html', AQUI).href;
+  const url = (id, v) => new URL('../overlays/escenas/' + (NAMY ? 'namy' : '2027') + '/' + id + (v ? '-vertical' : '') + '.html', AQUI).href;
   const aviso = (t) => { const el = $('#aviso'); if (!el) return; el.textContent = t; el.hidden = false; clearTimeout(aviso.t); aviso.t = setTimeout(() => { el.hidden = true; }, 2600); };
 
   function tarjeta(e) {
@@ -47,7 +60,7 @@
     el.innerHTML =
       '<div class="esc-prev"><iframe title="Vista previa de ' + e.n + '" loading="lazy" tabindex="-1"></iframe></div>' +
       '<div class="esc-lado"><div class="esc-cab"><h3>' + e.n + '</h3><span class="estado listo">Lista</span></div><p class="nota">' + e.d + '</p>' +
-      '<div class="mchips" role="radiogroup" aria-label="Formato"><label><input type="radio" name="fmt-' + e.id + '" value="h">Horizontal 1920 × 1080</label><label><input type="radio" name="fmt-' + e.id + '" value="v">Vertical 1080 × 1920</label></div>' +
+      '<div class="mchips" role="radiogroup" aria-label="Formato"' + (NAMY ? ' hidden' : '') + '><label><input type="radio" name="fmt-' + e.id + '" value="h">Horizontal 1920 × 1080</label><label><input type="radio" name="fmt-' + e.id + '" value="v">Vertical 1080 × 1920</label></div>' +
       '<label class="esc-url">Enlace para OBS (fuente de navegador)<input type="text" readonly></label>' +
       '<p class="nota esc-tam"></p>' +
       '<div class="esc-acc"><button type="button" class="boton coral" data-copiar>Copiar enlace</button><a class="boton" target="_blank" rel="noopener" data-abrir>Abrir</a></div></div>';

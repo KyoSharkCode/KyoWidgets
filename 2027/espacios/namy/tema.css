@@ -28,7 +28,8 @@
   repeating-linear-gradient(-45deg,rgba(255,45,122,.045) 0 1px,transparent 1px 26px),
   #16040f;background-attachment:fixed}
 
-/* lateral y textos tenues */
+/* lateral y textos tenues (sin los puntos de los stages de Kyo) */
+.esp-namy .nav .sn{display:none}
 .esp-namy .lado{background:linear-gradient(180deg,rgba(58,12,40,.92),rgba(42,10,29,.94));box-shadow:inset -2px 0 0 rgba(216,18,95,.55)}
 .esp-namy .navgrupo,.esp-namy .nav .sn,.esp-namy footer{color:#c88aa6}
 .esp-namy .logo-mini{border-bottom-color:rgba(255,45,122,.25)}
@@ -43,10 +44,14 @@
 .esp-namy .eyebrow{font-weight:800;letter-spacing:.2em}
 
 /* marco gótico: arriba en arco, abajo más recto, borde magenta oscuro y una estrellita encima */
-.esp-namy .panel,.esp-namy .tile,.esp-namy .modulo .card,.esp-namy .aj27,.esp-namy #puertaCaja{
+.esp-namy .panel,.esp-namy .tile,.esp-namy .esc,.esp-namy .modulo .card,.esp-namy .aj27,.esp-namy #puertaCaja{
   border-radius:34px 34px 14px 14px;background:linear-gradient(180deg,rgba(74,15,49,.88),rgba(42,10,29,.92));
   box-shadow:0 0 0 2px #d8125f,0 12px 30px rgba(0,0,0,.55),0 0 26px rgba(255,45,122,.14);border:0}
-.esp-namy .panel,.esp-namy #puertaCaja{position:relative}
+.esp-namy .panel,.esp-namy .esc,.esp-namy #puertaCaja{position:relative}
+/* tarjetas de Escenas y Widgets: las vistas previas sobre noche */
+.esp-namy .esc-prev{background:#16040f;border-color:rgba(255,45,122,.25)}
+.esp-namy .wid-prev{background:radial-gradient(400px 200px at 30% 30%,#4a1a32,transparent 70%),linear-gradient(135deg,#2a1a24,#120a10);border-color:rgba(255,45,122,.25)}
+.esp-namy .esc-cab h3{color:#ffd3e4}
 /* las esquinas HUD son de Kyo: en Vampiland, la estrellita sobre el arco */
 .esp-namy .tile::before,.esp-namy .tile::after,.esp-namy .panel::after,.esp-namy .esc::before,.esp-namy .esc::after,.esp-namy .herr .card::before,.esp-namy .herr .card::after{display:none}
 .esp-namy .panel::before,.esp-namy #puertaCaja::before{content:"✦";position:absolute;top:-12px;left:50%;right:auto;bottom:auto;width:auto;height:auto;transform:translateX(-50%);

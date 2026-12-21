@@ -70,6 +70,8 @@ Las funciones de Supabase sirven para más de un canal: cada proyecto de Supabas
 
 **En directo y para OBS en el espacio de Namy:** Contadores (el mismo `contadores.js`; el enlace de OBS es su widget `overlays/namy/contador.html`, 440×140, con marco gótico, cifra en su letra gótica y destellos y corazones al sumar; los iconos de murciélago, corona, copa y gema están en `overlays/iconos-contador.js` y en la función `contador`), Oído de Vampi y Anuncios en vivo: el editor de siempre (`overlays.js`) con sus ejemplos e iconos, y la vista previa de su escena «Ya regreso», que muestra los anuncios en el sitio de su arte o del ataúd (`overlays/escenas/anuncios.js` con `data-tema="namy"`, leyendo SU proyecto por `overlays/namy/config.js`). La caché de los widgets (`overlays/sondeo.js`) va separada por proyecto.
 
+**Escenas y Widgets en el espacio de Namy:** las mismas secciones (`2027/escenas.js`, `2027/widgets.js`) con sus listas: las escenas de `overlays/escenas/namy/` (Comenzando, Just Chatting, Pantalla, Ya regreso, Regresando y Terminando, solo en horizontal) y los widgets de `overlays/namy/` más su chat (`overlays/chat.html?tema=namy&canal=namy_38`): chat, sorteo y encuesta, predicción, contador y música. «Terminando» (`overlays/escenas/namy/terminando.html`) es el cierre: «¡Gracias!», sus redes, frases de despedida y su arte (`arte/terminando.png`) o, si no está, la luna con el murciélago dormido; los anuncios en vivo salen en ese sitio.
+
 ## Hecho con
 
 HTML, CSS y JavaScript sin frameworks, Supabase para los datos y ffmpeg.wasm para crear los videos directamente en el navegador.

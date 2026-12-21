@@ -59,7 +59,32 @@
                  ['etiquetas', 'Horas / Min / Seg debajo', [['si', 'Mostrar'], ['no', 'Ocultar']]]],
       acciones: [['Últimos segundos', 'urgente'], ['Ver el final', 'final'], ['Volver', 'reset']] }
   ];
-  const CLAVE = 'kyo2027_widgets';
+  // el espacio de Namy: sus widgets de Vampiland (overlays/namy/), que leen SU proyecto
+  const NAMY = window.KYO_ESPACIO === 'namy';
+  const WIDGETS_NAMY = [
+    { id: 'chat', n: 'Chat', archivo: '../chat.html', fijo: { tema: 'namy', canal: 'namy_38' }, lista: true, tam: [520, 560],
+      nota: () => 'En OBS: fuente de navegador de 520 × 770 en x 62, y 176 (el hueco del chat de Just Chatting y Regresando).',
+      d: 'Tu chat de Twitch con burbujas de Vampiland. Tú sales con la corona de reina. Emotes de 7TV, BTTV y FFZ.',
+      opciones: [['fs', 'Tamaño del texto', [['26', 'Normal'], ['22', 'Pequeño'], ['30', 'Grande']]],
+                 ['seg', 'Los mensajes se van', [['0', 'Nunca'], ['30', 'A los 30 s'], ['60', 'Al minuto']]]],
+      acciones: [['Mensaje', 'mensaje'], ['Limpiar', 'limpiar']] },
+    { id: 'sorteo', n: 'Sorteo y encuesta', archivo: 'sorteo.html', lista: true, tam: [540, 340],
+      d: 'Los sorteos y encuestas de VampiBot: la corte entra en la cripta, baja el telón y la ganadora sale coronada. La encuesta se llena de vino y la ganadora brilla en menta.',
+      acciones: [['Entran', 'participantes'], ['Ganadora', 'ganador'], ['Encuesta', 'encuesta'], ['Votos', 'votos'], ['Cerrar encuesta', 'cerrarEnc']] },
+    { id: 'prediccion', n: 'Predicción', archivo: 'prediccion.html', lista: true, tam: [540, 330],
+      d: 'La predicción de Twitch con barras de vino; la opción ganadora, en menta y con corona. Solo se ve mientras hay una predicción.',
+      acciones: [['Nueva', 'abrir'], ['Seis opciones', 'muchas'], ['Apuestas', 'apuestas'], ['Cerrar', 'bloquear'], ['Resultado', 'resolver']] },
+    { id: 'contador', n: 'Contador', archivo: 'contador.html', lista: true, tam: [440, 140],
+      nota: () => 'En OBS: fuente de navegador de 440 × 140. Sin más, muestra tu contador principal; para otro, copia su enlace en Contadores.',
+      d: 'Tus contadores (muertes, rage quits…) con marco gótico: el número salta con destellos y corazones al subir, tiembla al bajar y la gema brilla al reiniciar.',
+      opciones: [['etiqueta', 'Nombre del contador', [['si', 'Mostrar'], ['no', 'Ocultar']]]],
+      acciones: [['+1', 'sumar'], ['−1', 'restar'], ['+5', 'cinco'], ['Reiniciar', 'reiniciar']] },
+    { id: 'spotify', n: 'Música', archivo: 'spotify.html', lista: true, tam: [660, 220],
+      d: 'La canción que suena en tu Spotify, en un espejo gótico con su gema y un vitral de ecualizador. Se conecta en Conexiones.',
+      acciones: [['Otra canción', 'cancion']] }
+  ];
+  if (NAMY) WIDGETS.splice(0, WIDGETS.length, ...WIDGETS_NAMY);
+  const CLAVE = (window.kyoClave || ((k) => k))('kyo2027_widgets');
   let elegido = {}; try { elegido = JSON.parse(localStorage.getItem(CLAVE) || '{}') || {}; } catch (e) {}
   const guardar = () => { try { localStorage.setItem(CLAVE, JSON.stringify(elegido)); } catch (e) {} };
   const aviso = (t) => { const el = $('#aviso'); if (!el) return; el.textContent = t; el.hidden = false; clearTimeout(aviso.t); aviso.t = setTimeout(() => { el.hidden = true; }, 2600); };
@@ -76,7 +101,7 @@
       const [k, , vals, si] = o; if (si && !si(v)) return; if (v[k] && v[k] !== vals[0][0]) p.set(k, v[k]);
     });
     const qs = p.toString();
-    return new URL('../overlays/2027/' + w.archivo + (qs ? '?' + qs : ''), AQUI).href;
+    return new URL('../overlays/' + (NAMY ? 'namy/' : '2027/') + w.archivo + (qs ? '?' + qs : ''), AQUI).href;
   }
 
   function tarjeta(w) {
