@@ -98,21 +98,27 @@ function destello(ctx, x, y, t, col) {
   ctx.save(); ctx.translate(x, y); ctx.fillStyle = col; ctx.beginPath();
   ctx.moveTo(0, -t); ctx.quadraticCurveTo(t * .12, -t * .12, t, 0); ctx.quadraticCurveTo(t * .12, t * .12, 0, t); ctx.quadraticCurveTo(-t * .12, t * .12, -t, 0); ctx.quadraticCurveTo(-t * .12, -t * .12, 0, -t); ctx.fill(); ctx.restore();
 }
-// tu arte, apoyado abajo en el área (zoom y desplazamiento del editor); si su borde de arriba queda a la vista, se funde
-function arte(ctx, img, area, aj = {}) {
+// tu arte, apoyado abajo en el área (zoom y desplazamiento del editor). No se recorta: se desvanece.
+// Hacia la tarjeta se va volviendo transparente (de «fx0» a «fx1», donde ya queda tapado por la tarjeta), y cualquier
+// otro borde de la imagen que quede a la vista (arriba, a la izquierda o abajo) se funde suave con el arrecife.
+function arte(ctx, img, area, aj = {}, fx0 = area.x + area.w * .7, fx1 = area.x + area.w + 200) {
   if (!img) return;
   const z = Math.max(.5, Math.min(2.5, Number(aj.zoom) || 1)), h = area.h * z, w = h * img.width / img.height;
   const x = area.x + area.w / 2 - w / 2 + (Number(aj.dx) || 0) * area.w * .5, y = area.y + area.h - h + (Number(aj.dy) || 0) * area.h * .5;
-  ctx.save(); ctx.beginPath(); ctx.rect(area.x, 0, area.w, H); ctx.clip();
-  if (y > -2) {
-    const off = document.createElement('canvas'); off.width = Math.ceil(w); off.height = Math.ceil(h);
-    const o = off.getContext('2d'); o.drawImage(img, 0, 0, w, h);
-    const g = o.createLinearGradient(0, 0, 0, h * .12); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, '#000');
-    o.globalCompositeOperation = 'destination-in'; o.fillStyle = g; o.fillRect(0, 0, w, h); ctx.drawImage(off, x, y);
-  } else ctx.drawImage(img, x, y, w, h);
-  // se funde con el fondo hacia el lado de la tarjeta
-  const f = ctx.createLinearGradient(area.x + area.w - 160, 0, area.x + area.w, 0); f.addColorStop(0, 'rgba(13,23,72,0)'); f.addColorStop(1, 'rgba(13,23,72,.85)');
-  ctx.fillStyle = f; ctx.fillRect(area.x + area.w - 160, 0, 160, H); ctx.restore();
+  const off = document.createElement('canvas'); off.width = W; off.height = H;
+  const o = off.getContext('2d'); o.drawImage(img, x, y, w, h);
+  o.globalCompositeOperation = 'destination-in';
+  const mascara = (g) => { o.fillStyle = g; o.fillRect(0, 0, W, H); };
+  // hacia la tarjeta: opaca, luego media, luego nada
+  let g = o.createLinearGradient(fx0, 0, fx1, 0); g.addColorStop(0, '#000'); g.addColorStop(.5, 'rgba(0,0,0,.5)'); g.addColorStop(1, 'rgba(0,0,0,0)'); mascara(g);
+  const borde = Math.min(w, h) * .14;
+  if (y > -2) { g = o.createLinearGradient(0, y, 0, y + borde); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, '#000'); mascara(g); }
+  if (x > -2) { g = o.createLinearGradient(x, 0, x + borde, 0); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, '#000'); mascara(g); }
+  if (y + h < H + 2) { g = o.createLinearGradient(0, y + h - borde, 0, y + h); g.addColorStop(0, '#000'); g.addColorStop(1, 'rgba(0,0,0,0)'); mascara(g); }
+  ctx.drawImage(off, 0, 0);
+  // una luz suave de bioluz detrás de la unión, para que el paso al arrecife no se note
+  const r = ctx.createRadialGradient(fx0 + (fx1 - fx0) * .4, H * .45, 0, fx0 + (fx1 - fx0) * .4, H * .45, 520);
+  r.addColorStop(0, 'rgba(58,123,213,.16)'); r.addColorStop(1, 'rgba(58,123,213,0)'); ctx.fillStyle = r; ctx.fillRect(0, 0, W, H);
 }
 // iconos de los tipos de post, dibujados (viewBox 24)
 function icono(ctx, n, x, y, t, col) {
@@ -129,7 +135,7 @@ function logo(ctx, im, x, y, w) { if (im && im.logo) ctx.drawImage(im.logo, x, y
 // ---------- calendario de posts ----------
 export function dibujarCalendario(ctx, d, im = {}) {
   ctx.clearRect(0, 0, W, H); fondo(ctx);
-  arte(ctx, im.arte, { x: 0, y: 40, w: 860, h: 1040 }, d.aj);
+  arte(ctx, im.arte, { x: 0, y: 40, w: 860, h: 1040 }, d.aj, 560, 980);
   corales(ctx);
   logo(ctx, im, 48, 36, 230);
   const { y: ano, m } = mesTxt(d.mes), total = new Date(Date.UTC(ano, m + 1, 0)).getUTCDate();
@@ -177,7 +183,7 @@ export function dibujarCalendario(ctx, d, im = {}) {
 // ---------- agradecimientos ----------
 export function dibujarGracias(ctx, d, im = {}) {
   ctx.clearRect(0, 0, W, H); fondo(ctx);
-  arte(ctx, im.arte, { x: 0, y: 40, w: 1000, h: 1040 }, d.aj);
+  arte(ctx, im.arte, { x: 0, y: 40, w: 1000, h: 1040 }, d.aj, 720, 1140);
   corales(ctx);
   logo(ctx, im, 48, 36, 230);
   const { y: ano, m } = mesTxt(d.mes);
