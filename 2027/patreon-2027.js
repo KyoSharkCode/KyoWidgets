@@ -220,6 +220,77 @@ export function dibujarGracias(ctx, d, im = {}) {
   texto(ctx, 'Con todo mi cariño · @KyoSumiVT 💙', x + w / 2, y + h - 34, '500 22px "M PLUS Rounded 1c"', C.espuma, { al: 'center' });
 }
 
+// ---------- calendario v2: solo los días con post, cada uno con su imagen ----------
+// Una tarjeta pegatina por post (en una fila; con más de 5, en dos): su imagen de adelanto arriba, el día en grande,
+// el día de la semana, el tipo y el texto. Sin imagen, la tarjeta muestra el icono del tipo sobre su color.
+// im.posts: las imágenes de cada post, en el mismo orden que d.posts (ya ordenados por día). foco: arriba | centro | abajo
+const DIAS_L = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
+function cubrir(ctx, img, x, y, w, h, foco) {
+  const k = Math.max(w / img.width, h / img.height), iw = img.width * k, ih = img.height * k;
+  const fy = foco === 'abajo' ? 1 : foco === 'centro' ? .5 : .15;
+  ctx.drawImage(img, x + (w - iw) / 2, y + (h - ih) * fy, iw, ih);
+}
+export function postsDelMes(d) {
+  const { y, m } = mesTxt(d.mes), total = new Date(Date.UTC(y, m + 1, 0)).getUTCDate();
+  return (d.posts || []).map((p, i) => Object.assign({ i }, p)).filter((p) => p && p.dia >= 1 && p.dia <= total).sort((a, b) => a.dia - b.dia);
+}
+export function dibujarCalendarioV2(ctx, d, im = {}) {
+  ctx.clearRect(0, 0, W, H); fondo(ctx); corales(ctx);
+  logo(ctx, im, 48, 30, 190);
+  const { y: ano, m } = mesTxt(d.mes), posts = postsDelMes(d).slice(0, 10);
+  const mesN = MESES[m].charAt(0).toUpperCase() + MESES[m].slice(1), fT = (n) => '400 ' + n + 'px "Cherry Bomb One"';
+  // cabecera centrada: chip y «Posts de Enero» (el mes en coral)
+  chip(ctx, 'PATREON · ' + MESES[m].toUpperCase() + ' ' + ano, W / 2, 46, C.bioluz, C.abisal, 1, 'center');
+  const a1 = ancho(ctx, 'Posts de ', fT(96)), a2 = ancho(ctx, mesN, fT(96)), x0 = W / 2 - (a1 + a2) / 2;
+  texto(ctx, 'Posts de ', x0, 192, fT(96), C.perla, { borde: 22, sombra: 9 });
+  texto(ctx, mesN, x0 + a1, 192, fT(96), C.coral, { borde: 22, sombra: 9 });
+  destello(ctx, x0 - 44, 140, 22, C.oro); destello(ctx, x0 + a1 + a2 + 44, 150, 16, C.perla);
+  if (!posts.length) { texto(ctx, 'Añade los posts del mes', W / 2, 560, '700 40px Fredoka', C.espuma, { al: 'center' }); return; }
+  // reparto: una fila hasta 5 tarjetas; si hay más, dos filas
+  const filas = posts.length > 5 ? 2 : 1, porFila = Math.ceil(posts.length / filas), gap = 34, mx = 80;
+  const cw = Math.min(380, (W - mx * 2 - gap * (porFila - 1)) / porFila), top = 262, altoT = (1000 - top - (filas - 1) * 30) / filas, ch = Math.min(filas === 1 ? 680 : 345, altoT);
+  posts.forEach((p, k) => {
+    const fila = Math.floor(k / porFila), enFila = Math.min(porFila, posts.length - fila * porFila), col = k - fila * porFila;
+    const xs = W / 2 - (enFila * cw + (enFila - 1) * gap) / 2, x = xs + col * (cw + gap), y = top + fila * (ch + 30);
+    const t = TIPOS[p.tipo] || TIPOS.otro, img = (im.posts || [])[p.i], f = new Date(Date.UTC(ano, m, p.dia)), kk = ch / 680;
+    ctx.save(); ctx.translate(x + cw / 2, y + ch / 2); ctx.rotate(((k % 2 ? 1 : -1) * 1.4) * Math.PI / 180); ctx.translate(-(x + cw / 2), -(y + ch / 2));
+    pegatina(ctx, x, y, cw, ch, 36, Math.max(.7, kk));
+    // la imagen (o el icono del tipo), dentro de la tarjeta y con las esquinas redondeadas
+    const pad = 16, ih = ch * (filas === 1 ? .66 : .56), ix = x + pad, iy = y + pad, iw = cw - pad * 2;
+    ctx.save(); forma(ctx, ix, iy, iw, ih, 24); ctx.clip();
+    if (img) {
+      cubrir(ctx, img, ix, iy, iw, ih, p.foco);
+      const g = ctx.createLinearGradient(0, iy + ih * .55, 0, iy + ih); g.addColorStop(0, 'rgba(17,26,71,0)'); g.addColorStop(1, 'rgba(17,26,71,.9)'); ctx.fillStyle = g; ctx.fillRect(ix, iy, iw, ih);
+    } else {
+      const g = ctx.createLinearGradient(0, iy, 0, iy + ih); g.addColorStop(0, C.indigo); g.addColorStop(1, C.abisal2); ctx.fillStyle = g; ctx.fillRect(ix, iy, iw, ih);
+      icono(ctx, t.ico, ix + iw / 2, iy + ih / 2, Math.min(iw, ih) * .38, t.col);
+    }
+    ctx.restore();
+    ctx.save(); forma(ctx, ix, iy, iw, ih, 24); ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(111,227,240,.35)'; ctx.stroke(); ctx.restore();
+    // el día: pegatina redonda del color del tipo, montada sobre el borde de la imagen
+    const r = Math.max(36, 54 * kk), cx = ix + r + 14, cy = iy + ih;
+    ctx.save(); ctx.beginPath(); ctx.arc(cx, cy + 6 * kk, r, 0, Math.PI * 2); ctx.fillStyle = C.abisal; ctx.fill();
+    ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.lineWidth = 12 * Math.max(.7, kk); ctx.strokeStyle = C.abisal; ctx.stroke(); ctx.lineWidth = 6 * Math.max(.7, kk); ctx.strokeStyle = C.perla; ctx.stroke(); ctx.fillStyle = t.col; ctx.fill(); ctx.restore();
+    texto(ctx, String(p.dia).padStart(2, '0'), cx, cy + 2, '700 ' + Math.round(r * 1.02) + 'px Fredoka', t.txt, { al: 'center', base: 'middle' });
+    texto(ctx, DIAS_L[f.getUTCDay()].toUpperCase(), cx + r + 14, cy + 8 * kk, '700 ' + Math.round(Math.max(15, 20 * kk)) + 'px "Chakra Petch"', C.bioluz, { base: 'middle', esp: 3, max: iw - r * 2 - 30 });
+    // el tipo y el texto del post, abajo
+    const tx = x + pad + 6, ty = cy + r + 22 * kk;
+    const tt = p.titulo || t.n, fs = ajustar(ctx, tt, (n) => '700 ' + n + 'px Fredoka', Math.round(Math.max(24, 38 * kk)), cw - pad * 2 - 12, 18);
+    const lineas = partir(ctx, tt, '700 ' + fs + 'px Fredoka', cw - pad * 2 - 12, 2);
+    lineas.forEach((l, j) => texto(ctx, l, tx, ty + fs * .85 + j * fs * 1.12, '700 ' + fs + 'px Fredoka', C.perla));
+    texto(ctx, t.n.toUpperCase(), tx, y + ch - 24 * Math.max(.7, kk), '700 ' + Math.round(Math.max(14, 18 * kk)) + 'px "Chakra Petch"', t.col === C.perla ? C.espuma : t.col, { esp: 3, max: cw - pad * 2 });
+    ctx.restore();
+  });
+}
+// parte un texto en líneas que quepan (como mucho «n»; la última se acorta con …)
+function partir(ctx, t, fuente, max, n) {
+  const pal = String(t).split(/\s+/).filter(Boolean), out = []; let l = '';
+  for (const w of pal) { const pr = l ? l + ' ' + w : w; if (ancho(ctx, pr, fuente) <= max || !l) l = pr; else { out.push(l); l = w; } }
+  if (l) out.push(l);
+  if (out.length > n) { out.length = n; let u = out[n - 1] + '…'; while (u.length > 2 && ancho(ctx, u, fuente) > max) u = u.slice(0, -2) + '…'; out[n - 1] = u; }
+  return out;
+}
+
 // Fuentes y logo (desde el repo, sin depender de Google)
 const FUENTES = [['Cherry Bomb One', 'cherry-bomb-one-latin-400-normal', '400'], ['Fredoka', 'fredoka-latin-600-normal', '600'], ['Fredoka', 'fredoka-latin-700-normal', '700'],
   ['Chakra Petch', 'chakra-petch-latin-700-normal', '700'], ['M PLUS Rounded 1c', 'm-plus-rounded-1c-latin-500-normal', '500']];
