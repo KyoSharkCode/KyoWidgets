@@ -1,7 +1,8 @@
 // Shark Studio · Patreon (dibujo)
 // Dos imágenes para los posts de Patreon, con la marca 2027 y tu arte del mes a la izquierda:
 //   · Calendario de posts: el mes con los días que habrá post nuevo marcados por tipo, y la lista de esos posts.
-//   · Agradecimientos: «¡Gracias!» y los nombres de tus mecenas por nivel (los niveles altos, primero y en oro).
+//   · Agradecimientos: «¡Gracias!» y los nombres de quienes te apoyan, por nivel (el más alto, primero y en oro).
+// (En los textos que se publican no se usa la palabra «mecenas»: a Kyo no le gusta.)
 // 1920×1080 (16:9, lo que mejor se ve en Patreon). El arte es una imagen tuya (PNG sin fondo queda mejor).
 
 export const W = 1920, H = 1080;
@@ -33,7 +34,7 @@ export const EJEMPLO_GRACIAS = {
   frase: 'por hacer posible el arrecife',
   niveles: [
     { nombre: 'Apex Shark', nombres: ['Tiburoncito', 'Coralina', 'Burbuja_22', 'MareaAzul'] },
-    { nombre: 'Reef Friend', nombres: ['ReefRunner', 'Pecesito', 'Estrella de Mar', 'Nautilus', 'Aleta_07', 'Kelp'] }
+    { nombre: 'Shark Enjoyer', nombres: ['ReefRunner', 'Pecesito', 'Estrella de Mar', 'Nautilus', 'Aleta_07', 'Kelp'] }
   ]
 };
 
@@ -131,7 +132,8 @@ export function dibujarCalendario(ctx, d, im = {}) {
   arte(ctx, im.arte, { x: 0, y: 40, w: 860, h: 1040 }, d.aj);
   corales(ctx);
   logo(ctx, im, 48, 36, 230);
-  const { y: ano, m } = mesTxt(d.mes), posts = (d.posts || []).filter((p) => p && p.dia >= 1 && p.dia <= 31).slice().sort((a, b) => a.dia - b.dia);
+  const { y: ano, m } = mesTxt(d.mes), total = new Date(Date.UTC(ano, m + 1, 0)).getUTCDate();
+  const posts = (d.posts || []).filter((p) => p && p.dia >= 1 && p.dia <= total).slice().sort((a, b) => a.dia - b.dia);
   const enDia = {}; posts.forEach((p) => { (enDia[p.dia] = enDia[p.dia] || []).push(p); });
   // tarjeta
   const x = 860, y = 70, w = 1000, h = 900;
@@ -146,7 +148,7 @@ export function dibujarCalendario(ctx, d, im = {}) {
   // el mes en cuadrícula: los días con post, del color de su tipo
   const gx = x + 56, gy = y + 248, cw = 122, chh = 58, gap = 8;
   DIAS_C.forEach((l, i) => texto(ctx, l, gx + i * (cw + gap) + cw / 2, gy + 24, '700 22px "Chakra Petch"', C.bioluz, { al: 'center', esp: 3 }));
-  const primero = (new Date(Date.UTC(ano, m, 1)).getUTCDay() + 6) % 7, total = new Date(Date.UTC(ano, m + 1, 0)).getUTCDate();
+  const primero = (new Date(Date.UTC(ano, m, 1)).getUTCDay() + 6) % 7;
   for (let dia = 1; dia <= total; dia++) {
     const k = primero + dia - 1, col = k % 7, fila = Math.floor(k / 7), cx = gx + col * (cw + gap), cy = gy + 44 + fila * (chh + gap), p = enDia[dia];
     forma(ctx, cx, cy, cw, chh, 16);
@@ -187,23 +189,25 @@ export function dibujarGracias(ctx, d, im = {}) {
   // tarjeta con los niveles
   const x = 1060, y = 70, w = 800, h = 900;
   pegatina(ctx, x, y, w, h, 46); esquinasHud(ctx, x, y, w, h);
-  chip(ctx, 'MECENAS DE ' + MESES[m].toUpperCase() + ' ' + ano, x + w / 2, y + 50, C.bioluz, C.abisal, 1, 'center');
+  chip(ctx, 'PATREON · ' + MESES[m].toUpperCase() + ' ' + ano, x + w / 2, y + 50, C.bioluz, C.abisal, 1, 'center');
   texto(ctx, d.frase || '', x + w / 2, y + 140, '600 30px Fredoka', C.espuma, { al: 'center', max: w - 100 });
-  const niveles = (d.niveles || []).filter((n) => n && (n.nombre || (n.nombres || []).length));
+  // solo los niveles con algún nombre (y los nombres vacíos fuera)
+  const niveles = (d.niveles || []).map((n, i) => n && { nombre: n.nombre, nombres: (n.nombres || []).filter(Boolean), i }).filter((n) => n && n.nombres.length);
   // reparte el alto: cada nivel, su cabecera y sus nombres (en 1 o 2 columnas); si no cabe, la letra se encoge
   let fs = 40; const top = y + 186, bottom = y + h - 50;
   const medir = (f) => niveles.reduce((a, n) => { const cols = n.nombres.length > 6 ? 2 : 1; return a + 70 + Math.ceil(n.nombres.length / cols) * f * 1.3 + 26; }, 0);
   while (fs > 20 && medir(fs) > bottom - top) fs -= 2;
   let cy = top;
   niveles.forEach((n, ni) => {
-    const col = ni === 0 ? C.oro : ni === 1 ? C.coralP : C.bioluz;
-    const cwid = chip(ctx, String(n.nombre || 'Mecenas').toUpperCase(), x + w / 2, cy, col, C.abisal, 1.15, 'center');
-    if (ni === 0) { destello(ctx, x + w / 2 - cwid / 2 - 30, cy + 24, 16, C.oro); destello(ctx, x + w / 2 + cwid / 2 + 30, cy + 24, 16, C.oro); }
+    // el color va por su puesto en la lista (el nivel más alto, oro aunque este mes no salga nadie más arriba)
+    const pos = n.i, col = pos === 0 ? C.oro : pos === 1 ? C.coralP : C.bioluz;
+    const cwid = chip(ctx, String(n.nombre || 'Nivel').toUpperCase(), x + w / 2, cy, col, C.abisal, 1.15, 'center');
+    if (pos === 0) { destello(ctx, x + w / 2 - cwid / 2 - 30, cy + 24, 16, C.oro); destello(ctx, x + w / 2 + cwid / 2 + 30, cy + 24, 16, C.oro); }
     cy += 70;
     const nombres = (n.nombres || []).filter(Boolean), cols = nombres.length > 6 ? 2 : 1, porCol = Math.ceil(nombres.length / cols), colW = (w - 120) / cols;
     nombres.forEach((nom, i) => {
       const c = Math.floor(i / porCol), r = i % porCol, nx = cols === 1 ? x + w / 2 : x + 60 + c * colW + colW / 2;
-      texto(ctx, nom, nx, cy + r * fs * 1.3 + fs, '700 ' + fs + 'px Fredoka', ni === 0 ? C.perla : C.espuma, { al: 'center', max: colW - 20 });
+      texto(ctx, nom, nx, cy + r * fs * 1.3 + fs, '700 ' + fs + 'px Fredoka', pos === 0 ? C.perla : C.espuma, { al: 'center', max: colW - 20 });
     });
     cy += porCol * fs * 1.3 + 26;
   });
@@ -222,3 +226,174 @@ export function cargarRecursos() {
   return listos;
 }
 export { nombreMes };
+
+// =====================================================================
+// Editor (Shark Studio → Crear → Patreon)
+// Dos piezas: el calendario de posts del mes y los agradecimientos. Cada una con su arte (de serie o tuyo, con
+// tamaño y posición), sus datos y la descarga en PNG. Se guarda en este navegador; tu imagen, en IndexedDB
+// (entra en la copia de seguridad).
+// =====================================================================
+const CLAVE = 'kyo_patreon_2027';
+const $ = (s, r = document) => r.querySelector(s);
+const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const leer = () => { try { return JSON.parse(localStorage.getItem(CLAVE) || 'null'); } catch (e) { return null; } };
+const guardar = (v) => { try { localStorage.setItem(CLAVE, JSON.stringify(v)); } catch (e) {} };
+const bajar = (blob, nombre) => { const url = URL.createObjectURL(blob), a = document.createElement('a'); a.href = url; a.download = nombre; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 60000); };
+function toast(t, ms = 3200) { const el = $('#toast'); if (!el) return; el.textContent = t; el.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('on'), ms); }
+const bd = () => new Promise((res) => { try { const r = indexedDB.open('kyo_estudio', 1); r.onupgradeneeded = () => r.result.createObjectStore('imagenes'); r.onsuccess = () => res(r.result); r.onerror = () => res(null); } catch (e) { res(null); } });
+const bdLeer = async (k) => { const db = await bd(); if (!db) return null; return new Promise((res) => { try { const q = db.transaction('imagenes').objectStore('imagenes').get(k); q.onsuccess = () => res(q.result || null); q.onerror = () => res(null); } catch (e) { res(null); } }); };
+const bdPoner = async (k, v) => { const db = await bd(); if (!db) return; await new Promise((res) => { try { const tx = db.transaction('imagenes', 'readwrite'); tx.objectStore('imagenes').put(v, k); tx.oncomplete = res; tx.onerror = res; } catch (e) { res(); } }); };
+const blobAImagen = (b) => new Promise((res) => { const u = URL.createObjectURL(b), i = new Image(); i.onload = () => res(i); i.onerror = () => res(null); i.src = u; });
+const cargarImg = (src) => new Promise((res) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => res(null); i.src = src; });
+
+// arte de serie (2027) y la clave de la imagen propia de cada pieza
+const SERIE = { sonrisa: ['3D · sonrisa', 'marca/personaje/kyo-3d-sonrisa.webp'], guino: ['3D · guiño', 'marca/personaje/kyo-3d-guino.webp'], banner: ['3D · banner', 'marca/personaje/kyo-3d-banner.webp'], piruleta: ['Dibujo · piruleta', 'marca/personaje/kyo-piruleta.webp'] };
+const PROPIA = { cal: 'patreon-calendario', gracias: 'patreon-gracias' };
+const AJ0 = { zoom: 1, dx: 0, dy: 0 };
+// el mes que viene (lo normal es preparar el calendario antes de que empiece)
+const mesQueViene = () => { const h = new Date(), d = new Date(h.getFullYear(), h.getMonth() + 1, 1); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0'); };
+const diasDelMes = (iso) => { const { y, m } = mesTxt(iso); return new Date(Date.UTC(y, m + 1, 0)).getUTCDate(); };
+// los posts de siempre: 1 calendario, 5 fotos, 10 y 20 videos, y el último día los agradecimientos
+const plantillaPosts = (iso) => [
+  { dia: 1, tipo: 'calendario', titulo: 'Calendario del mes' }, { dia: 5, tipo: 'fotos', titulo: 'Set de fotos del mes' },
+  { dia: 10, tipo: 'video', titulo: 'Video 1' }, { dia: 20, tipo: 'video', titulo: 'Video 2' }, { dia: diasDelMes(iso), tipo: 'gracias', titulo: 'Agradecimientos' }];
+
+let abierto = false;
+function abrir(caja) {
+  if (abierto) return; abierto = true;
+  const app = caja || $('#patreonApp');
+  const mes0 = mesQueViene();
+  const st = Object.assign({
+    pieza: 'cal',
+    cal: { mes: mes0, posts: plantillaPosts(mes0), arte: 'sonrisa', aj: {} },
+    gracias: { mes: mes0, titulo: '¡Gracias!', frase: 'por hacer posible el arrecife', niveles: [{ nombre: 'Apex Shark', nombres: [] }, { nombre: 'Shark Enjoyer', nombres: [] }], arte: 'guino', aj: {} }
+  }, leer() || {});
+  let recursos = null; const imgs = {}, propias = {};
+  const P = () => st[st.pieza];
+  const opArte = (sel) => Object.entries(SERIE).map(([k, [n]]) => '<option value="' + k + '"' + (k === sel ? ' selected' : '') + '>' + n + '</option>').join('') + '<option value="propia"' + (sel === 'propia' ? ' selected' : '') + '>Mi imagen (subida)</option>';
+  const opTipos = (sel) => Object.entries(TIPOS).map(([k, t]) => '<option value="' + k + '"' + (k === sel ? ' selected' : '') + '>' + t.n + '</option>').join('');
+
+  app.innerHTML =
+    '<div class="chips" id="paPiezas" role="radiogroup" aria-label="Pieza"><label><input type="radio" name="paPieza" value="cal">📅 Calendario de posts</label><label><input type="radio" name="paPieza" value="gracias">💙 Agradecimientos</label></div>' +
+    '<div class="hz27">' +
+      '<div class="hz27-izq">' +
+        '<section class="hz27-card"><h2>🗓️ El mes</h2><div class="hz27-fila"><label class="hz27-campo"><span>Mes</span><input type="month" id="paMes"></label></div></section>' +
+        '<section class="hz27-card" id="paCalCard"><h2>📌 Los posts</h2>' +
+          '<p class="nota">Solo los días con post nuevo. Se ordenan solos por día. Los colores salen del tipo.</p>' +
+          '<div id="paPosts" class="hz27-dias"></div>' +
+          '<div class="acciones"><button class="btn" type="button" id="paMas">＋ Añadir post</button><button class="btn" type="button" id="paPlantilla">↺ Los de siempre</button></div></section>' +
+        '<section class="hz27-card" id="paGraCard" hidden><h2>💙 Los agradecimientos</h2>' +
+          '<div class="hz27-fila"><label class="hz27-campo"><span>Título</span><input type="text" id="paTitulo" maxlength="20"></label><label class="hz27-campo"><span>Frase de debajo</span><input type="text" id="paFrase" maxlength="60"></label></div>' +
+          '<p class="nota">Un nombre por línea. El primer nivel sale arriba y en oro.</p>' +
+          '<div id="paNiveles" class="hz27-dias"></div>' +
+          '<div class="acciones"><button class="btn" type="button" id="paNivel">＋ Añadir nivel</button></div></section>' +
+        '<section class="hz27-card"><h2>🦈 Tu arte</h2>' +
+          '<div class="hz27-fila"><label class="hz27-campo"><span>Imagen</span><select id="paArte"></select></label>' +
+          '<div class="acciones"><button class="btn" type="button" id="paSubir">📁 Subir la mía</button><input type="file" id="paArchivo" accept="image/png,image/webp,image/jpeg" hidden></div></div>' +
+          '<p class="nota">Cada pieza recuerda la suya. Se queda guardada en este navegador (y entra en la copia de seguridad).</p>' +
+          '<div class="hz27-ajustes">' +
+            '<label class="hz27-campo"><span>Tamaño</span><input type="range" min="50" max="250" step="1" data-aj="zoom"></label>' +
+            '<label class="hz27-campo"><span>Izquierda · derecha</span><input type="range" min="-100" max="100" step="1" data-aj="dx"></label>' +
+            '<label class="hz27-campo"><span>Arriba · abajo</span><input type="range" min="-100" max="100" step="1" data-aj="dy"></label>' +
+            '<button class="btn" type="button" id="paAjReset">↺ Posición de serie</button></div></section>' +
+      '</div>' +
+      '<div class="hz27-der"><div class="hz27-lienzo"><canvas id="paCanvas" width="' + W + '" height="' + H + '" role="img" aria-label="Vista previa de la imagen de Patreon"></canvas></div>' +
+        '<div class="acciones"><button class="btn pri" type="button" id="paPng">⬇ Descargar PNG (1920 × 1080)</button></div></div>' +
+    '</div>';
+
+  const pintarPosts = () => {
+    $('#paPosts', app).innerHTML = st.cal.posts.map((p, i) => '<div class="hz27-dia on" data-i="' + i + '"><div class="hz27-fila">' +
+      '<label class="hz27-campo hz27-hora"><span>Día</span><input type="number" min="1" max="31" data-k="dia" value="' + esc(p.dia) + '"></label>' +
+      '<label class="hz27-campo"><span>Tipo</span><select data-k="tipo">' + opTipos(p.tipo) + '</select></label>' +
+      '<label class="hz27-campo"><span>Texto</span><input type="text" maxlength="28" data-k="titulo" value="' + esc(p.titulo) + '"></label>' +
+      '<button class="btn" type="button" data-quita aria-label="Quitar este post">✕</button></div></div>').join('') || '<p class="nota">Sin posts: añade uno.</p>';
+  };
+  const pintarNiveles = () => {
+    $('#paNiveles', app).innerHTML = st.gracias.niveles.map((n, i) => '<div class="hz27-dia on" data-n="' + i + '"><div class="hz27-fila">' +
+      '<label class="hz27-campo"><span>Nivel</span><input type="text" maxlength="24" data-nk="nombre" value="' + esc(n.nombre) + '"></label>' +
+      '<button class="btn" type="button" data-sube aria-label="Subir este nivel">↑</button><button class="btn" type="button" data-quitan aria-label="Quitar este nivel">✕</button></div>' +
+      '<label class="hz27-campo"><span>Nombres (' + n.nombres.filter(Boolean).length + ')</span><textarea rows="4" data-nk="nombres">' + esc(n.nombres.join('\n')) + '</textarea></label></div>').join('');
+  };
+  const pintarAjustes = () => {
+    const a = Object.assign({}, AJ0, P().aj || {});
+    app.querySelectorAll('[data-aj]').forEach((r) => { r.value = Math.round(a[r.dataset.aj] * 100); });
+    $('#paArte', app).innerHTML = opArte(P().arte);
+  };
+  const pintarTodo = () => {
+    app.querySelectorAll('input[name=paPieza]').forEach((r) => { r.checked = r.value === st.pieza; });
+    $('#paCalCard', app).hidden = st.pieza !== 'cal'; $('#paGraCard', app).hidden = st.pieza !== 'gracias';
+    $('#paMes', app).value = P().mes; $('#paTitulo', app).value = st.gracias.titulo || ''; $('#paFrase', app).value = st.gracias.frase || '';
+    pintarPosts(); pintarNiveles(); pintarAjustes(); cargarArte();
+  };
+  async function imagenDe(pieza) {
+    const p = st[pieza];
+    if (p.arte === 'propia') {
+      if (!propias[pieza]) { const b = await bdLeer(PROPIA[pieza]); if (b instanceof Blob) propias[pieza] = await blobAImagen(b); }
+      return propias[pieza] || null;
+    }
+    const s = SERIE[p.arte]; if (!s) return null;
+    if (!imgs[p.arte]) imgs[p.arte] = await cargarImg(new URL(s[1], import.meta.url).href);
+    return imgs[p.arte];
+  }
+  const dibujar = async (cv, pieza) => {
+    const ctx = cv.getContext('2d'), im = Object.assign({}, recursos || {}, { arte: await imagenDe(pieza) }), d = Object.assign({}, st[pieza], { aj: Object.assign({}, AJ0, st[pieza].aj || {}) });
+    if (pieza === 'cal') dibujarCalendario(ctx, d, im); else dibujarGracias(ctx, d, im);
+  };
+  let tD; const redibujar = () => { guardar(st); clearTimeout(tD); tD = setTimeout(() => dibujar($('#paCanvas', app), st.pieza), 60); };
+  async function cargarArte() { await imagenDe(st.pieza); redibujar(); }
+
+  // ---------- eventos ----------
+  $('#paPiezas', app).addEventListener('change', (e) => { st.pieza = e.target.value; pintarTodo(); });
+  $('#paMes', app).addEventListener('change', (e) => { if (!e.target.value) return; P().mes = e.target.value; redibujar(); });
+  $('#paPosts', app).addEventListener('input', (e) => {
+    const f = e.target.closest('[data-i]'), k = e.target.dataset.k; if (!f || !k) return;
+    const p = st.cal.posts[+f.dataset.i];
+    if (k === 'dia') p.dia = Math.max(1, Math.min(31, Number(e.target.value) || 1));
+    else if (k === 'tipo') { const viejo = TIPOS[p.tipo]; p.tipo = e.target.value; if (!p.titulo || (viejo && p.titulo === viejo.n)) { p.titulo = TIPOS[p.tipo].n; f.querySelector('[data-k=titulo]').value = p.titulo; } }
+    else p[k] = e.target.value;
+    redibujar();
+  });
+  $('#paPosts', app).addEventListener('click', (e) => { const b = e.target.closest('[data-quita]'); if (!b) return; st.cal.posts.splice(+b.closest('[data-i]').dataset.i, 1); pintarPosts(); redibujar(); });
+  $('#paMas', app).addEventListener('click', () => {
+    if (st.cal.posts.length >= 12) return toast('Como mucho 12 posts al mes.');
+    const ult = st.cal.posts.reduce((a, p) => Math.max(a, p.dia), 0);
+    st.cal.posts.push({ dia: Math.min(diasDelMes(st.cal.mes), ult + 1 || 1), tipo: 'otro', titulo: 'Post' }); pintarPosts(); redibujar();
+  });
+  $('#paPlantilla', app).addEventListener('click', () => { st.cal.posts = plantillaPosts(st.cal.mes); pintarPosts(); redibujar(); toast('Los posts de siempre, con el último día del mes para los agradecimientos.'); });
+  $('#paTitulo', app).addEventListener('input', (e) => { st.gracias.titulo = e.target.value; redibujar(); });
+  $('#paFrase', app).addEventListener('input', (e) => { st.gracias.frase = e.target.value; redibujar(); });
+  $('#paNiveles', app).addEventListener('input', (e) => {
+    const f = e.target.closest('[data-n]'), k = e.target.dataset.nk; if (!f || !k) return;
+    const n = st.gracias.niveles[+f.dataset.n];
+    if (k === 'nombres') { n.nombres = e.target.value.split('\n').map((x) => x.trim()).slice(0, 60); const sp = f.querySelector('.hz27-campo:last-child span'); if (sp) sp.textContent = 'Nombres (' + n.nombres.filter(Boolean).length + ')'; }
+    else n.nombre = e.target.value;
+    redibujar();
+  });
+  $('#paNiveles', app).addEventListener('click', (e) => {
+    const b = e.target.closest('button'); if (!b) return; const i = +b.closest('[data-n]').dataset.n, L = st.gracias.niveles;
+    if (b.matches('[data-quitan]')) L.splice(i, 1); else if (b.matches('[data-sube]') && i > 0) [L[i - 1], L[i]] = [L[i], L[i - 1]];
+    pintarNiveles(); redibujar();
+  });
+  $('#paNivel', app).addEventListener('click', () => { if (st.gracias.niveles.length >= 5) return toast('Como mucho 5 niveles.'); st.gracias.niveles.push({ nombre: 'Nuevo nivel', nombres: [] }); pintarNiveles(); redibujar(); });
+  $('#paArte', app).addEventListener('change', (e) => { P().arte = e.target.value; if (P().arte === 'propia' && !propias[st.pieza]) $('#paArchivo', app).click(); cargarArte(); });
+  $('#paSubir', app).addEventListener('click', () => $('#paArchivo', app).click());
+  $('#paArchivo', app).addEventListener('change', async (e) => {
+    const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+    if (f.size > 15 * 1048576) { toast('La imagen pesa demasiado (más de 15 MB).'); return; }
+    const i = await blobAImagen(f); if (!i) { toast('No pude abrir esa imagen.'); return; }
+    propias[st.pieza] = i; await bdPoner(PROPIA[st.pieza], f);
+    P().arte = 'propia'; P().aj = {}; pintarAjustes(); cargarArte(); toast('¡Imagen lista! Ajusta el tamaño y la posición si hace falta 🦈');
+  });
+  app.querySelector('.hz27-ajustes').addEventListener('input', (e) => { const k = e.target.dataset.aj; if (!k) return; P().aj = Object.assign({}, AJ0, P().aj || {}, { [k]: Number(e.target.value) / 100 }); redibujar(); });
+  $('#paAjReset', app).addEventListener('click', () => { P().aj = {}; pintarAjustes(); redibujar(); });
+  $('#paPng', app).addEventListener('click', async (e) => {
+    const b = e.currentTarget; b.disabled = true;
+    const cv = document.createElement('canvas'); cv.width = W; cv.height = H; await dibujar(cv, st.pieza);
+    const blob = await new Promise((r) => cv.toBlob(r, 'image/png'));
+    bajar(blob, 'patreon-' + (st.pieza === 'cal' ? 'calendario' : 'agradecimientos') + '-' + P().mes + '.png'); b.disabled = false; toast('¡Imagen descargada! 💙');
+  });
+
+  pintarTodo();
+  cargarRecursos().then((r) => { recursos = r; redibujar(); });
+}
+window.kyoPatreon27 = { abrir, dibujarCalendario, dibujarGracias };
