@@ -331,9 +331,14 @@ const AJ0 = { zoom: 1, dx: 0, dy: 0 };
 const mesQueViene = () => { const h = new Date(), d = new Date(h.getFullYear(), h.getMonth() + 1, 1); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0'); };
 const diasDelMes = (iso) => { const { y, m } = mesTxt(iso); return new Date(Date.UTC(y, m + 1, 0)).getUTCDate(); };
 // los posts de siempre: 1 calendario, 5 fotos, 10 y 20 videos, y el último día los agradecimientos
+const nuevoId = () => Math.random().toString(36).slice(2, 10);
 const plantillaPosts = (iso) => [
   { dia: 1, tipo: 'calendario', titulo: 'Calendario del mes' }, { dia: 5, tipo: 'fotos', titulo: 'Set de fotos del mes' },
-  { dia: 10, tipo: 'video', titulo: 'Video 1' }, { dia: 20, tipo: 'video', titulo: 'Video 2' }, { dia: diasDelMes(iso), tipo: 'gracias', titulo: 'Agradecimientos' }];
+  { dia: 10, tipo: 'video', titulo: 'Video 1' }, { dia: 20, tipo: 'video', titulo: 'Video 2' }, { dia: diasDelMes(iso), tipo: 'gracias', titulo: 'Agradecimientos' }]
+  .map((p) => Object.assign({ id: nuevoId(), foco: 'arriba' }, p));
+// la imagen de cada post (calendario «Solo los posts») va en IndexedDB con esta clave
+const clavePost = (id) => 'patreon-post-' + id;
+const FOCOS = [['arriba', 'Arriba'], ['centro', 'Centro'], ['abajo', 'Abajo']];
 
 let abierto = false;
 function abrir(caja) {
@@ -342,10 +347,14 @@ function abrir(caja) {
   const mes0 = mesQueViene();
   const st = Object.assign({
     pieza: 'cal',
-    cal: { mes: mes0, posts: plantillaPosts(mes0), arte: 'sonrisa', aj: {} },
+    cal: { mes: mes0, diseno: 'posts', posts: plantillaPosts(mes0), arte: 'sonrisa', aj: {} },
     gracias: { mes: mes0, titulo: '¡Gracias!', frase: 'por hacer posible el arrecife', niveles: [{ nombre: 'Apex Shark', nombres: [] }, { nombre: 'Shark Enjoyer', nombres: [] }], arte: 'guino', aj: {} }
   }, leer() || {});
-  let recursos = null; const imgs = {}, propias = {};
+  // lo guardado antes de la v2: sin diseño (pasa a «Solo los posts») y posts sin id
+  st.cal.diseno = st.cal.diseno || 'posts';
+  st.cal.posts = (st.cal.posts || []).map((p) => Object.assign({ id: nuevoId(), foco: 'arriba' }, p));
+  let recursos = null; const imgs = {}, propias = {}, deposts = {};
+  const v2 = () => st.pieza === 'cal' && st.cal.diseno !== 'mes';
   const P = () => st[st.pieza];
   const opArte = (sel) => Object.entries(SERIE).map(([k, [n]]) => '<option value="' + k + '"' + (k === sel ? ' selected' : '') + '>' + n + '</option>').join('') + '<option value="propia"' + (sel === 'propia' ? ' selected' : '') + '>Mi imagen (subida)</option>';
   const opTipos = (sel) => Object.entries(TIPOS).map(([k, t]) => '<option value="' + k + '"' + (k === sel ? ' selected' : '') + '>' + t.n + '</option>').join('');
@@ -356,7 +365,9 @@ function abrir(caja) {
       '<div class="hz27-izq">' +
         '<section class="hz27-card"><h2>🗓️ El mes</h2><div class="hz27-fila"><label class="hz27-campo"><span>Mes</span><input type="month" id="paMes"></label></div></section>' +
         '<section class="hz27-card" id="paCalCard"><h2>📌 Los posts</h2>' +
-          '<p class="nota">Solo los días con post nuevo. Se ordenan solos por día. Los colores salen del tipo.</p>' +
+          '<div class="chips" id="paDiseno" role="radiogroup" aria-label="Diseño del calendario"><label><input type="radio" name="paDiseno" value="posts">🃏 Solo los posts (con imagen)</label><label><input type="radio" name="paDiseno" value="mes">🗓️ Mes completo</label></div>' +
+          '<p class="nota" id="paPostsNota"></p>' +
+          '<input type="file" id="paPostArchivo" accept="image/png,image/webp,image/jpeg" hidden>' +
           '<div id="paPosts" class="hz27-dias"></div>' +
           '<div class="acciones"><button class="btn" type="button" id="paMas">＋ Añadir post</button><button class="btn" type="button" id="paPlantilla">↺ Los de siempre</button></div></section>' +
         '<section class="hz27-card" id="paGraCard" hidden><h2>💙 Los agradecimientos</h2>' +
@@ -364,7 +375,7 @@ function abrir(caja) {
           '<p class="nota">Un nombre por línea. El primer nivel sale arriba y en oro.</p>' +
           '<div id="paNiveles" class="hz27-dias"></div>' +
           '<div class="acciones"><button class="btn" type="button" id="paNivel">＋ Añadir nivel</button></div></section>' +
-        '<section class="hz27-card"><h2>🦈 Tu arte</h2>' +
+        '<section class="hz27-card" id="paArteCard"><h2>🦈 Tu arte</h2>' +
           '<div class="hz27-fila"><label class="hz27-campo"><span>Imagen</span><select id="paArte"></select></label>' +
           '<div class="acciones"><button class="btn" type="button" id="paSubir">📁 Subir la mía</button><input type="file" id="paArchivo" accept="image/png,image/webp,image/jpeg" hidden></div></div>' +
           '<p class="nota">Cada pieza recuerda la suya. Se queda guardada en este navegador (y entra en la copia de seguridad).</p>' +
@@ -383,7 +394,14 @@ function abrir(caja) {
       '<label class="hz27-campo hz27-hora"><span>Día</span><input type="number" min="1" max="31" data-k="dia" value="' + esc(p.dia) + '"></label>' +
       '<label class="hz27-campo"><span>Tipo</span><select data-k="tipo">' + opTipos(p.tipo) + '</select></label>' +
       '<label class="hz27-campo"><span>Texto</span><input type="text" maxlength="28" data-k="titulo" value="' + esc(p.titulo) + '"></label>' +
-      '<button class="btn" type="button" data-quita aria-label="Quitar este post">✕</button></div></div>').join('') || '<p class="nota">Sin posts: añade uno.</p>';
+      '<button class="btn" type="button" data-quita aria-label="Quitar este post">✕</button></div>' +
+      (st.cal.diseno !== 'mes' ? '<div class="hz27-fila"><button class="btn" type="button" data-img>' + (p.img ? '🖼️ Cambiar imagen' : '📁 Subir imagen') + '</button>' +
+        (p.img ? '<label class="hz27-campo hz27-hora"><span>Encuadre</span><select data-k="foco">' + FOCOS.map(([v, n]) => '<option value="' + v + '"' + ((p.foco || 'arriba') === v ? ' selected' : '') + '>' + n + '</option>').join('') + '</select></label><button class="btn" type="button" data-sinimg>Quitar imagen</button>' : '') + '</div>' : '') +
+      '</div>').join('') || '<p class="nota">Sin posts: añade uno.</p>';
+    $('#paPostsNota', app).textContent = st.cal.diseno !== 'mes'
+      ? 'Una tarjeta por post, con su imagen de adelanto (sin imagen, sale el icono del tipo). Se ordenan solos por día; con más de 5, en dos filas.'
+      : 'El mes entero, con los días de post marcados por el color de su tipo, y la lista debajo.';
+    app.querySelectorAll('input[name=paDiseno]').forEach((r) => { r.checked = r.value === (st.cal.diseno === 'mes' ? 'mes' : 'posts'); });
   };
   const pintarNiveles = () => {
     $('#paNiveles', app).innerHTML = st.gracias.niveles.map((n, i) => '<div class="hz27-dia on" data-n="' + i + '"><div class="hz27-fila">' +
@@ -399,6 +417,7 @@ function abrir(caja) {
   const pintarTodo = () => {
     app.querySelectorAll('input[name=paPieza]').forEach((r) => { r.checked = r.value === st.pieza; });
     $('#paCalCard', app).hidden = st.pieza !== 'cal'; $('#paGraCard', app).hidden = st.pieza !== 'gracias';
+    $('#paArteCard', app).hidden = v2(); // en «Solo los posts» cada post lleva su imagen
     $('#paMes', app).value = P().mes; $('#paTitulo', app).value = st.gracias.titulo || ''; $('#paFrase', app).value = st.gracias.frase || '';
     pintarPosts(); pintarNiveles(); pintarAjustes(); cargarArte();
   };
@@ -412,8 +431,18 @@ function abrir(caja) {
     if (!imgs[p.arte]) imgs[p.arte] = await cargarImg(new URL(s[1], import.meta.url).href);
     return imgs[p.arte];
   }
+  async function imagenPost(p) {
+    if (!p.img) return null;
+    if (!(p.id in deposts)) { const b = await bdLeer(clavePost(p.id)); deposts[p.id] = b instanceof Blob ? await blobAImagen(b) : null; }
+    return deposts[p.id];
+  }
   const dibujar = async (cv, pieza) => {
-    const ctx = cv.getContext('2d'), im = Object.assign({}, recursos || {}, { arte: await imagenDe(pieza) }), d = Object.assign({}, st[pieza], { aj: Object.assign({}, AJ0, st[pieza].aj || {}) });
+    const ctx = cv.getContext('2d'), d = Object.assign({}, st[pieza], { aj: Object.assign({}, AJ0, st[pieza].aj || {}) });
+    if (pieza === 'cal' && st.cal.diseno !== 'mes') {
+      const posts = await Promise.all(st.cal.posts.map(imagenPost));
+      return dibujarCalendarioV2(ctx, d, Object.assign({}, recursos || {}, { posts }));
+    }
+    const im = Object.assign({}, recursos || {}, { arte: await imagenDe(pieza) });
     if (pieza === 'cal') dibujarCalendario(ctx, d, im); else dibujarGracias(ctx, d, im);
   };
   let tD; const redibujar = () => { guardar(st); clearTimeout(tD); tD = setTimeout(() => dibujar($('#paCanvas', app), st.pieza), 60); };
@@ -430,13 +459,28 @@ function abrir(caja) {
     else p[k] = e.target.value;
     redibujar();
   });
-  $('#paPosts', app).addEventListener('click', (e) => { const b = e.target.closest('[data-quita]'); if (!b) return; st.cal.posts.splice(+b.closest('[data-i]').dataset.i, 1); pintarPosts(); redibujar(); });
+  $('#paDiseno', app).addEventListener('change', (e) => { st.cal.diseno = e.target.value; pintarTodo(); });
+  let postSubiendo = null;
+  $('#paPosts', app).addEventListener('click', (e) => {
+    const b = e.target.closest('button'); if (!b) return; const i = +b.closest('[data-i]').dataset.i, p = st.cal.posts[i];
+    if (b.matches('[data-quita]')) { st.cal.posts.splice(i, 1); pintarPosts(); redibujar(); }
+    else if (b.matches('[data-img]')) { postSubiendo = p; $('#paPostArchivo', app).click(); }
+    else if (b.matches('[data-sinimg]')) { p.img = false; delete deposts[p.id]; pintarPosts(); redibujar(); }
+  });
+  $('#paPostArchivo', app).addEventListener('change', async (e) => {
+    const f = e.target.files[0], p = postSubiendo; e.target.value = ''; postSubiendo = null; if (!f || !p) return;
+    if (f.size > 15 * 1048576) { toast('La imagen pesa demasiado (más de 15 MB).'); return; }
+    const i = await blobAImagen(f); if (!i) { toast('No pude abrir esa imagen.'); return; }
+    await bdPoner(clavePost(p.id), f); deposts[p.id] = i; p.img = true; p.foco = p.foco || 'arriba';
+    pintarPosts(); redibujar(); toast('¡Imagen del día ' + p.dia + ' lista! Si se corta la cara, cambia el encuadre 🦈');
+  });
   $('#paMas', app).addEventListener('click', () => {
     if (st.cal.posts.length >= 12) return toast('Como mucho 12 posts al mes.');
     const ult = st.cal.posts.reduce((a, p) => Math.max(a, p.dia), 0);
-    st.cal.posts.push({ dia: Math.min(diasDelMes(st.cal.mes), ult + 1 || 1), tipo: 'otro', titulo: 'Post' }); pintarPosts(); redibujar();
+    st.cal.posts.push({ id: nuevoId(), foco: 'arriba', dia: Math.min(diasDelMes(st.cal.mes), ult + 1 || 1), tipo: 'otro', titulo: 'Post' }); pintarPosts(); redibujar();
   });
-  $('#paPlantilla', app).addEventListener('click', () => { st.cal.posts = plantillaPosts(st.cal.mes); pintarPosts(); redibujar(); toast('Los posts de siempre, con el último día del mes para los agradecimientos.'); });
+  $('#paPlantilla', app).addEventListener('click', () => {
+    const antes = st.cal.posts; st.cal.posts = plantillaPosts(st.cal.mes).map((p) => { const v = antes.find((a) => a.dia === p.dia && a.img); return v ? Object.assign(p, { id: v.id, img: true, foco: v.foco }) : p; }); pintarPosts(); redibujar(); toast('Los posts de siempre, con el último día del mes para los agradecimientos.'); });
   $('#paTitulo', app).addEventListener('input', (e) => { st.gracias.titulo = e.target.value; redibujar(); });
   $('#paFrase', app).addEventListener('input', (e) => { st.gracias.frase = e.target.value; redibujar(); });
   $('#paNiveles', app).addEventListener('input', (e) => {
