@@ -25,7 +25,7 @@ html,body{margin:0;background:transparent;overflow:hidden}
   --acento:var(--bioluz);--sobre:var(--abisal);transition:transform .55s cubic-bezier(.34,1.56,.64,1),opacity .4s ease}
 #w.octubre{--acento:#FF8A2B;--sobre:#1a0d05}
 #w.navidad{--acento:#E23A52;--sobre:#fff}
-#w.oculto{transform:translateY(30px) scale(.85);opacity:0}
+#w.oculto{transform:translateY(30px) scale(.85);opacity:0;visibility:hidden;transition:transform .55s cubic-bezier(.34,1.56,.64,1),opacity .4s ease,visibility 0s .55s}
 #w.entra{animation:entra .6s cubic-bezier(.34,1.56,.64,1) both}
 @keyframes entra{from{transform:translateY(30px) scale(.85);opacity:0}}
 svg.tk{position:absolute;inset:0;overflow:visible}
@@ -49,9 +49,10 @@ svg.tk{position:absolute;inset:0;overflow:visible}
 .talon{position:absolute;left:536px;top:44px;width:96px;bottom:44px;display:grid;justify-items:center;align-content:center;gap:8px;color:var(--sobre)}
 .pase{font-family:"Chakra Petch",monospace;font-weight:700;font-size:11px;letter-spacing:.16em;text-align:center;line-height:1.25}
 .barras{display:flex;align-items:flex-end;gap:3px;height:48px}
-.barras b{width:4px;height:40%;background:var(--sobre);border-radius:1px}
+.barras b{width:4px;position:relative;height:100%;overflow:hidden;border-radius:1px}
+.barras b::before{content:"";position:absolute;inset:0;transform:translateY(60%);background:var(--sobre);border-radius:1px}
 .barras b:nth-child(3n){width:7px}
-#w.sonando .barras b{animation:eq 1s ease-in-out infinite}
+#w.sonando .barras b::before{animation:eq 1s ease-in-out infinite;animation-delay:var(--r)}
 .num{font-family:"Chakra Petch",monospace;font-weight:700;font-size:13px;letter-spacing:.14em}
 .luna{position:absolute;right:6px;top:2px;width:50px;height:50px;border-radius:50%;background:radial-gradient(circle at 40% 38%,#fff 0,#e9f4fb 30%,#C9E6F2 62%,#9cc6e6 100%);box-shadow:0 0 22px 6px rgba(201,230,242,.45),0 0 0 4px var(--abisal);display:none}
 #w.octubre .luna,#w.navidad .luna{display:block}
@@ -60,7 +61,7 @@ svg.tk{position:absolute;inset:0;overflow:visible}
 .nieve b{position:absolute;width:7px;height:7px;border-radius:50%;background:#fff;opacity:.9;animation:copo 3s ease-in-out infinite}
 .murci svg{position:absolute;width:34px;height:20px;fill:#1a0d05;animation:flota 2.4s ease-in-out infinite}
 @keyframes flota{50%{transform:translateY(-6px) rotate(-6deg)}}
-@keyframes eq{0%,100%{height:25%}50%{height:100%}}
+@keyframes eq{0%,100%{transform:translateY(75%)}50%{transform:none}}
 @keyframes copo{50%{transform:translateY(5px)}}
 @media (prefers-reduced-motion:reduce){#w *{animation:none!important}}
 </style>
@@ -102,7 +103,7 @@ svg.tk{position:absolute;inset:0;overflow:visible}
     '<div class="portada" data-portada></div><svg class="brillo" viewBox="0 0 18 18" aria-hidden="true"><g fill="#F4C542"><rect x="8" width="2" height="18"/><rect y="8" width="18" height="2"/><rect x="6" y="6" width="6" height="6"/></g></svg>' +
     '<div class="txt"><div class="lbl" data-etq></div><div class="marco"><span class="t" data-t></span></div><div class="a" data-a></div>' +
     '<div class="px"><div class="cuad" data-q>' + '<i></i>'.repeat(14) + '</div><div class="tm" data-tm>0:00 / 0:00</div></div></div>' +
-    '<div class="talon"><div class="pase">PASE<br>1 TIBURÓN</div><div class="barras">' + [0, .3, .6, .15, .45, .8, .25, .55, .1, .7].map(d => '<b style="animation-delay:-' + d + 's"></b>').join('') + '</div><div class="num" data-num>Nº 0001</div></div>' +
+    '<div class="talon"><div class="pase">PASE<br>1 TIBURÓN</div><div class="barras">' + [0, .3, .6, .15, .45, .8, .25, .55, .1, .7].map(d => '<b style="--r:-' + d + 's"></b>').join('') + '</div><div class="num" data-num>Nº 0001</div></div>' +
     '<div class="luna"></div>';
 
   const $ = s => w.querySelector('[data-' + s + ']');
