@@ -3,6 +3,7 @@
 //   · Calendario de posts: el mes con los días que habrá post nuevo marcados por tipo, y la lista de esos posts.
 //   · Agradecimientos: «¡Gracias!» y los nombres de quienes te apoyan, por nivel (el más alto, primero y en oro).
 // (En los textos que se publican no se usa la palabra «mecenas»: a Kyo no le gusta.)
+// La etiqueta de arriba lleva solo el mes y el año: la misma imagen sirve para Patreon y para Fansly.
 // 1920×1080 (16:9, lo que mejor se ve en Patreon). El arte es una imagen tuya (PNG sin fondo queda mejor).
 
 export const W = 1920, H = 1080;
@@ -144,7 +145,7 @@ export function dibujarCalendario(ctx, d, im = {}) {
   // tarjeta
   const x = 860, y = 70, w = 1000, h = 900;
   pegatina(ctx, x, y, w, h, 46); esquinasHud(ctx, x, y, w, h);
-  chip(ctx, 'PATREON · ' + MESES[m].toUpperCase() + ' ' + ano, x + 56, y + 50, C.bioluz, C.abisal, 1);
+  chip(ctx, nombreMes(d.mes).toUpperCase(), x + 56, y + 50, C.bioluz, C.abisal, 1);
   // título: «Posts de» + el mes en coral
   const mesN = MESES[m].charAt(0).toUpperCase() + MESES[m].slice(1), fT = (n) => '400 ' + n + 'px "Cherry Bomb One"';
   const tam = ajustar(ctx, 'Posts de ' + mesN, fT, 84, w - 120);
@@ -186,7 +187,6 @@ export function dibujarGracias(ctx, d, im = {}) {
   arte(ctx, im.arte, { x: 0, y: 40, w: 1000, h: 1040 }, d.aj, 720, 1140);
   corales(ctx);
   logo(ctx, im, 48, 36, 230);
-  const { y: ano, m } = mesTxt(d.mes);
   // «¡Gracias!» en grande, pegatina inclinada abajo a la izquierda
   ctx.save(); ctx.translate(90, 930); ctx.rotate(-5 * Math.PI / 180);
   texto(ctx, d.titulo || '¡Gracias!', 0, 0, '400 168px "Cherry Bomb One"', C.perla, { borde: 34, sombra: 14 });
@@ -195,7 +195,7 @@ export function dibujarGracias(ctx, d, im = {}) {
   // tarjeta con los niveles
   const x = 1060, y = 70, w = 800, h = 900;
   pegatina(ctx, x, y, w, h, 46); esquinasHud(ctx, x, y, w, h);
-  chip(ctx, 'PATREON · ' + MESES[m].toUpperCase() + ' ' + ano, x + w / 2, y + 50, C.bioluz, C.abisal, 1, 'center');
+  chip(ctx, nombreMes(d.mes).toUpperCase(), x + w / 2, y + 50, C.bioluz, C.abisal, 1, 'center');
   texto(ctx, d.frase || '', x + w / 2, y + 140, '600 30px Fredoka', C.espuma, { al: 'center', max: w - 100 });
   // solo los niveles con algún nombre (y los nombres vacíos fuera)
   const niveles = (d.niveles || []).map((n, i) => n && { nombre: n.nombre, nombres: (n.nombres || []).filter(Boolean), i }).filter((n) => n && n.nombres.length);
@@ -240,7 +240,7 @@ export function dibujarCalendarioV2(ctx, d, im = {}) {
   const { y: ano, m } = mesTxt(d.mes), posts = postsDelMes(d).slice(0, 10);
   const mesN = MESES[m].charAt(0).toUpperCase() + MESES[m].slice(1), fT = (n) => '400 ' + n + 'px "Cherry Bomb One"';
   // cabecera centrada: chip y «Posts de Enero» (el mes en coral)
-  chip(ctx, 'PATREON · ' + MESES[m].toUpperCase() + ' ' + ano, W / 2, 46, C.bioluz, C.abisal, 1, 'center');
+  chip(ctx, nombreMes(d.mes).toUpperCase(), W / 2, 46, C.bioluz, C.abisal, 1, 'center');
   const a1 = ancho(ctx, 'Posts de ', fT(96)), a2 = ancho(ctx, mesN, fT(96)), x0 = W / 2 - (a1 + a2) / 2;
   texto(ctx, 'Posts de ', x0, 192, fT(96), C.perla, { borde: 22, sombra: 9 });
   texto(ctx, mesN, x0 + a1, 192, fT(96), C.coral, { borde: 22, sombra: 9 });
@@ -511,7 +511,7 @@ function abrir(caja) {
     const b = e.currentTarget; b.disabled = true;
     const cv = document.createElement('canvas'); cv.width = W; cv.height = H; await dibujar(cv, st.pieza);
     const blob = await new Promise((r) => cv.toBlob(r, 'image/png'));
-    bajar(blob, 'patreon-' + (st.pieza === 'cal' ? 'calendario' : 'agradecimientos') + '-' + P().mes + '.png'); b.disabled = false; toast('¡Imagen descargada! 💙');
+    bajar(blob, (st.pieza === 'cal' ? 'calendario' : 'agradecimientos') + '-' + P().mes + '.png'); b.disabled = false; toast('¡Imagen descargada! 💙');
   });
 
   pintarTodo();
