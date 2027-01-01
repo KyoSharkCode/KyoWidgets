@@ -3,6 +3,7 @@
 //   · Calendario de posts: el mes con los días que habrá post nuevo marcados por tipo, y la lista de esos posts.
 //   · Agradecimientos: «¡Gracias!» y los nombres de quienes te apoyan, por nivel (el más alto, primero y en oro).
 // (En los textos que se publican no se usa la palabra «mecenas»: a Kyo no le gusta.)
+// La etiqueta de arriba lleva solo el mes y el año: la misma imagen sirve para Patreon y para Fansly.
 // 1920×1080 (16:9, lo que mejor se ve en Patreon). El arte es una imagen tuya (PNG sin fondo queda mejor).
 
 export const W = 1920, H = 1080;
@@ -40,16 +41,6 @@ export const EJEMPLO_GRACIAS = {
 
 const mesTxt = (iso) => { const [y, m] = String(iso || '').split('-').map(Number); return { y: y || 2027, m: (m || 1) - 1 }; };
 const nombreMes = (iso) => { const { y, m } = mesTxt(iso); return MESES[m].charAt(0).toUpperCase() + MESES[m].slice(1) + ' ' + y; };
-
-// La etiqueta de arriba: para dónde es la imagen. Sin elegir (o lo guardado de antes), Patreon; «ninguna» deja solo el mes.
-// n: cómo sale en el editor · txt: lo que se lee en la imagen · arch: con qué empieza el nombre del PNG
-export const ETIQUETAS = {
-  patreon: { n: 'Patreon', txt: 'PATREON · ', arch: 'patreon-' },
-  fansly: { n: 'Fansly', txt: 'FANSLY · ', arch: 'fansly-' },
-  ninguna: { n: 'Sin nombre', txt: '', arch: '' }
-};
-const etiquetaDe = (d) => ETIQUETAS[d.etiqueta] || ETIQUETAS.patreon;
-const textoEtiqueta = (d) => etiquetaDe(d).txt + nombreMes(d.mes).toUpperCase();
 
 // ---------- piezas de dibujo ----------
 function forma(ctx, x, y, w, h, r) { ctx.beginPath(); ctx.roundRect(x, y, w, h, r); }
@@ -154,7 +145,7 @@ export function dibujarCalendario(ctx, d, im = {}) {
   // tarjeta
   const x = 860, y = 70, w = 1000, h = 900;
   pegatina(ctx, x, y, w, h, 46); esquinasHud(ctx, x, y, w, h);
-  chip(ctx, textoEtiqueta(d), x + 56, y + 50, C.bioluz, C.abisal, 1);
+  chip(ctx, nombreMes(d.mes).toUpperCase(), x + 56, y + 50, C.bioluz, C.abisal, 1);
   // título: «Posts de» + el mes en coral
   const mesN = MESES[m].charAt(0).toUpperCase() + MESES[m].slice(1), fT = (n) => '400 ' + n + 'px "Cherry Bomb One"';
   const tam = ajustar(ctx, 'Posts de ' + mesN, fT, 84, w - 120);
@@ -196,7 +187,6 @@ export function dibujarGracias(ctx, d, im = {}) {
   arte(ctx, im.arte, { x: 0, y: 40, w: 1000, h: 1040 }, d.aj, 720, 1140);
   corales(ctx);
   logo(ctx, im, 48, 36, 230);
-  const { y: ano, m } = mesTxt(d.mes);
   // «¡Gracias!» en grande, pegatina inclinada abajo a la izquierda
   ctx.save(); ctx.translate(90, 930); ctx.rotate(-5 * Math.PI / 180);
   texto(ctx, d.titulo || '¡Gracias!', 0, 0, '400 168px "Cherry Bomb One"', C.perla, { borde: 34, sombra: 14 });
@@ -205,7 +195,7 @@ export function dibujarGracias(ctx, d, im = {}) {
   // tarjeta con los niveles
   const x = 1060, y = 70, w = 800, h = 900;
   pegatina(ctx, x, y, w, h, 46); esquinasHud(ctx, x, y, w, h);
-  chip(ctx, textoEtiqueta(d), x + w / 2, y + 50, C.bioluz, C.abisal, 1, 'center');
+  chip(ctx, nombreMes(d.mes).toUpperCase(), x + w / 2, y + 50, C.bioluz, C.abisal, 1, 'center');
   texto(ctx, d.frase || '', x + w / 2, y + 140, '600 30px Fredoka', C.espuma, { al: 'center', max: w - 100 });
   // solo los niveles con algún nombre (y los nombres vacíos fuera)
   const niveles = (d.niveles || []).map((n, i) => n && { nombre: n.nombre, nombres: (n.nombres || []).filter(Boolean), i }).filter((n) => n && n.nombres.length);
@@ -250,7 +240,7 @@ export function dibujarCalendarioV2(ctx, d, im = {}) {
   const { y: ano, m } = mesTxt(d.mes), posts = postsDelMes(d).slice(0, 10);
   const mesN = MESES[m].charAt(0).toUpperCase() + MESES[m].slice(1), fT = (n) => '400 ' + n + 'px "Cherry Bomb One"';
   // cabecera centrada: chip y «Posts de Enero» (el mes en coral)
-  chip(ctx, textoEtiqueta(d), W / 2, 46, C.bioluz, C.abisal, 1, 'center');
+  chip(ctx, nombreMes(d.mes).toUpperCase(), W / 2, 46, C.bioluz, C.abisal, 1, 'center');
   const a1 = ancho(ctx, 'Posts de ', fT(96)), a2 = ancho(ctx, mesN, fT(96)), x0 = W / 2 - (a1 + a2) / 2;
   texto(ctx, 'Posts de ', x0, 192, fT(96), C.perla, { borde: 22, sombra: 9 });
   texto(ctx, mesN, x0 + a1, 192, fT(96), C.coral, { borde: 22, sombra: 9 });
@@ -373,9 +363,7 @@ function abrir(caja) {
     '<div class="chips" id="paPiezas" role="radiogroup" aria-label="Pieza"><label><input type="radio" name="paPieza" value="cal">📅 Calendario de posts</label><label><input type="radio" name="paPieza" value="gracias">💙 Agradecimientos</label></div>' +
     '<div class="hz27">' +
       '<div class="hz27-izq">' +
-        '<section class="hz27-card"><h2>🗓️ El mes</h2><div class="hz27-fila"><label class="hz27-campo"><span>Mes</span><input type="month" id="paMes"></label></div>' +
-          '<p class="nota" id="paEtiquetaNota">La etiqueta de arriba: para descargar las dos versiones, cámbiala y vuelve a descargar.</p>' +
-          '<div class="chips" id="paEtiqueta" role="radiogroup" aria-label="Etiqueta de la imagen" aria-describedby="paEtiquetaNota">' + Object.entries(ETIQUETAS).map(([k, e]) => '<label><input type="radio" name="paEtiqueta" value="' + k + '">' + e.n + '</label>').join('') + '</div></section>' +
+        '<section class="hz27-card"><h2>🗓️ El mes</h2><div class="hz27-fila"><label class="hz27-campo"><span>Mes</span><input type="month" id="paMes"></label></div></section>' +
         '<section class="hz27-card" id="paCalCard"><h2>📌 Los posts</h2>' +
           '<div class="chips" id="paDiseno" role="radiogroup" aria-label="Diseño del calendario"><label><input type="radio" name="paDiseno" value="posts">🃏 Solo los posts (con imagen)</label><label><input type="radio" name="paDiseno" value="mes">🗓️ Mes completo</label></div>' +
           '<p class="nota" id="paPostsNota"></p>' +
@@ -428,7 +416,6 @@ function abrir(caja) {
   };
   const pintarTodo = () => {
     app.querySelectorAll('input[name=paPieza]').forEach((r) => { r.checked = r.value === st.pieza; });
-    app.querySelectorAll('input[name=paEtiqueta]').forEach((r) => { r.checked = ETIQUETAS[r.value] === etiquetaDe(P()); });
     $('#paCalCard', app).hidden = st.pieza !== 'cal'; $('#paGraCard', app).hidden = st.pieza !== 'gracias';
     $('#paArteCard', app).hidden = v2(); // en «Solo los posts» cada post lleva su imagen
     $('#paMes', app).value = P().mes; $('#paTitulo', app).value = st.gracias.titulo || ''; $('#paFrase', app).value = st.gracias.frase || '';
@@ -464,7 +451,6 @@ function abrir(caja) {
   // ---------- eventos ----------
   $('#paPiezas', app).addEventListener('change', (e) => { st.pieza = e.target.value; pintarTodo(); });
   $('#paMes', app).addEventListener('change', (e) => { if (!e.target.value) return; P().mes = e.target.value; redibujar(); });
-  $('#paEtiqueta', app).addEventListener('change', (e) => { P().etiqueta = e.target.value; redibujar(); });
   $('#paPosts', app).addEventListener('input', (e) => {
     const f = e.target.closest('[data-i]'), k = e.target.dataset.k; if (!f || !k) return;
     const p = st.cal.posts[+f.dataset.i];
@@ -525,7 +511,7 @@ function abrir(caja) {
     const b = e.currentTarget; b.disabled = true;
     const cv = document.createElement('canvas'); cv.width = W; cv.height = H; await dibujar(cv, st.pieza);
     const blob = await new Promise((r) => cv.toBlob(r, 'image/png'));
-    bajar(blob, etiquetaDe(P()).arch + (st.pieza === 'cal' ? 'calendario' : 'agradecimientos') + '-' + P().mes + '.png'); b.disabled = false; toast('¡Imagen descargada! 💙');
+    bajar(blob, (st.pieza === 'cal' ? 'calendario' : 'agradecimientos') + '-' + P().mes + '.png'); b.disabled = false; toast('¡Imagen descargada! 💙');
   });
 
   pintarTodo();
